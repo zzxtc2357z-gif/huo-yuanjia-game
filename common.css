@@ -1,0 +1,119 @@
+:root {
+  --paper: #efe8d8;
+  --paper-deep: #dfd3ba;
+  --ink: #171615;
+  --ink-soft: #433e38;
+  --vermilion: #9e2a22;
+  --gold: #b88b3a;
+  --panel: rgba(23, 22, 21, 0.82);
+  --border: rgba(239, 232, 216, 0.24);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "Noto Serif TC", "DFKai-SB", "BiauKai", serif;
+}
+
+body.poison-blur .stage-filter-target {
+  filter: blur(2.6px) contrast(1.08);
+  animation: vertigo 4.5s ease-in-out infinite;
+}
+
+@keyframes vertigo {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.02) rotate(0.45deg); }
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  background: rgba(16, 15, 14, 0.92);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.brand-title {
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  margin: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badge, .btn {
+  border: 1px solid var(--border);
+  background: rgba(239, 232, 216, 0.08);
+  color: var(--paper);
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-seal {
+  background: var(--vermilion);
+  border-color: #c84b3e;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 18px;
+}
+
+.hint-banner {
+  position: fixed;
+  left: 50%;
+  top: 76px;
+  transform: translateX(-50%);
+  background: rgba(23, 22, 21, 0.92);
+  border: 1px solid var(--gold);
+  color: var(--paper);
+  padding: 8px 16px;
+  border-radius: 4px;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  font-size: 0.92rem;
+}
+
+.hint-banner.show {
+  opacity: 1;
+}
+
+.stage-nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}

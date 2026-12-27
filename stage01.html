@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 序戰-上高台｜津門止戈</title>
+  <link rel="stylesheet" href="common.css" />
+  <style>
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 10px; font-size: 0.95rem;
+    }
+    canvas.arena {
+      width: 100%; max-height: 440px; aspect-ratio: 16 / 9;
+      display: block; border: 1px solid var(--border); border-radius: 6px;
+      background: #141312;
+    }
+    .pad-row {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 12px;
+    }
+    .pad-btn {
+      padding: 16px 10px; border-radius: 6px; border: 1px solid var(--gold);
+      background: rgba(239, 232, 216, 0.08); color: var(--paper);
+      font-family: inherit; font-size: 1rem; cursor: pointer;
+    }
+    .pad-btn.charging { background: rgba(158, 42, 34, 0.55); }
+    .status-box { margin-top: 10px; min-height: 28px; color: #e8d8b7; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand-title">01 序戰-上高台</h1>
+    <div class="topbar-actions">
+      <a class="btn" href="index.html">回首頁</a>
+      <button class="btn" id="retryBtn" type="button">重試本關</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hud">
+      <span id="stepText">木樁進度：0 / 5</span>
+      <span id="windText">山風：微風</span>
+    </div>
+
+    <canvas class="arena stage-filter-target" id="gameCanvas" width="960" height="540"></canvas>
+
+    <div class="pad-row">
+      <button class="pad-btn" id="leftJumpBtn" type="button">左躍（A）<br><small>點＝近跳／長按＝遠跳</small></button>
+      <button class="pad-btn" id="upJumpBtn" type="button">直躍（W/Space）<br><small>抓準木樁中心</small></button>
+      <button class="pad-btn" id="rightJumpBtn" type="button">右躍（D）<br><small>點＝近跳／長按＝遠跳</small></button>
+    </div>
+
+    <div class="status-box" id="statusBox">抓準木樁拍子起跳，登上高台後即可接續對陣趙健。</div>
+
+    <div class="stage-nav-footer">
+      <a class="btn" href="index.html">← 回首頁</a>
+      <a class="btn btn-seal" id="nextStageBtn" href="stage02.html" aria-disabled="true" style="opacity:0.4; pointer-events:none;">下一關：02 兒時敵手-趙健 →</a>
+    </div>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const TOTAL_POSTS = 5;
+
+    let state = {};
+    let chargeStart = 0;
+    let chargeDir = null;
+
+    function resetStage() {
+      state = {
+        step: 0,
+        playerX: 480,
+        targetX: 480,
+        airZ: 0,
+        airVz: 0,
+        wind: (Math.random() - 0.5) * 2.2,
+        ringRadius: 110,
+        phase: "playing", // playing | cleared | fallen
+        message: "抓準木樁拍子起跳，登上高台。"
+      };
+      document.getElementById("nextStageBtn").style.opacity = "0.4";
+      document.getElementById("nextStageBtn").style.pointerEvents = "none";
+      showMicroHint("提示：光圈縮近中心時起跳，長按可跳更遠", 2200);
+    }
+
+    function performJump(dir, chargeMs = 0) {
+      if (state.phase !== "playing" || state.airZ > 0) return;
+      const distBoost = Math.min(chargeMs / 600, 1) * 120;
+      const dirOffset = dir === "left" ? -(95 + distBoost) : dir === "right" ? (95 + distBoost) : 0;
+      state.targetX = 480 + dirOffset + state.wind * 38;
+      state.airVz = 11.5;
+      hyjAudio.playTone(320, 0.1, "triangle", 0.08);
+    }
+
+    function bindJumpButton(id, dir) {
+      const btn = document.getElementById(id);
+      attachGesturePad(btn, {
+        onTap: () => performJump(dir, 0),
+        onDoubleTap: () => performJump(dir, 140),
+        onHoldStart: () => {
+          chargeStart = performance.now();
+          chargeDir = dir;
+          btn.classList.add("charging");
+        },
+        onHoldEnd: () => {
+          const ms = performance.now() - chargeStart;
+          btn.classList.remove("charging");
+          if (chargeDir === dir) {
+            performJump(dir, ms);
+            chargeDir = null;
+          }
+        }
+      });
+    }
+
+    bindJumpButton("leftJumpBtn", "left");
+    bindJumpButton("upJumpBtn", "up");
+    bindJumpButton("rightJumpBtn", "right");
+
+    window.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+      if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") performJump("left", 0);
+      if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") performJump("right", 0);
+      if (e.key === "w" || e.key === "W" || e.key === " ") performJump("up", 0);
+    });
+
+    document.getElementById("retryBtn").onclick = resetStage;
+
+    function update() {
+      if (state.phase === "playing") {
+        state.ringRadius -= 1.05;
+        if (state.ringRadius < 18) state.ringRadius = 110;
+
+        if (state.airZ > 0 || state.airVz > 0) {
+          state.airZ += state.airVz;
+          state.airVz -= 0.72;
+          state.playerX += (state.targetX - state.playerX) * 0.16;
+
+          if (state.airZ <= 0) {
+            state.airZ = 0;
+            state.airVz = 0;
+            const offsetFromCenter = Math.abs(state.playerX - 480);
+            if (offsetFromCenter > 175) {
+              state.phase = "fallen";
+              state.message = "失足偏離木樁！按「重試本關」再來一次。";
+              hyjAudio.playTone(110, 0.35, "sawtooth", 0.1);
+            } else {
+              state.step += 1;
+              state.playerX = 480;
+              state.targetX = 480;
+              state.wind = (Math.random() - 0.5) * 2.6;
+              state.ringRadius = 110;
+              hyjAudio.playTone(520, 0.12, "sine", 0.09);
+
+              if (state.step >= TOTAL_POSTS) {
+                state.phase = "cleared";
+                state.message = "登頂高台！可按下方「下一關」迎戰趙健。";
+                saveStageClear(1, offsetFromCenter < 55 ? "宗師" : "高手");
+                const nextBtn = document.getElementById("nextStageBtn");
+                nextBtn.style.opacity = "1";
+                nextBtn.style.pointerEvents = "auto";
+              } else {
+                state.message = `穩住身形（${state.step}/${TOTAL_POSTS}），準備下一根木樁。`;
+              }
+            }
+          }
+        }
+      }
+
+      document.getElementById("stepText").textContent = `木樁進度：${state.step} / ${TOTAL_POSTS}`;
+      const windLabel = state.wind > 0.3 ? "右側強風" : state.wind < -0.3 ? "左側強風" : "微風";
+      document.getElementById("windText").textContent = `山風：${windLabel}`;
+      document.getElementById("statusBox").textContent = state.message;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 遠山與水墨底
+      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, "#1d1d1c");
+      grad.addColorStop(1, "#3b352c");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 木樁平台
+      const postY = 365 - state.airZ * 1.4;
+      ctx.fillStyle = "#261d16";
+      ctx.fillRect(305, postY, 350, 34);
+      ctx.strokeStyle = "#b88b3a";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(305, postY, 350, 34);
+
+      // 節奏判定圈
+      if (state.phase === "playing") {
+        ctx.strokeStyle = state.ringRadius < 46 ? "#e2584a" : "#efe8d8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(480, postY - 12, state.ringRadius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 第一人稱落點標記（剪影腳步）
+      ctx.fillStyle = "#9e2a22";
+      ctx.beginPath();
+      ctx.arc(state.playerX, postY - 12 - state.airZ * 0.6, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (state.phase === "fallen") {
+        ctx.fillStyle = "rgba(158, 42, 34, 0.35)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    resetStage();
+    loop();
+  </script>
+</body>
+</html>

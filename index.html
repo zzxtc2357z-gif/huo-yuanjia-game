@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>津門止戈｜第一人稱武俠致敬</title>
+  <link rel="stylesheet" href="common.css" />
+  <style>
+    .carousel {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #100f0e;
+      aspect-ratio: 16 / 7;
+      min-height: 240px;
+    }
+    .carousel-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .carousel-slide.active { opacity: 1; z-index: 1; }
+    .carousel-overlay {
+      background: linear-gradient(transparent, rgba(12, 11, 10, 0.9));
+      padding: 18px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .carousel-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 10px;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      border: 1px solid var(--gold); background: transparent; cursor: pointer;
+    }
+    .dot.active { background: var(--vermilion); }
+    .hero-cta {
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .stage-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--paper);
+      text-decoration: none;
+    }
+    .stage-card:hover { border-color: var(--gold); }
+    .stage-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: #d8ccb4; }
+    .stage-title { font-size: 1.12rem; font-weight: 700; }
+    details.memo {
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.9rem;
+    }
+    .disclaimer {
+      margin-top: 22px;
+      font-size: 0.82rem;
+      color: #b7ad9a;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand-title">津門止戈・霍元甲第一人稱致敬</h1>
+    <div class="topbar-actions">
+      <span class="badge" id="progressBadge">已通關 0/9</span>
+      <button class="btn" id="audioToggleBtn" type="button">音效：開</button>
+      <button class="btn" id="bgmToggleBtn" type="button">致敬樂：播放</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="carousel" id="carousel" aria-label="經典意象輪播"></section>
+    <div class="carousel-controls">
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="prevSlide" type="button">上一則</button>
+        <button class="btn" id="nextSlide" type="button">下一則</button>
+        <button class="btn" id="pauseSlide" type="button">暫停輪播</button>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <div class="hero-cta">
+      <div>
+        <div style="font-size:1.25rem; letter-spacing:0.1em;">九關征途・自由選戰</div>
+        <div style="font-size:0.88rem; color:#cfc3ad;">依劇情順序排列，皆可直接點選進入</div>
+      </div>
+      <a class="btn btn-seal" href="stage01.html">從序戰開始（01）</a>
+    </div>
+
+    <section class="stage-grid" id="stageGrid"></section>
+
+    <details class="memo">
+      <summary>操作備忘（預設折疊）</summary>
+      <p style="margin:8px 0 0; line-height:1.7;">
+        基礎手勢：點擊＝輕攻／格擋／側身閃；連點兩下＝重攻／跳滾閃；長按＝蓄力（絕殺拳／三連踢／跳躍）。
+        各關依武器與狀態動態換鍵，第 01 關主練起跳上高台。
+      </p>
+    </details>
+
+    <footer class="disclaimer">
+      非營利粉絲向致敬企劃，未與片商、版權方或演員建立官方合作。輪播與配樂建議使用自製水墨素材與無版權／自製音軌。
+    </footer>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    const SLIDES = [
+      {
+        quote: "「非為爭勝，只為止戈。」",
+        sub: "01 序戰-上高台・踏木登峰",
+        href: "stage01.html",
+        bg: "linear-gradient(135deg, #25221e, #121110), url('assets/home/slide01.webp')"
+      },
+      {
+        quote: "「雨中一傘，護的是門楣也是風骨。」",
+        sub: "03 雨中擂台・單手撐傘迎群敵",
+        href: "stage03.html",
+        bg: "linear-gradient(135deg, #1b2226, #101214), url('assets/home/slide03.webp')"
+      },
+      {
+        quote: "「一念成魔，一念破刀。」",
+        sub: "04 秦爺壽宴・持劍到斷劍拳腳",
+        href: "stage04.html",
+        bg: "linear-gradient(135deg, #2c1b18, #120f0e), url('assets/home/slide04.webp')"
+      },
+      {
+        quote: "「茶可苦，心不可濁。」",
+        sub: "09 自強不息・毒茶模糊對決",
+        href: "stage09.html",
+        bg: "linear-gradient(135deg, #221f1c, #0f0e0d), url('assets/home/slide09.webp')"
+      }
+    ];
+
+    const carousel = document.getElementById("carousel");
+    const dotsEl = document.getElementById("dots");
+    let slideIdx = 0;
+    let paused = false;
+
+    SLIDES.forEach((s, i) => {
+      const div = document.createElement("div");
+      div.className = "carousel-slide" + (i === 0 ? " active" : "");
+      div.style.backgroundImage = s.bg;
+      div.innerHTML = `
+        <div class="carousel-overlay">
+          <div>
+            <div style="font-size:1.3rem; letter-spacing:0.12em;">${s.quote}</div>
+            <div style="font-size:0.9rem; color:#dfd3ba; margin-top:4px;">${s.sub}</div>
+          </div>
+          <a class="btn btn-seal" href="${s.href}">前往該關</a>
+        </div>`;
+      carousel.appendChild(div);
+
+      const dot = document.createElement("button");
+      dot.className = "dot" + (i === 0 ? " active" : "");
+      dot.type = "button";
+      dot.ariaLabel = `第 ${i + 1} 則`;
+      dot.onclick = () => goSlide(i);
+      dotsEl.appendChild(dot);
+    });
+
+    function goSlide(i) {
+      slideIdx = (i + SLIDES.length) % SLIDES.length;
+      document.querySelectorAll(".carousel-slide").forEach((el, idx) => el.classList.toggle("active", idx === slideIdx));
+      document.querySelectorAll(".dot").forEach((el, idx) => el.classList.toggle("active", idx === slideIdx));
+    }
+
+    document.getElementById("prevSlide").onclick = () => goSlide(slideIdx - 1);
+    document.getElementById("nextSlide").onclick = () => goSlide(slideIdx + 1);
+    document.getElementById("pauseSlide").onclick = (e) => {
+      paused = !paused;
+      e.target.textContent = paused ? "繼續輪播" : "暫停輪播";
+    };
+    carousel.addEventListener("mouseenter", () => { paused = true; });
+    carousel.addEventListener("mouseleave", () => { paused = false; });
+    setInterval(() => { if (!paused) goSlide(slideIdx + 1); }, 5500);
+
+    const progress = loadProgress();
+    const clearedCount = Object.values(progress).filter(v => v && v.cleared).length;
+    document.getElementById("progressBadge").textContent = `已通關 ${clearedCount}/9`;
+
+    const grid = document.getElementById("stageGrid");
+    HYJ_STAGES.forEach(st => {
+      const info = progress[st.id];
+      const a = document.createElement("a");
+      a.className = "stage-card";
+      a.href = st.file;
+      a.innerHTML = `
+        <div class="stage-meta">
+          <span>第 ${st.code} 關・${st.tag}</span>
+          <span>${info?.cleared ? "已通關・" + info.rank : "未戰"}</span>
+        </div>
+        <div class="stage-title">${st.title}</div>`;
+      grid.appendChild(a);
+    });
+
+    const audioBtn = document.getElementById("audioToggleBtn");
+    const bgmBtn = document.getElementById("bgmToggleBtn");
+    function refreshAudioLabel() {
+      const on = isAudioEnabled();
+      audioBtn.textContent = `音效：${on ? "開" : "關"}`;
+    }
+    refreshAudioLabel();
+    audioBtn.onclick = () => {
+      setAudioEnabled(!isAudioEnabled());
+      refreshAudioLabel();
+      if (!isAudioEnabled() && hyjAudio.bgmEl) {
+        hyjAudio.bgmEl.pause();
+        bgmBtn.textContent = "致敬樂：播放";
+      }
+    };
+    bgmBtn.onclick = () => {
+      if (!isAudioEnabled()) {
+        setAudioEnabled(true);
+        refreshAudioLabel();
+      }
+      const playing = hyjAudio.toggleHomeBgm();
+      bgmBtn.textContent = playing ? "致敬樂：暫停" : "致敬樂：播放";
+    };
+  </script>
+</body>
+</html>
