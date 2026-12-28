@@ -10,10 +10,40 @@
       display: flex; justify-content: space-between; align-items: center;
       gap: 12px; margin-bottom: 10px; font-size: 0.95rem; flex-wrap: wrap;
     }
+    .arena-wrap {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+    }
     canvas.arena {
       width: 100%; max-height: 460px; aspect-ratio: 16 / 9;
       display: block; border: 1px solid var(--border); border-radius: 6px;
       background: #141312; touch-action: none;
+    }
+    .retry-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 12, 11, 0.74);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 10;
+      text-align: center;
+      padding: 16px;
+    }
+    .retry-overlay.show {
+      display: flex;
+    }
+    .retry-title {
+      font-size: 1.55rem;
+      letter-spacing: 0.16em;
+      color: var(--paper);
+    }
+    .retry-sub {
+      font-size: 0.95rem;
+      color: #dfd3ba;
     }
     .pad-row {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;
@@ -48,7 +78,17 @@
       <span id="judgeBadge" class="badge">準備起跳</span>
     </div>
 
-    <canvas class="arena stage-filter-target" id="gameCanvas" width="960" height="540"></canvas>
+    <div class="arena-wrap">
+      <canvas class="arena stage-filter-target" id="gameCanvas" width="960" height="540"></canvas>
+      <div class="retry-overlay" id="retryOverlay" role="dialog" aria-live="polite">
+        <div class="retry-title">失足墜崖</div>
+        <div class="retry-sub">山風難測，穩住心神再躍一次</div>
+        <button class="btn btn-seal" id="overlayRetryBtn" type="button" style="padding:12px 28px; font-size:1.05rem;">
+          再來一次
+        </button>
+        <div style="font-size:0.82rem; color:#c8bca6;">電腦可按 R 鍵快速重試</div>
+      </div>
+    </div>
 
     <div class="pad-row">
       <button class="pad-btn" id="leftJumpBtn" type="button">左躍<small>點＝近跳／長按＝遠跳</small></button>
@@ -60,6 +100,7 @@
 
     <div class="stage-nav-footer">
       <a class="btn" href="index.html">← 回首頁</a>
+      <button class="btn" id="footerRetryBtn" type="button">重試本關</button>
       <a class="btn btn-seal" id="nextStageBtn" href="stage02.html" style="opacity:0.4; pointer-events:none;">下一關：02 兒時敵手-趙健 →</a>
     </div>
   </main>
@@ -68,6 +109,7 @@
   <script>
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
+    const retryOverlay = document.getElementById("retryOverlay");
     const TOTAL_POSTS = 5;
 
     let state = {};
@@ -75,6 +117,10 @@
     let chargeDir = null;
     let particles = [];
     let mistOffset = 0;
+
+    function setFallenUI(isFallen) {
+      retryOverlay.classList.toggle("show", isFallen);
+    }
 
     function spawnInkBurst(x, y, count = 14) {
       for (let i = 0; i < count; i++) {
@@ -105,7 +151,9 @@
         perfectCount: 0,
         message: "抓準光圈縮近中心起跳，長按可抵銷山風並跳更遠。"
       };
+      chargeDir = null;
       particles = [];
+      setFallenUI(false);
       const nextBtn = document.getElementById("nextStageBtn");
       nextBtn.style.opacity = "0.4";
       nextBtn.style.pointerEvents = "none";
@@ -197,12 +245,18 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.repeat) return;
+      if (e.key === "r" || e.key === "R") {
+        resetStage();
+        return;
+      }
       if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") performJump("left", 0);
       if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") performJump("right", 0);
       if (e.key === "w" || e.key === "W" || e.key === " ") performJump("up", 0);
     });
 
     document.getElementById("retryBtn").onclick = resetStage;
+    document.getElementById("footerRetryBtn").onclick = resetStage;
+    document.getElementById("overlayRetryBtn").onclick = resetStage;
 
     function update() {
       mistOffset = (mistOffset + 0.35 + state.wind * 0.6) % 960;
@@ -225,7 +279,8 @@
             if (offset > 175) {
               state.phase = "fallen";
               state.judgeText = "失足偏離";
-              state.message = "失足偏離木樁！按「重試本關」再來一次。";
+              state.message = "失足偏離木樁！可按畫面上「再來一次」或 R 鍵重試。";
+              setFallenUI(true);
               hyjAudio.playTone(110, 0.35, "sawtooth", 0.1);
             } else {
               state.step += 1;
@@ -278,7 +333,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 遠山剪影
       ctx.fillStyle = "#1e1c19";
       ctx.beginPath();
       ctx.moveTo(0, 320);
@@ -292,7 +346,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 流動雲霧帶
       ctx.fillStyle = "rgba(239, 232, 216, 0.07)";
       for (let i = -1; i <= 1; i++) {
         const x = (mistOffset + i * 480) % 960;
@@ -304,7 +357,6 @@
 
     function drawPosts() {
       const remaining = Math.max(0, TOTAL_POSTS - state.step);
-      // 遠方高台終點提示
       const gateAlpha = 0.25 + (state.step / TOTAL_POSTS) * 0.65;
       ctx.strokeStyle = `rgba(184, 139, 58, ${gateAlpha})`;
       ctx.lineWidth = 2;
@@ -314,7 +366,6 @@
       ctx.textAlign = "center";
       ctx.fillText(remaining > 0 ? `高台尚餘 ${remaining} 樁` : "已登高台", 480, 165);
 
-      // 景深木樁列
       for (let i = 2; i >= 1; i--) {
         const scale = 1 - i * 0.24;
         const w = 340 * scale;
@@ -324,7 +375,6 @@
         ctx.fillRect(480 - w / 2, y, w, h);
       }
 
-      // 當前腳下木樁
       const postY = 370 - state.airZ * 1.1;
       ctx.fillStyle = "#2b2017";
       ctx.fillRect(305, postY, 350, 36);
@@ -332,7 +382,6 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(305, postY, 350, 36);
 
-      // 風向箭頭（畫布上方）
       ctx.strokeStyle = "#efe8d8";
       ctx.lineWidth = 2.5;
       const arrowLen = state.wind * 55;
@@ -341,7 +390,6 @@
       ctx.lineTo(480 + arrowLen, 56);
       ctx.stroke();
 
-      // 節奏判定光圈
       if (state.phase === "playing") {
         const isPerfectZone = state.ringRadius <= 46;
         ctx.strokeStyle = isPerfectZone ? "#e2584a" : "rgba(239, 232, 216, 0.85)";
@@ -351,7 +399,6 @@
         ctx.stroke();
       }
 
-      // 長按蓄力弧光條
       if (chargeDir && state.phase === "playing") {
         const ratio = Math.min((performance.now() - chargeStart) / 650, 1);
         ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
@@ -360,7 +407,6 @@
         ctx.fillRect(360, 448, 240 * ratio, 12);
       }
 
-      // 第一人稱落點剪影
       const py = postY - 14 - state.airZ * 0.65;
       ctx.fillStyle = "rgba(0,0,0,0.45)";
       ctx.beginPath();
@@ -372,18 +418,12 @@
       ctx.arc(state.playerX, py, 20, 0, Math.PI * 2);
       ctx.fill();
 
-      // 墨塵粒子
       particles.forEach(p => {
         ctx.fillStyle = `rgba(23, 22, 21, ${p.life})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       });
-
-      if (state.phase === "fallen") {
-        ctx.fillStyle = "rgba(158, 42, 34, 0.35)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
     }
 
     function draw() {
