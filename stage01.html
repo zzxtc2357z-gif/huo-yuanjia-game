@@ -8,22 +8,27 @@
   <style>
     .hud {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 10px; font-size: 0.95rem;
+      gap: 12px; margin-bottom: 10px; font-size: 0.95rem; flex-wrap: wrap;
     }
     canvas.arena {
-      width: 100%; max-height: 440px; aspect-ratio: 16 / 9;
+      width: 100%; max-height: 460px; aspect-ratio: 16 / 9;
       display: block; border: 1px solid var(--border); border-radius: 6px;
-      background: #141312;
+      background: #141312; touch-action: none;
     }
     .pad-row {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;
     }
     .pad-btn {
-      padding: 16px 10px; border-radius: 6px; border: 1px solid var(--gold);
+      padding: 15px 10px; border-radius: 6px; border: 1px solid var(--gold);
       background: rgba(239, 232, 216, 0.08); color: var(--paper);
-      font-family: inherit; font-size: 1rem; cursor: pointer;
+      font-family: inherit; font-size: 1rem; cursor: pointer; user-select: none;
     }
-    .pad-btn.charging { background: rgba(158, 42, 34, 0.55); }
+    .pad-btn small { display: block; margin-top: 3px; font-size: 0.78rem; color: #d8ccb4; }
+    .pad-btn.charging {
+      background: rgba(158, 42, 34, 0.65);
+      border-color: #f0a868;
+      transform: scale(0.98);
+    }
     .status-box { margin-top: 10px; min-height: 28px; color: #e8d8b7; }
   </style>
 </head>
@@ -40,21 +45,22 @@
     <div class="hud">
       <span id="stepText">木樁進度：0 / 5</span>
       <span id="windText">山風：微風</span>
+      <span id="judgeBadge" class="badge">準備起跳</span>
     </div>
 
     <canvas class="arena stage-filter-target" id="gameCanvas" width="960" height="540"></canvas>
 
     <div class="pad-row">
-      <button class="pad-btn" id="leftJumpBtn" type="button">左躍（A）<br><small>點＝近跳／長按＝遠跳</small></button>
-      <button class="pad-btn" id="upJumpBtn" type="button">直躍（W/Space）<br><small>抓準木樁中心</small></button>
-      <button class="pad-btn" id="rightJumpBtn" type="button">右躍（D）<br><small>點＝近跳／長按＝遠跳</small></button>
+      <button class="pad-btn" id="leftJumpBtn" type="button">左躍<small>點＝近跳／長按＝遠跳</small></button>
+      <button class="pad-btn" id="upJumpBtn" type="button">直躍<small>抓準光圈中心</small></button>
+      <button class="pad-btn" id="rightJumpBtn" type="button">右躍<small>點＝近跳／長按＝遠跳</small></button>
     </div>
 
-    <div class="status-box" id="statusBox">抓準木樁拍子起跳，登上高台後即可接續對陣趙健。</div>
+    <div class="status-box" id="statusBox">抓準光圈縮近中心起跳，長按可抵銷山風並跳更遠。</div>
 
     <div class="stage-nav-footer">
       <a class="btn" href="index.html">← 回首頁</a>
-      <a class="btn btn-seal" id="nextStageBtn" href="stage02.html" aria-disabled="true" style="opacity:0.4; pointer-events:none;">下一關：02 兒時敵手-趙健 →</a>
+      <a class="btn btn-seal" id="nextStageBtn" href="stage02.html" style="opacity:0.4; pointer-events:none;">下一關：02 兒時敵手-趙健 →</a>
     </div>
   </main>
 
@@ -67,6 +73,22 @@
     let state = {};
     let chargeStart = 0;
     let chargeDir = null;
+    let particles = [];
+    let mistOffset = 0;
+
+    function spawnInkBurst(x, y, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 4.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          r: 2 + Math.random() * 5,
+          life: 1
+        });
+      }
+    }
 
     function resetStage() {
       state = {
@@ -76,43 +98,97 @@
         airZ: 0,
         airVz: 0,
         wind: (Math.random() - 0.5) * 2.2,
-        ringRadius: 110,
-        phase: "playing", // playing | cleared | fallen
-        message: "抓準木樁拍子起跳，登上高台。"
+        ringRadius: 115,
+        phase: "playing",
+        judgeText: "準備起跳",
+        judgeFlash: 0,
+        perfectCount: 0,
+        message: "抓準光圈縮近中心起跳，長按可抵銷山風並跳更遠。"
       };
-      document.getElementById("nextStageBtn").style.opacity = "0.4";
-      document.getElementById("nextStageBtn").style.pointerEvents = "none";
-      showMicroHint("提示：光圈縮近中心時起跳，長按可跳更遠", 2200);
+      particles = [];
+      const nextBtn = document.getElementById("nextStageBtn");
+      nextBtn.style.opacity = "0.4";
+      nextBtn.style.pointerEvents = "none";
+      showMicroHint("光圈縮近中心時起跳；長按可跳更遠", 2000);
     }
 
     function performJump(dir, chargeMs = 0) {
       if (state.phase !== "playing" || state.airZ > 0) return;
-      const distBoost = Math.min(chargeMs / 600, 1) * 120;
-      const dirOffset = dir === "left" ? -(95 + distBoost) : dir === "right" ? (95 + distBoost) : 0;
-      state.targetX = 480 + dirOffset + state.wind * 38;
-      state.airVz = 11.5;
-      hyjAudio.playTone(320, 0.1, "triangle", 0.08);
+      const chargeRatio = Math.min(chargeMs / 650, 1);
+      const distBoost = chargeRatio * 125;
+      const dirOffset = dir === "left" ? -(92 + distBoost) : dir === "right" ? (92 + distBoost) : 0;
+      state.targetX = 480 + dirOffset + state.wind * 34;
+      state.airVz = 11.8;
+
+      if (state.ringRadius <= 46) {
+        state.judgeText = "恰到好處";
+        state.perfectCount += 1;
+      } else {
+        state.judgeText = "穩步起跳";
+      }
+      state.judgeFlash = 45;
+      spawnInkBurst(state.playerX, 375, 10);
+      hyjAudio.playTone(340 + chargeRatio * 180, 0.11, "triangle", 0.08);
     }
 
     function bindJumpButton(id, dir) {
       const btn = document.getElementById(id);
-      attachGesturePad(btn, {
-        onTap: () => performJump(dir, 0),
-        onDoubleTap: () => performJump(dir, 140),
-        onHoldStart: () => {
-          chargeStart = performance.now();
-          chargeDir = dir;
+      let activePointerId = null;
+      let holdTimer = null;
+      let lastTap = 0;
+      let tapTimer = null;
+      let holding = false;
+
+      btn.style.touchAction = "none";
+
+      btn.addEventListener("pointerdown", (e) => {
+        if (state.phase !== "playing") return;
+        e.preventDefault();
+        activePointerId = e.pointerId;
+        btn.setPointerCapture(e.pointerId);
+        holding = false;
+        chargeStart = performance.now();
+        chargeDir = dir;
+
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          if (activePointerId === null) return;
+          holding = true;
+          clearTimeout(tapTimer);
           btn.classList.add("charging");
-        },
-        onHoldEnd: () => {
-          const ms = performance.now() - chargeStart;
-          btn.classList.remove("charging");
-          if (chargeDir === dir) {
-            performJump(dir, ms);
-            chargeDir = null;
-          }
+        }, 300);
+
+        const now = performance.now();
+        if (now - lastTap <= 220) {
+          clearTimeout(tapTimer);
+          clearTimeout(holdTimer);
+          lastTap = 0;
+          performJump(dir, 180);
+        } else {
+          lastTap = now;
+          tapTimer = setTimeout(() => {
+            if (!holding && activePointerId !== null) {
+              performJump(dir, 0);
+            }
+          }, 220);
         }
       });
+
+      const release = (e) => {
+        if (activePointerId !== e.pointerId) return;
+        activePointerId = null;
+        clearTimeout(holdTimer);
+        btn.classList.remove("charging");
+        if (holding && chargeDir === dir) {
+          const ms = performance.now() - chargeStart;
+          performJump(dir, ms);
+          chargeDir = null;
+        }
+        holding = false;
+      };
+
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointercancel", release);
     }
 
     bindJumpButton("leftJumpBtn", "left");
@@ -129,9 +205,11 @@
     document.getElementById("retryBtn").onclick = resetStage;
 
     function update() {
+      mistOffset = (mistOffset + 0.35 + state.wind * 0.6) % 960;
+
       if (state.phase === "playing") {
         state.ringRadius -= 1.05;
-        if (state.ringRadius < 18) state.ringRadius = 110;
+        if (state.ringRadius < 18) state.ringRadius = 115;
 
         if (state.airZ > 0 || state.airVz > 0) {
           state.airZ += state.airVz;
@@ -141,9 +219,12 @@
           if (state.airZ <= 0) {
             state.airZ = 0;
             state.airVz = 0;
-            const offsetFromCenter = Math.abs(state.playerX - 480);
-            if (offsetFromCenter > 175) {
+            const offset = Math.abs(state.playerX - 480);
+            spawnInkBurst(state.playerX, 375, 16);
+
+            if (offset > 175) {
               state.phase = "fallen";
+              state.judgeText = "失足偏離";
               state.message = "失足偏離木樁！按「重試本關」再來一次。";
               hyjAudio.playTone(110, 0.35, "sawtooth", 0.1);
             } else {
@@ -151,13 +232,15 @@
               state.playerX = 480;
               state.targetX = 480;
               state.wind = (Math.random() - 0.5) * 2.6;
-              state.ringRadius = 110;
-              hyjAudio.playTone(520, 0.12, "sine", 0.09);
+              state.ringRadius = 115;
+              hyjAudio.playTone(540, 0.12, "sine", 0.09);
 
               if (state.step >= TOTAL_POSTS) {
                 state.phase = "cleared";
+                state.judgeText = "登頂高台";
                 state.message = "登頂高台！可按下方「下一關」迎戰趙健。";
-                saveStageClear(1, offsetFromCenter < 55 ? "宗師" : "高手");
+                const rank = state.perfectCount >= 3 ? "宗師" : "高手";
+                saveStageClear(1, rank);
                 const nextBtn = document.getElementById("nextStageBtn");
                 nextBtn.style.opacity = "1";
                 nextBtn.style.pointerEvents = "auto";
@@ -169,49 +252,144 @@
         }
       }
 
+      if (state.judgeFlash > 0) state.judgeFlash -= 1;
+
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.life -= 0.035;
+      });
+      particles = particles.filter(p => p.life > 0);
+
+      const windAbs = Math.abs(state.wind);
+      const windLabel = windAbs < 0.35 ? "微風" : (state.wind > 0 ? `向右強風 ${windAbs.toFixed(1)}` : `向左強風 ${windAbs.toFixed(1)}`);
       document.getElementById("stepText").textContent = `木樁進度：${state.step} / ${TOTAL_POSTS}`;
-      const windLabel = state.wind > 0.3 ? "右側強風" : state.wind < -0.3 ? "左側強風" : "微風";
       document.getElementById("windText").textContent = `山風：${windLabel}`;
+      document.getElementById("judgeBadge").textContent = state.judgeText;
       document.getElementById("statusBox").textContent = state.message;
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // 遠山與水墨底
+    function drawMountains() {
       const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      grad.addColorStop(0, "#1d1d1c");
-      grad.addColorStop(1, "#3b352c");
+      grad.addColorStop(0, "#151413");
+      grad.addColorStop(0.55, "#2b2722");
+      grad.addColorStop(1, "#121110");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 木樁平台
-      const postY = 365 - state.airZ * 1.4;
-      ctx.fillStyle = "#261d16";
-      ctx.fillRect(305, postY, 350, 34);
+      // 遠山剪影
+      ctx.fillStyle = "#1e1c19";
+      ctx.beginPath();
+      ctx.moveTo(0, 320);
+      ctx.lineTo(170, 175);
+      ctx.lineTo(350, 290);
+      ctx.lineTo(560, 145);
+      ctx.lineTo(760, 285);
+      ctx.lineTo(960, 190);
+      ctx.lineTo(960, 540);
+      ctx.lineTo(0, 540);
+      ctx.closePath();
+      ctx.fill();
+
+      // 流動雲霧帶
+      ctx.fillStyle = "rgba(239, 232, 216, 0.07)";
+      for (let i = -1; i <= 1; i++) {
+        const x = (mistOffset + i * 480) % 960;
+        ctx.beginPath();
+        ctx.ellipse(x + 120, 245, 210, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawPosts() {
+      const remaining = Math.max(0, TOTAL_POSTS - state.step);
+      // 遠方高台終點提示
+      const gateAlpha = 0.25 + (state.step / TOTAL_POSTS) * 0.65;
+      ctx.strokeStyle = `rgba(184, 139, 58, ${gateAlpha})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(390, 135, 180, 46);
+      ctx.fillStyle = `rgba(239, 232, 216, ${gateAlpha})`;
+      ctx.font = "18px serif";
+      ctx.textAlign = "center";
+      ctx.fillText(remaining > 0 ? `高台尚餘 ${remaining} 樁` : "已登高台", 480, 165);
+
+      // 景深木樁列
+      for (let i = 2; i >= 1; i--) {
+        const scale = 1 - i * 0.24;
+        const w = 340 * scale;
+        const h = 24 * scale;
+        const y = 370 - i * 68;
+        ctx.fillStyle = `rgba(38, 29, 22, ${0.85 - i * 0.25})`;
+        ctx.fillRect(480 - w / 2, y, w, h);
+      }
+
+      // 當前腳下木樁
+      const postY = 370 - state.airZ * 1.1;
+      ctx.fillStyle = "#2b2017";
+      ctx.fillRect(305, postY, 350, 36);
       ctx.strokeStyle = "#b88b3a";
       ctx.lineWidth = 2;
-      ctx.strokeRect(305, postY, 350, 34);
+      ctx.strokeRect(305, postY, 350, 36);
 
-      // 節奏判定圈
+      // 風向箭頭（畫布上方）
+      ctx.strokeStyle = "#efe8d8";
+      ctx.lineWidth = 2.5;
+      const arrowLen = state.wind * 55;
+      ctx.beginPath();
+      ctx.moveTo(480, 56);
+      ctx.lineTo(480 + arrowLen, 56);
+      ctx.stroke();
+
+      // 節奏判定光圈
       if (state.phase === "playing") {
-        ctx.strokeStyle = state.ringRadius < 46 ? "#e2584a" : "#efe8d8";
-        ctx.lineWidth = 3;
+        const isPerfectZone = state.ringRadius <= 46;
+        ctx.strokeStyle = isPerfectZone ? "#e2584a" : "rgba(239, 232, 216, 0.85)";
+        ctx.lineWidth = isPerfectZone ? 4 : 2.5;
         ctx.beginPath();
-        ctx.arc(480, postY - 12, state.ringRadius, 0, Math.PI * 2);
+        ctx.arc(480, postY - 14, state.ringRadius, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // 第一人稱落點標記（剪影腳步）
+      // 長按蓄力弧光條
+      if (chargeDir && state.phase === "playing") {
+        const ratio = Math.min((performance.now() - chargeStart) / 650, 1);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+        ctx.fillRect(360, 448, 240, 12);
+        ctx.fillStyle = ratio >= 0.8 ? "#e2584a" : "#b88b3a";
+        ctx.fillRect(360, 448, 240 * ratio, 12);
+      }
+
+      // 第一人稱落點剪影
+      const py = postY - 14 - state.airZ * 0.65;
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath();
+      ctx.ellipse(state.playerX, postY + 4, 24, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = "#9e2a22";
       ctx.beginPath();
-      ctx.arc(state.playerX, postY - 12 - state.airZ * 0.6, 20, 0, Math.PI * 2);
+      ctx.arc(state.playerX, py, 20, 0, Math.PI * 2);
       ctx.fill();
+
+      // 墨塵粒子
+      particles.forEach(p => {
+        ctx.fillStyle = `rgba(23, 22, 21, ${p.life})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
 
       if (state.phase === "fallen") {
         ctx.fillStyle = "rgba(158, 42, 34, 0.35)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawMountains();
+      drawPosts();
     }
 
     function loop() {

@@ -88,6 +88,19 @@
       background: rgba(255, 255, 255, 0.03);
       font-size: 0.9rem;
     }
+    .memo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+      line-height: 1.7;
+    }
+    .memo-box {
+      border: 1px solid rgba(239, 232, 216, 0.14);
+      border-radius: 4px;
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, 0.22);
+    }
     .disclaimer {
       margin-top: 22px;
       font-size: 0.82rem;
@@ -121,7 +134,7 @@
     <div class="hero-cta">
       <div>
         <div style="font-size:1.25rem; letter-spacing:0.1em;">九關征途・自由選戰</div>
-        <div style="font-size:0.88rem; color:#cfc3ad;">依劇情順序排列，皆可直接點選進入</div>
+        <div style="font-size:0.88rem; color:#cfc3ad;">依劇情順序排列，皆可直接點選進入（支援手機觸控與電腦鍵盤）</div>
       </div>
       <a class="btn btn-seal" href="stage01.html">從序戰開始（01）</a>
     </div>
@@ -129,11 +142,20 @@
     <section class="stage-grid" id="stageGrid"></section>
 
     <details class="memo">
-      <summary>操作備忘（預設折疊）</summary>
-      <p style="margin:8px 0 0; line-height:1.7;">
-        基礎手勢：點擊＝輕攻／格擋／側身閃；連點兩下＝重攻／跳滾閃；長按＝蓄力（絕殺拳／三連踢／跳躍）。
-        各關依武器與狀態動態換鍵，第 01 關主練起跳上高台。
-      </p>
+      <summary>操作備忘（點開查看手勢與電腦鍵盤對照）</summary>
+      <div class="memo-grid">
+        <div class="memo-box">
+          <strong>通用手勢（手機／滑鼠皆可）</strong><br />
+          ・點擊一下：輕攻／格擋／側身閃（近跳）<br />
+          ・連續點擊兩下：重攻／跳滾閃（略增躍距）<br />
+          ・長按並放開：蓄力（絕殺拳／三連踢／遠跳）
+        </div>
+        <div class="memo-box">
+          <strong>電腦鍵盤對照</strong><br />
+          ・第 01 關（上高台）：<code>A / ←</code> 左躍、<code>W / Space</code> 直躍、<code>D / →</code> 右躍<br />
+          ・後續對決關卡：依各關畫面標示之左右招式與閃擋鍵位操作
+        </div>
+      </div>
     </details>
 
     <footer class="disclaimer">
