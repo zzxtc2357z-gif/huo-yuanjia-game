@@ -67,6 +67,7 @@
     <h1 class="brand-title">01 序戰-上高台</h1>
     <div class="topbar-actions">
       <a class="btn" href="index.html">回首頁</a>
+      <button class="btn" id="bgmBtn" type="button">配樂：開</button>
       <button class="btn" id="retryBtn" type="button">重試本關</button>
     </div>
   </header>
@@ -82,7 +83,7 @@
       <canvas class="arena stage-filter-target" id="gameCanvas" width="960" height="540"></canvas>
       <div class="retry-overlay" id="retryOverlay" role="dialog" aria-live="polite">
         <div class="retry-title">失足墜崖</div>
-        <div class="retry-sub">山風難測，穩住心神再躍一次</div>
+        <div class="retry-sub">台下噓聲四起，穩住心神再躍一次</div>
         <button class="btn btn-seal" id="overlayRetryBtn" type="button" style="padding:12px 28px; font-size:1.05rem;">
           再來一次
         </button>
@@ -112,11 +113,38 @@
     const retryOverlay = document.getElementById("retryOverlay");
     const TOTAL_POSTS = 5;
 
+    // 選配圖片與音效（缺檔自動 fallback）
+    const assets = {
+      bg: new Image(),
+      post: new Image(),
+      bgReady: false,
+      postReady: false,
+      bgm: new Audio("assets/stage01/bgm_stage01.mp3"),
+      sfxCheer: new Audio("assets/stage01/sfx_crowd_cheer.mp3"),
+      sfxGasp: new Audio("assets/stage01/sfx_crowd_gasp.mp3"),
+      sfxBoo: new Audio("assets/stage01/sfx_crowd_boo.mp3")
+    };
+    assets.bg.onload = () => { assets.bgReady = true; };
+    assets.bg.src = "assets/stage01/bg_platform.webp";
+    assets.post.onload = () => { assets.postReady = true; };
+    assets.post.src = "assets/stage01/post_top.png";
+    assets.bgm.loop = true;
+    assets.bgm.volume = 0.32;
+
+    function playCrowdSfx(audioEl, fallbackFreq, fallbackType) {
+      if (!isAudioEnabled()) return;
+      audioEl.currentTime = 0;
+      audioEl.play().catch(() => {
+        hyjAudio.playTone(fallbackFreq, 0.25, fallbackType, 0.08);
+      });
+    }
+
     let state = {};
     let chargeStart = 0;
     let chargeDir = null;
     let particles = [];
     let mistOffset = 0;
+    let bgmOn = false;
 
     function setFallenUI(isFallen) {
       retryOverlay.classList.toggle("show", isFallen);
@@ -254,6 +282,22 @@
       if (e.key === "w" || e.key === "W" || e.key === " ") performJump("up", 0);
     });
 
+    const bgmBtn = document.getElementById("bgmBtn");
+    bgmBtn.onclick = () => {
+      if (!bgmOn) {
+        assets.bgm.play().then(() => {
+          bgmOn = true;
+          bgmBtn.textContent = "配樂：關";
+        }).catch(() => {
+          showMicroHint("尚未偵測到 bgm_stage01.mp3，先使用音效", 1600);
+        });
+      } else {
+        assets.bgm.pause();
+        bgmOn = false;
+        bgmBtn.textContent = "配樂：開";
+      }
+    };
+
     document.getElementById("retryBtn").onclick = resetStage;
     document.getElementById("footerRetryBtn").onclick = resetStage;
     document.getElementById("overlayRetryBtn").onclick = resetStage;
@@ -279,11 +323,18 @@
             if (offset > 175) {
               state.phase = "fallen";
               state.judgeText = "失足偏離";
-              state.message = "失足偏離木樁！可按畫面上「再來一次」或 R 鍵重試。";
+              state.message = "失足墜崖！台下一陣噓聲，可按「再來一次」或 R 鍵重試。";
               setFallenUI(true);
-              hyjAudio.playTone(110, 0.35, "sawtooth", 0.1);
+              playCrowdSfx(assets.sfxBoo, 110, "sawtooth");
             } else {
               state.step += 1;
+              if (offset > 115) {
+                state.judgeText = "險些墜落";
+                state.message = "差一點掉下！圍觀群眾驚呼一聲，總算穩住。";
+                playCrowdSfx(assets.sfxGasp, 250, "triangle");
+              } else {
+                state.message = `穩住身形（${state.step}/${TOTAL_POSTS}），準備下一根木樁。`;
+              }
               state.playerX = 480;
               state.targetX = 480;
               state.wind = (Math.random() - 0.5) * 2.6;
@@ -293,14 +344,13 @@
               if (state.step >= TOTAL_POSTS) {
                 state.phase = "cleared";
                 state.judgeText = "登頂高台";
-                state.message = "登頂高台！可按下方「下一關」迎戰趙健。";
+                state.message = "登頂高台！群眾拍手喊好，可按「下一關」迎戰趙健。";
+                playCrowdSfx(assets.sfxCheer, 660, "sine");
                 const rank = state.perfectCount >= 3 ? "宗師" : "高手";
                 saveStageClear(1, rank);
                 const nextBtn = document.getElementById("nextStageBtn");
                 nextBtn.style.opacity = "1";
                 nextBtn.style.pointerEvents = "auto";
-              } else {
-                state.message = `穩住身形（${state.step}/${TOTAL_POSTS}），準備下一根木樁。`;
               }
             }
           }
@@ -326,25 +376,31 @@
     }
 
     function drawMountains() {
-      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      grad.addColorStop(0, "#151413");
-      grad.addColorStop(0.55, "#2b2722");
-      grad.addColorStop(1, "#121110");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (assets.bgReady) {
+        ctx.drawImage(assets.bg, 0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(16, 14, 12, 0.32)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, "#151413");
+        grad.addColorStop(0.55, "#2b2722");
+        grad.addColorStop(1, "#121110");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = "#1e1c19";
-      ctx.beginPath();
-      ctx.moveTo(0, 320);
-      ctx.lineTo(170, 175);
-      ctx.lineTo(350, 290);
-      ctx.lineTo(560, 145);
-      ctx.lineTo(760, 285);
-      ctx.lineTo(960, 190);
-      ctx.lineTo(960, 540);
-      ctx.lineTo(0, 540);
-      ctx.closePath();
-      ctx.fill();
+        ctx.fillStyle = "#1e1c19";
+        ctx.beginPath();
+        ctx.moveTo(0, 320);
+        ctx.lineTo(170, 175);
+        ctx.lineTo(350, 290);
+        ctx.lineTo(560, 145);
+        ctx.lineTo(760, 285);
+        ctx.lineTo(960, 190);
+        ctx.lineTo(960, 540);
+        ctx.lineTo(0, 540);
+        ctx.closePath();
+        ctx.fill();
+      }
 
       ctx.fillStyle = "rgba(239, 232, 216, 0.07)";
       for (let i = -1; i <= 1; i++) {
@@ -355,33 +411,47 @@
       }
     }
 
+    function drawPostSprite(cx, cy, scale, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (assets.postReady) {
+        const size = 250 * scale;
+        ctx.drawImage(assets.post, cx - size / 2, cy - size * 0.45, size, size * 0.72);
+      } else {
+        const w = 340 * scale;
+        const h = 34 * scale;
+        ctx.fillStyle = "#2b2017";
+        ctx.fillRect(cx - w / 2, cy, w, h);
+        ctx.strokeStyle = "#b88b3a";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - w / 2, cy, w, h);
+      }
+      ctx.restore();
+    }
+
     function drawPosts() {
       const remaining = Math.max(0, TOTAL_POSTS - state.step);
       const gateAlpha = 0.25 + (state.step / TOTAL_POSTS) * 0.65;
       ctx.strokeStyle = `rgba(184, 139, 58, ${gateAlpha})`;
       ctx.lineWidth = 2;
-      ctx.strokeRect(390, 135, 180, 46);
+      ctx.strokeRect(390, 120, 180, 44);
       ctx.fillStyle = `rgba(239, 232, 216, ${gateAlpha})`;
       ctx.font = "18px serif";
       ctx.textAlign = "center";
-      ctx.fillText(remaining > 0 ? `高台尚餘 ${remaining} 樁` : "已登高台", 480, 165);
+      ctx.fillText(remaining > 0 ? `高台尚餘 ${remaining} 樁` : "已登高台", 480, 149);
 
+      // 景深木樁列（中心對齊＋縮放）
       for (let i = 2; i >= 1; i--) {
-        const scale = 1 - i * 0.24;
-        const w = 340 * scale;
-        const h = 24 * scale;
-        const y = 370 - i * 68;
-        ctx.fillStyle = `rgba(38, 29, 22, ${0.85 - i * 0.25})`;
-        ctx.fillRect(480 - w / 2, y, w, h);
+        const scale = 1 - i * 0.26;
+        const y = 375 - i * 74;
+        drawPostSprite(480, y, scale, 0.78 - i * 0.22);
       }
 
-      const postY = 370 - state.airZ * 1.1;
-      ctx.fillStyle = "#2b2017";
-      ctx.fillRect(305, postY, 350, 36);
-      ctx.strokeStyle = "#b88b3a";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(305, postY, 350, 36);
+      // 當前腳下木樁
+      const postY = 375 - state.airZ * 1.1;
+      drawPostSprite(480, postY, 1.0, 1.0);
 
+      // 風向箭頭
       ctx.strokeStyle = "#efe8d8";
       ctx.lineWidth = 2.5;
       const arrowLen = state.wind * 55;
@@ -390,6 +460,7 @@
       ctx.lineTo(480 + arrowLen, 56);
       ctx.stroke();
 
+      // 節奏判定光圈
       if (state.phase === "playing") {
         const isPerfectZone = state.ringRadius <= 46;
         ctx.strokeStyle = isPerfectZone ? "#e2584a" : "rgba(239, 232, 216, 0.85)";
@@ -399,18 +470,20 @@
         ctx.stroke();
       }
 
+      // 長按蓄力條
       if (chargeDir && state.phase === "playing") {
         const ratio = Math.min((performance.now() - chargeStart) / 650, 1);
         ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-        ctx.fillRect(360, 448, 240, 12);
+        ctx.fillRect(360, 456, 240, 12);
         ctx.fillStyle = ratio >= 0.8 ? "#e2584a" : "#b88b3a";
-        ctx.fillRect(360, 448, 240 * ratio, 12);
+        ctx.fillRect(360, 456, 240 * ratio, 12);
       }
 
+      // 第一人稱落點剪影
       const py = postY - 14 - state.airZ * 0.65;
       ctx.fillStyle = "rgba(0,0,0,0.45)";
       ctx.beginPath();
-      ctx.ellipse(state.playerX, postY + 4, 24, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(state.playerX, postY + 6, 24, 6, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = "#9e2a22";
