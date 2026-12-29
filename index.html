@@ -235,6 +235,8 @@
       .hero-cta .seal-btn { width: 100%; font-size: 1.2rem; }
       .hero-dots { top: 14px; right: 16px; }
     }
+  
+    .seal-stamp.seal-long { font-size: 0.72rem; letter-spacing: 0.04em; padding: 3px 5px; line-height: 1.15; }
   </style>
 </head>
 <body>
@@ -317,7 +319,8 @@
         const a = document.createElement("a");
         a.className = "plaque";
         a.href = st.file;
-        const sealClass = rank === "宗師" ? "grand" : rank === "高手" ? "master" : "unfought";
+        const isTopSeal = (rank === "宗師" || rank === "雨中無痕" || rank === "止戈" || rank === "心靜");
+        const sealClass = !rank ? "unfought" : (isTopSeal ? "grand" : "master") + (rank.length >= 4 ? " seal-long" : "");
         const sealText = rank || "未戰";
         a.innerHTML =
           '<span class="num">第 ' + st.id + ' 關</span>' +

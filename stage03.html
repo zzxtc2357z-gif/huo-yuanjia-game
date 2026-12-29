@@ -2063,9 +2063,8 @@
         const rank = computeRank();
         state.rank = rank;
         // Save to common.js progress (maps 雨中無痕/宗師 -> 宗師, others -> 高手 so index.html card 03 shows seal)
-        const commonRank = (rank === "雨中無痕" || rank === "宗師") ? "宗師" : "高手";
         if (typeof saveStageClear === "function") {
-          saveStageClear("03", commonRank);
+          saveStageClear("03", rank);
         }
         // Also persist exact 5-tier rank in localStorage
         const prevBest = localStorage.getItem("hyj_stage03_best_rank");

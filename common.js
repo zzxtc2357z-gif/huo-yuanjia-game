@@ -22,26 +22,43 @@
     try { return JSON.parse(raw); } catch (e) { return null; }
   }
 
+  const RANK_VALUES = {
+    "險勝": 1,
+    "精進": 2,
+    "入魔": 2,
+    "高手": 3,
+    "宗師": 4,
+    "雨中無痕": 5,
+    "心靜": 5,
+    "止戈": 5
+  };
+
+  function rankValue(rank) {
+    if (!rank || typeof rank !== "string") return 0;
+    return RANK_VALUES[rank] || 2;
+  }
+
   function loadProgress() {
     const data = safeParse(localStorage.getItem(PROGRESS_KEY) || "{}") || {};
     const stages = {};
     HYJ_STAGES.forEach(function (s) {
       const v = data[s.id];
-      if (v === "高手" || v === "宗師") stages[s.id] = v;
+      if (typeof v === "string" && v.trim()) stages[s.id] = v.trim();
     });
+    // One-time migration for Stage 03 exact rank stored before multi-tier support
+    const s3Exact = localStorage.getItem("hyj_stage03_best_rank");
+    if (s3Exact && !localStorage.getItem("hyj_s3_rank_migrated")) {
+      stages["03"] = s3Exact;
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(stages));
+      localStorage.setItem("hyj_s3_rank_migrated", "1");
+    }
     const cleared = Object.keys(stages).length;
     return { stages: stages, cleared: cleared, total: HYJ_STAGES.length };
   }
 
-  function rankValue(rank) {
-    if (rank === "宗師") return 2;
-    if (rank === "高手") return 1;
-    return 0;
-  }
-
   function saveStageClear(stageId, rank) {
     const id = String(stageId).padStart(2, "0");
-    const nextRank = rank === "宗師" ? "宗師" : "高手";
+    const nextRank = (typeof rank === "string" && rank.trim()) ? rank.trim() : "高手";
     const prog = loadProgress();
     const prev = prog.stages[id];
     if (!prev || rankValue(nextRank) >= rankValue(prev)) {
