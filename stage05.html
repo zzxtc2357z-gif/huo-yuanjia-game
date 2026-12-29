@@ -337,11 +337,11 @@
       background: var(--red);
     }
 
-    /* Tutorial #1 Guide Banner (vanishes completely after seedling #1) */
+    /* Two-seedling tutorial guide banner (vanishes completely after seedling #2) */
     .tut-banner {
       position: absolute;
       left: 50%;
-      bottom: 14px;
+      top: 54px;
       transform: translateX(-50%);
       z-index: 8;
       max-width: min(92%, 620px);
@@ -740,7 +740,8 @@
         font-size: 10px;
       }
       .tut-banner {
-        bottom: 10px;
+        top: 176px;
+        max-width: 94%;
         padding: 6px 11px;
         font-size: 11.5px;
       }
@@ -793,9 +794,9 @@
 
       <!-- Top-Left Progress HUD (no live score!) -->
       <div id="hudProgress" class="hud-progress">
-        <div id="hudRowLabel" class="hud-row-label">第 1 排（引導教學）</div>
+        <div id="hudRowLabel" class="hud-row-label">第 1 / 6 排 · 本排 0 / 6 株 · 總計 0 / 36</div>
         <div class="hud-count-bar">
-          <span id="hudCountText">已插 0 / 36 株</span>
+          <span id="hudCountText">眼前亮帶內插滿 6 株，向後退一步</span>
           <div id="rowDots" class="row-dots">
             <span class="row-dot"></span><span class="row-dot"></span><span class="row-dot"></span>
             <span class="row-dot"></span><span class="row-dot"></span><span class="row-dot"></span>
@@ -837,9 +838,9 @@
         </div>
       </aside>
 
-      <!-- Tutorial #1 Guide Banner (ONLY for Seedling #1) -->
+      <!-- Two-seedling tutorial guide banner (ONLY for Seedlings #1 & #2) -->
       <div id="tutBanner" class="tut-banner">
-        教學（第 1 株）：移至青綠空處 → 按住不放讓秧苗入泥，進青綠區放開（約半秒）
+        教學 1/2（深度）：在眼前亮帶內按住滑鼠／螢幕，讓深度條進青綠區放開（約半秒）
       </div>
 
       <!-- Intro Overlay -->
@@ -852,7 +853,7 @@
           </p>
           <div class="intro-rules">
             • <strong>操作</strong>：滑鼠／觸控移至水田空處，<strong>按住壓苗入泥、放開完成</strong>（鍵盤可用方向鍵／WASD 移動，長按空白鍵）。<br />
-            • <strong>規則</strong>：共插 <strong>36 株</strong>（6 排 × 6 株）。第 1 株有教學引導；第 2 株起不再顯示提示，插完一排即向後退行，無法回頭檢視，全數插完才揭曉<strong>「育苗心境」</strong>。
+            • <strong>規則</strong>：共插 <strong>36 株</strong>（6 排 × 6 株）。前 <strong>2 株</strong>為引導教學（第 1 株學深度、第 2 株學間距）；第 3 株起不再顯示提示。每排插在<strong>眼前的亮帶</strong>內，插滿 6 株即向後退一步，前面插好的秧行會留在前方逐漸退遠，但無法回頭重插，全數插完才揭曉<strong>「育苗心境」</strong>。
           </div>
           <button id="btnStart" class="primary-btn" type="button">下田插秧</button>
         </div>
@@ -919,11 +920,15 @@
     const DEPTH_SWEET_MAX = 0.62;
     const DEPTH_MAX_GAUGE = 0.90;
 
-    // Active planting strip in normalized canvas coords
-    const STRIP_X_MIN = 0.11;
-    const STRIP_X_MAX = 0.89;
-    const STRIP_Y_MIN = 0.48;
-    const STRIP_Y_MAX = 0.69;
+    // ----- 2.5D paddy world (worldX in [-1, +1], worldZ = distance ahead of feet) -----
+    // Active planting row sits at worldZ = 1.0; the row planted before it at 2.0, etc.
+    const BAND_Z_NEAR = 0.82; // closer to the player = lower on screen
+    const BAND_Z_FAR = 1.18;  // farther ahead = higher on screen
+    const BAND_X = 1.0;       // plantable half-width of the band in worldX
+    const ROW_STEP_SEC = 0.65;
+    // Spacing metric: 1 worldX unit == 1 row of front-to-back distance
+    const MIN_SPACING = 0.235;
+
 
     // ----- DOM -----
     const arenaWrap = document.getElementById("arenaWrap");
@@ -1124,6 +1129,42 @@
         hyjAudio.tone(good ? 392 : 210, 0.12, "triangle", good ? 0.04 : 0.035);
       },
 
+      // Soft wet mud squelch for one backward footstep in the paddy
+      playMudSquelch: function (delay) {
+        if (!this.ambOn) return;
+        const ac = hyjAudio.ensure();
+        if (!ac) return;
+        const t0 = ac.currentTime + (delay || 0);
+        const len = Math.floor(ac.sampleRate * 0.22);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const f = ac.createBiquadFilter();
+        f.type = "lowpass";
+        f.frequency.setValueAtTime(520, t0);
+        f.frequency.exponentialRampToValueAtTime(140, t0 + 0.2);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.11, t0 + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.21);
+        src.connect(f); f.connect(g); g.connect(hyjAudio.master);
+        src.start(t0);
+        src.stop(t0 + 0.22);
+        const osc = ac.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(150, t0);
+        osc.frequency.exponentialRampToValueAtTime(70, t0 + 0.16);
+        const og = ac.createGain();
+        og.gain.setValueAtTime(0.0001, t0);
+        og.gain.exponentialRampToValueAtTime(0.05, t0 + 0.02);
+        og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.17);
+        osc.connect(og); og.connect(hyjAudio.master);
+        osc.start(t0);
+        osc.stop(t0 + 0.18);
+      },
+
       startAmbience: function (sereneMode) {
         this.stopAmbience();
         if (!this.ambOn) return;
@@ -1192,12 +1233,15 @@
       dpr: 1,
       time: 0,
 
-      // Seedlings
+      // Seedlings: ALL planted seedlings stay in the world and recede in perspective
       plantedTotal: 0,
-      currentRow: 1, // 1..6
-      currentRowSeedlings: [], // { nx, ny, depthScore, spaceScore, tilt, plantedAt }
-      exitingRowSeedlings: [], // slides off bottom during row transition
-      rowShiftProgress: 1, // 0..1 when stepping backward
+      currentRow: 1, // 1..6 (active row being planted)
+      seedlings: [], // { row (0-based), wx, wz, depthScore, spaceScore, tilt, plantedAt }
+      cameraRow: 0, // 0..5, smoothly advances by 1 after each completed row (backward step)
+      stepFrom: 0,
+      stepTo: 0,
+      stepProgress: 1, // 0..1 during backward-step animation
+      stepSquelchMask: 0,
       allScores: [], // 36 scores (0..1)
 
       // Aim & Hold
@@ -1227,7 +1271,7 @@
       niuTimer: 0,
       guiTimer: 0,
 
-      // Tutorial #1 transient timer
+      // Tutorial transient timer (after seedling #2)
       tutHideTimer: 0,
 
       // Sky ending panorama pan
@@ -1247,6 +1291,62 @@
         alpha: 0.15 + Math.random() * 0.22
       });
     }
+
+    // ----- 2.5D Perspective Projection -----
+    // Screen layout adapts to landscape / portrait canvases.
+    function projParams() {
+      const w = state.width, h = state.height;
+      const portrait = h > w * 1.05;
+      return {
+        horizon: portrait ? 0.25 : 0.27,
+        activeY: portrait ? 0.60 : 0.635,
+        halfW: portrait ? 0.43 : 0.37
+      };
+    }
+    // Perspective factor: 1.0 at the active row (dz = 1)
+    // Mild perspective: rows spread out ahead instead of collapsing onto the horizon
+    function perspK(dz) {
+      return 1 / (0.3 + 0.7 * Math.max(0.3, dz));
+    }
+    // Seedling size scale (gentle shrink so far rows stay readable)
+    function seedlingScale(dz) {
+      return 1 / (0.55 + 0.45 * Math.max(0.35, dz));
+    }
+    // dz of a seedling planted in row r (0-based), relative to current camera
+    function seedlingDz(sd) {
+      return 1 + (state.cameraRow - sd.row);
+    }
+    function project(wx, dz) {
+      const p = projParams();
+      const k = perspK(dz);
+      return {
+        x: (0.5 + wx * p.halfW * k) * state.width,
+        y: (p.horizon + (p.activeY - p.horizon) * k) * state.height,
+        k: k
+      };
+    }
+    function unproject(nx, ny) {
+      const p = projParams();
+      const k = Math.max(0.12, (ny - p.horizon) / (p.activeY - p.horizon));
+      const dz = (1 / k - 0.3) / 0.7;
+      const wx = (nx - 0.5) / (p.halfW * k);
+      return { wx: wx, wz: dz };
+    }
+    function activeRowIndex() {
+      return Math.min(TOTAL_ROWS - 1, Math.floor(state.plantedTotal / PER_ROW));
+    }
+    function inActiveBand(wx, wz) {
+      return Math.abs(wx) <= BAND_X + 0.02 && wz >= BAND_Z_NEAR - 0.01 && wz <= BAND_Z_FAR + 0.01;
+    }
+    function isStepping() {
+      return state.stepProgress < 1;
+    }
+    function tutorialActive() {
+      return state.plantedTotal < 2;
+    }
+
+    const TUT1_TEXT = "教學 1/2（深度）：在眼前亮帶內按住滑鼠／螢幕，讓深度條進青綠區放開（約半秒）";
+    const TUT2_TEXT = "教學 2/2（間距）：避開第 1 株周圍的紅圈，在旁空處按住至青綠區放開";
 
     function syncTopNextUnlock() {
       const prog = loadProgress();
@@ -1268,13 +1368,12 @@
     }
 
     function updateHud() {
-      const inRow = state.currentRowSeedlings.length;
-      if (state.plantedTotal === 0) {
-        hudRowLabel.textContent = "第 1 排（引導教學）";
-      } else {
-        hudRowLabel.textContent = "第 " + Math.min(TOTAL_ROWS, state.currentRow) + " 排";
-      }
-      hudCountText.textContent = "已插 " + state.plantedTotal + " / " + TOTAL_SEEDLINGS + " 株";
+      const done = state.plantedTotal;
+      const rowNum = done >= TOTAL_SEEDLINGS ? TOTAL_ROWS : Math.floor(done / PER_ROW) + 1;
+      const inRow = done >= TOTAL_SEEDLINGS ? PER_ROW : (done % PER_ROW);
+      state.currentRow = rowNum;
+      hudRowLabel.textContent = "第 " + rowNum + " / " + TOTAL_ROWS + " 排 · 本排 " + inRow + " / " + PER_ROW + " 株 · 總計 " + done + " / " + TOTAL_SEEDLINGS;
+      hudCountText.textContent = done < 2 ? "引導教學 " + (done + 1) + " / 2" : "眼前亮帶內插滿 6 株，向後退一步";
 
       const dots = rowDotsEl.children;
       for (let i = 0; i < dots.length; i++) {
@@ -1324,14 +1423,17 @@
       state.phase = startImmediately ? "playing" : "intro";
       state.plantedTotal = 0;
       state.currentRow = 1;
-      state.currentRowSeedlings = [];
-      state.exitingRowSeedlings = [];
-      state.rowShiftProgress = 1;
+      state.seedlings = [];
+      state.cameraRow = 0;
+      state.stepFrom = 0;
+      state.stepTo = 0;
+      state.stepProgress = 1;
+      state.stepSquelchMask = 0;
       state.allScores = [];
-      state.pointerNx = 0.22;
-      state.pointerNy = 0.58;
-      state.actualNx = 0.22;
-      state.actualNy = 0.58;
+      state.pointerNx = 0.30;
+      state.pointerNy = projParams().activeY;
+      state.actualNx = 0.30;
+      state.actualNy = state.pointerNy;
       state.isHolding = false;
       state.holdDur = 0;
       state.sweetChimed = false;
@@ -1366,7 +1468,7 @@
       pipCard.style.display = "block";
 
       tutBanner.className = "tut-banner";
-      tutBanner.textContent = "教學（第 1 株）：移至青綠空處 → 按住不放讓秧苗入泥，進青綠區放開（約半秒）";
+      tutBanner.textContent = TUT1_TEXT;
 
       updateHud();
       updateWindHud();
@@ -1377,57 +1479,51 @@
       }
     }
 
-    // ----- Planting Geometry & Scoring -----
-    function minDistanceInRow(nx, ny) {
+    // ----- Planting Geometry & Scoring (world space) -----
+    // Spacing coordinate: sx = worldX, sz = row * 1 + (worldZ - 1)
+    function spacingDist(a, b) {
+      const az = a.row + (a.wz - 1);
+      const bz = b.row + (b.wz - 1);
+      return Math.hypot(a.wx - b.wx, az - bz);
+    }
+
+    // Nearest planted seedling in the same row or the immediately preceding row
+    function nearestSpacing(wx, wz, row) {
       let minD = Infinity;
-      for (let i = 0; i < state.currentRowSeedlings.length; i++) {
-        const s = state.currentRowSeedlings[i];
-        const dx = (nx - s.nx);
-        const dy = (ny - s.ny) * 0.65;
-        const d = Math.hypot(dx, dy);
+      const me = { wx: wx, wz: wz, row: row };
+      for (let i = 0; i < state.seedlings.length; i++) {
+        const sd = state.seedlings[i];
+        if (sd.row !== row && sd.row !== row - 1) continue;
+        const d = spacingDist(me, sd);
         if (d < minD) minD = d;
       }
       return minD;
     }
 
-    // Minimum ideal spacing for 6 seedlings across 0.78 normalized strip width
-    const IDEAL_MIN_SPACING = 0.105;
-
-    function computeSeedlingScore(nx, ny, dur) {
-      // 1. Depth score (50%)
-      let depthScore = 0;
-      if (dur >= DEPTH_SWEET_MIN && dur <= DEPTH_SWEET_MAX) {
-        depthScore = 1.0;
-      } else if (dur < DEPTH_SWEET_MIN) {
-        if (dur >= 0.17) {
-          depthScore = 0.42 + 0.52 * ((dur - 0.17) / (DEPTH_SWEET_MIN - 0.17));
-        } else {
-          depthScore = 0.12;
-        }
-      } else {
-        if (dur <= 0.78) {
-          depthScore = 0.42 + 0.52 * (1 - (dur - DEPTH_SWEET_MAX) / (0.78 - DEPTH_SWEET_MAX));
-        } else {
-          depthScore = 0.12;
-        }
+    function depthScoreOf(dur) {
+      if (dur >= DEPTH_SWEET_MIN && dur <= DEPTH_SWEET_MAX) return 1.0;
+      if (dur < DEPTH_SWEET_MIN) {
+        if (dur >= 0.17) return 0.42 + 0.52 * ((dur - 0.17) / (DEPTH_SWEET_MIN - 0.17));
+        return 0.12;
       }
+      if (dur <= 0.78) return 0.42 + 0.52 * (1 - (dur - DEPTH_SWEET_MAX) / (0.78 - DEPTH_SWEET_MAX));
+      return 0.12;
+    }
 
-      // 2. Spacing score (50%)
+    function computeSeedlingScore(wx, wz, row, dur) {
+      const depthScore = depthScoreOf(dur);
       let spaceScore = 1.0;
-      const d = minDistanceInRow(nx, ny);
-      if (d < IDEAL_MIN_SPACING) {
-        if (d >= IDEAL_MIN_SPACING * 0.68) {
-          const t = (d - IDEAL_MIN_SPACING * 0.68) / (IDEAL_MIN_SPACING * 0.32);
-          spaceScore = 0.45 + 0.50 * t;
+      const d = nearestSpacing(wx, wz, row);
+      if (d < MIN_SPACING) {
+        if (d >= MIN_SPACING * 0.62) {
+          const t = (d - MIN_SPACING * 0.62) / (MIN_SPACING * 0.38);
+          spaceScore = 0.40 + 0.55 * t;
         } else {
-          spaceScore = 0.08;
+          spaceScore = 0.06;
         }
       }
-
-      // Small penalty if outside active paddy band
-      if (nx < STRIP_X_MIN - 0.02 || nx > STRIP_X_MAX + 0.02 || ny < STRIP_Y_MIN - 0.03 || ny > STRIP_Y_MAX + 0.03) {
-        spaceScore *= 0.65;
-      }
+      // Penalty for planting outside the active band in front of the hands
+      if (!inActiveBand(wx, wz)) spaceScore *= 0.6;
 
       return {
         depthScore: depthScore,
@@ -1435,14 +1531,16 @@
         total: depthScore * 0.5 + spaceScore * 0.5,
         tooShallow: dur < DEPTH_SWEET_MIN,
         tooDeep: dur > DEPTH_SWEET_MAX,
-        tooClose: d < IDEAL_MIN_SPACING * 0.85
+        tooClose: d < MIN_SPACING,
+        nearest: d
       };
     }
 
-    function spawnWaterRipple(nx, ny, radius, color) {
+    function spawnWaterRipple(wx, wz, radius, color) {
       state.waterRipples.push({
-        nx: nx,
-        ny: ny,
+        wx: wx,
+        wz: wz,
+        row: activeRowIndex(),
         r: 4,
         maxR: radius || 46,
         alpha: 0.68,
@@ -1516,6 +1614,34 @@
       s5Audio.startAmbience(true);
     }
 
+    function tutorialFail(wx, wz, msg) {
+      s5Audio.playPlantRelease(false);
+      spawnWaterRipple(wx, wz, 34, "rgba(168, 41, 33, 0.55)");
+      tutBanner.className = "tut-banner warn";
+      tutBanner.textContent = msg;
+    }
+
+    function addSeedling(wx, wz, row, res, tilt) {
+      state.seedlings.push({
+        row: row,
+        wx: wx,
+        wz: wz,
+        depthScore: res.depthScore,
+        spaceScore: res.spaceScore,
+        tilt: tilt,
+        plantedAt: state.time
+      });
+      state.allScores.push(res.total);
+      state.plantedTotal += 1;
+    }
+
+    function beginBackwardStep() {
+      state.stepFrom = state.cameraRow;
+      state.stepTo = Math.min(TOTAL_ROWS - 1, state.stepTo + 1);
+      state.stepProgress = 0;
+      state.stepSquelchMask = 0;
+    }
+
     function commitSeedling() {
       if (state.phase !== "playing" || !state.isHolding) return;
       const dur = state.holdDur;
@@ -1523,61 +1649,47 @@
       state.holdDur = 0;
       state.sweetChimed = false;
 
-      // Apply wind drift to drop point
-      const windDrift = state.windCurrent * 0.032;
-      const dropNx = Math.max(0.06, Math.min(0.94, state.actualNx + windDrift));
-      const dropNy = Math.max(0.42, Math.min(0.76, state.actualNy));
+      const aim = unproject(state.actualNx, state.actualNy);
+      // Wind drift pushes the drop point sideways (in world units, scaled by perspective)
+      const wx = aim.wx + state.windCurrent * 0.085;
+      const wz = Math.max(0.45, Math.min(2.2, aim.wz));
+      const row = activeRowIndex();
+      const res = computeSeedlingScore(wx, wz, row, dur);
+      const outside = !inActiveBand(wx, wz);
 
-      const res = computeSeedlingScore(dropNx, dropNy, dur);
-
-      // ----- Tutorial #1 Mandatory Pass -----
+      // ----- Tutorial 1/2: depth -----
       if (state.plantedTotal === 0) {
-        const outOfStrip = dropNx < STRIP_X_MIN || dropNx > STRIP_X_MAX || dropNy < STRIP_Y_MIN || dropNy > STRIP_Y_MAX;
-        if (outOfStrip) {
-          s5Audio.playPlantRelease(false);
-          spawnWaterRipple(dropNx, dropNy, 34, "rgba(168, 41, 33, 0.55)");
-          tutBanner.className = "tut-banner warn";
-          tutBanner.textContent = "請移至中央水田的青綠空處再按住插秧，請重插這一株";
-          return;
-        }
-        if (res.tooShallow) {
-          s5Audio.playPlantRelease(false);
-          spawnWaterRipple(dropNx, dropNy, 34, "rgba(168, 41, 33, 0.55)");
-          tutBanner.className = "tut-banner warn";
-          tutBanner.textContent = "插得太淺，水流會沖歪，請按住約半秒進青綠區再放開（重插第 1 株）";
-          return;
-        }
-        if (res.tooDeep) {
-          s5Audio.playPlantRelease(false);
-          spawnWaterRipple(dropNx, dropNy, 34, "rgba(168, 41, 33, 0.55)");
-          tutBanner.className = "tut-banner warn";
-          tutBanner.textContent = "按太久折傷嫩苗了，進青綠區就放開（重插第 1 株）";
-          return;
-        }
-
-        // Seedling #1 passed!
+        if (outside) return tutorialFail(wx, wz, "請在眼前的亮帶內按住插秧（重插第 1 株）");
+        if (res.tooShallow) return tutorialFail(wx, wz, "插得太淺，水流會沖歪，請按住約半秒、深度條進青綠區再放開（重插第 1 株）");
+        if (res.tooDeep) return tutorialFail(wx, wz, "按太久折傷嫩苗了，深度條進青綠區就放開（重插第 1 株）");
         s5Audio.playPlantRelease(true);
-        spawnWaterRipple(dropNx, dropNy, 52, "rgba(47, 122, 87, 0.65)");
-        state.currentRowSeedlings.push({
-          nx: dropNx,
-          ny: dropNy,
-          depthScore: 1,
-          spaceScore: 1,
-          tilt: 0,
-          plantedAt: state.time
-        });
-        state.allScores.push(1.0);
-        state.plantedTotal = 1;
+        spawnWaterRipple(wx, wz, 52, "rgba(47, 122, 87, 0.65)");
+        addSeedling(wx, wz, row, { depthScore: 1, spaceScore: 1, total: 1 }, 0);
         state.lastPlantTime = state.time;
-
-        tutBanner.className = "tut-banner done";
-        tutBanner.textContent = "手感已明，接下來三十五株靜心自插";
-        state.tutHideTimer = 1.25;
+        tutBanner.className = "tut-banner";
+        tutBanner.textContent = TUT2_TEXT;
         updateHud();
         return;
       }
 
-      // ----- Real Planting #2..36 (SILENT: NO text hints, NO retry, NO verdicts!) -----
+      // ----- Tutorial 2/2: spacing (+ depth) -----
+      if (state.plantedTotal === 1) {
+        if (outside) return tutorialFail(wx, wz, "請在眼前的亮帶內、紅圈以外的空處插秧（重插第 2 株）");
+        if (res.tooClose) return tutorialFail(wx, wz, "離第 1 株太近了，會妨礙生長，請拉開距離重插");
+        if (res.tooShallow) return tutorialFail(wx, wz, "插得太淺，水流會沖歪，請按住至深度條進青綠區再放開（重插第 2 株）");
+        if (res.tooDeep) return tutorialFail(wx, wz, "按太久折傷嫩苗了，深度條進青綠區就放開（重插第 2 株）");
+        s5Audio.playPlantRelease(true);
+        spawnWaterRipple(wx, wz, 52, "rgba(47, 122, 87, 0.65)");
+        addSeedling(wx, wz, row, { depthScore: 1, spaceScore: 1, total: 1 }, 0);
+        state.lastPlantTime = state.time;
+        tutBanner.className = "tut-banner done";
+        tutBanner.textContent = "深度與間距皆已掌握，接下來三十四株靜心自插";
+        state.tutHideTimer = 1.3;
+        updateHud();
+        return;
+      }
+
+      // ----- Real Planting #3..36 (SILENT: NO text hints, NO retry, NO verdicts!) -----
       const dtSinceLast = state.time - state.lastPlantTime;
       state.lastPlantTime = state.time;
 
@@ -1590,22 +1702,13 @@
       }
 
       s5Audio.playPlantRelease(!res.tooShallow && !res.tooDeep);
-      spawnWaterRipple(dropNx, dropNy, 44, "rgba(244, 239, 228, 0.68)");
+      spawnWaterRipple(wx, wz, 44, "rgba(244, 239, 228, 0.68)");
 
       const tilt = res.tooShallow ? (0.32 + Math.random() * 0.18) * (state.windCurrent >= 0 ? 1 : -1)
                  : res.tooDeep ? -0.18
                  : (Math.random() - 0.5) * 0.06;
 
-      state.currentRowSeedlings.push({
-        nx: dropNx,
-        ny: dropNy,
-        depthScore: res.depthScore,
-        spaceScore: res.spaceScore,
-        tilt: tilt,
-        plantedAt: state.time
-      });
-      state.allScores.push(res.total);
-      state.plantedTotal += 1;
+      addSeedling(wx, wz, row, res, tilt);
 
       if (state.plantedTotal >= TOTAL_SEEDLINGS) {
         updateHud();
@@ -1613,12 +1716,9 @@
         return;
       }
 
-      // Row of 6 completed -> smoothly step backward so planted row slides away forever!
-      if (state.currentRowSeedlings.length >= PER_ROW) {
-        state.exitingRowSeedlings = state.currentRowSeedlings.slice();
-        state.currentRowSeedlings = [];
-        state.currentRow += 1;
-        state.rowShiftProgress = 0;
+      // Row of 6 completed -> step backward one stride; planted rows recede upward & stay visible
+      if (state.plantedTotal % PER_ROW === 0) {
+        beginBackwardStep();
       }
 
       updateHud();
@@ -1629,13 +1729,13 @@
       const rect = canvas.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
       const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
-      state.pointerNx = Math.max(0.06, Math.min(0.94, nx));
-      state.pointerNy = Math.max(0.36, Math.min(0.80, ny));
+      state.pointerNx = Math.max(0.03, Math.min(0.97, nx));
+      state.pointerNy = Math.max(0.34, Math.min(0.86, ny));
     }
 
     canvas.addEventListener("pointerdown", function (e) {
       if (state.phase !== "playing") return;
-      if (state.rowShiftProgress < 0.72) return; // brief step-back glide
+      if (state.stepProgress < 0.85) return; // brief backward-step glide
       e.preventDefault();
       hyjAudio.ensure();
       setPointerFromEvent(e);
@@ -1677,7 +1777,7 @@
       if (e.code === "ArrowDown" || e.code === "KeyS") state.keys.down = true;
       if ((e.code === "Space" || e.code === "Enter") && !e.repeat) {
         e.preventDefault();
-        if (state.rowShiftProgress < 0.72) return;
+        if (state.stepProgress < 0.85) return;
         hyjAudio.ensure();
         state.isHolding = true;
         state.holdDur = 0;
@@ -1750,10 +1850,10 @@
 
       // Keyboard movement
       const kSpeed = 0.42;
-      if (state.keys.left) state.pointerNx = Math.max(0.08, state.pointerNx - kSpeed * dt);
-      if (state.keys.right) state.pointerNx = Math.min(0.92, state.pointerNx + kSpeed * dt);
-      if (state.keys.up) state.pointerNy = Math.max(0.42, state.pointerNy - kSpeed * dt);
-      if (state.keys.down) state.pointerNy = Math.min(0.75, state.pointerNy + kSpeed * dt);
+      if (state.keys.left) state.pointerNx = Math.max(0.04, state.pointerNx - kSpeed * dt);
+      if (state.keys.right) state.pointerNx = Math.min(0.96, state.pointerNx + kSpeed * dt);
+      if (state.keys.up) state.pointerNy = Math.max(0.36, state.pointerNy - kSpeed * 0.55 * dt);
+      if (state.keys.down) state.pointerNy = Math.min(0.84, state.pointerNy + kSpeed * 0.55 * dt);
 
       // Decay rushHeat & cameraShake
       state.rushHeat = Math.max(0, state.rushHeat - dt * 0.24);
@@ -1769,7 +1869,7 @@
       state.windChangeTimer -= dt;
       if (state.windChangeTimer <= 0) {
         state.windChangeTimer = 3.8 + Math.random() * 3.4;
-        if (state.plantedTotal === 0) {
+        if (state.plantedTotal < 2) {
           state.windTarget = 0;
         } else {
           const r = Math.random();
@@ -1782,11 +1882,11 @@
       updateWindHud();
 
       // Mud wobble on aim point
-      const wobbleScale = state.plantedTotal === 0 ? 0.005 : (0.009 + state.rushHeat * 0.019);
+      const wobbleScale = state.plantedTotal < 2 ? 0.005 : (0.009 + state.rushHeat * 0.019);
       const wx = Math.sin(state.time * 2.3) * wobbleScale + Math.sin(state.time * 4.1) * wobbleScale * 0.45;
       const wy = Math.cos(state.time * 1.9) * wobbleScale * 0.55;
-      state.actualNx = Math.max(0.06, Math.min(0.94, state.pointerNx + wx));
-      state.actualNy = Math.max(0.40, Math.min(0.76, state.pointerNy + wy));
+      state.actualNx = Math.max(0.03, Math.min(0.97, state.pointerNx + wx));
+      state.actualNy = Math.max(0.34, Math.min(0.86, state.pointerNy + wy));
 
       // Hold depth timer
       if (state.isHolding) {
@@ -1797,16 +1897,19 @@
         }
       }
 
-      // Backward-stepping row glide
-      if (state.rowShiftProgress < 1) {
-        state.rowShiftProgress = Math.min(1, state.rowShiftProgress + dt / 0.82);
-        if (state.rowShiftProgress >= 1) {
-          state.exitingRowSeedlings = [];
-        }
+      // Backward-stepping row glide (two strides, ~0.65s) with mud squelch footsteps
+      if (state.stepProgress < 1) {
+        state.stepProgress = Math.min(1, state.stepProgress + dt / ROW_STEP_SEC);
+        const e = state.stepProgress;
+        if (!(state.stepSquelchMask & 1) && e >= 0.08) { state.stepSquelchMask |= 1; s5Audio.playMudSquelch(0); }
+        if (!(state.stepSquelchMask & 2) && e >= 0.52) { state.stepSquelchMask |= 2; s5Audio.playMudSquelch(0); }
+        const eased = e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
+        state.cameraRow = state.stepFrom + (state.stepTo - state.stepFrom) * eased;
+        if (state.stepProgress >= 1) state.cameraRow = state.stepTo;
       }
 
       // Villagers competitive pacing (moves steadily faster than a slow careful pace, yet overtakable!)
-      if (state.plantedTotal >= 1) {
+      if (state.plantedTotal >= 2) {
         if (state.niuCount < TOTAL_SEEDLINGS) {
           state.niuTimer -= dt;
           if (state.niuTimer <= 0) {
@@ -1866,44 +1969,232 @@
       ctx.drawImage(im, dx, dy, dw, dh);
     }
 
-    function drawSeedling(nx, ny, tilt, scaleMult) {
-      const x = nx * state.width;
-      const y = ny * state.height;
-      const baseH = Math.max(46, Math.min(78, state.height * 0.13)) * (scaleMult || 1);
-      const sway = Math.sin(state.time * 2.4 + nx * 11) * (0.04 + Math.abs(state.windCurrent) * 0.08) + state.windCurrent * 0.09;
+    function drawSeedling(sd) {
+      const dz = seedlingDz(sd);
+      if (dz < 0.4) return;
+      const p = project(sd.wx, dz);
+      const sc = seedlingScale(dz);
+      const baseH = Math.max(46, Math.min(78, state.height * 0.13)) * sc;
+      const sway = Math.sin(state.time * 2.4 + sd.wx * 7) * (0.04 + Math.abs(state.windCurrent) * 0.08) + state.windCurrent * 0.09;
+      // Slight atmospheric fade for far rows
+      const fade = Math.max(0.62, 1 - (dz - 1) * 0.06);
 
       ctx.save();
-      ctx.translate(x, y);
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha = fade;
 
-      // Subtle water-surface ring around base
+      // Water reflection under the seedling
       ctx.beginPath();
-      ctx.ellipse(0, 2, baseH * 0.24, baseH * 0.08, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(244, 239, 228, 0.45)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
+      ctx.ellipse(0, 2 * sc, baseH * 0.26, baseH * 0.08, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(60, 80, 60, 0.16)";
+      ctx.fill();
 
-      // Faint spacing aura in current row (pure water reflection, zero text)
-      ctx.beginPath();
-      ctx.ellipse(0, 2, state.width * IDEAL_MIN_SPACING * 0.46, state.height * 0.042, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(47, 122, 87, 0.16)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.rotate((tilt || 0) + sway);
+      ctx.rotate((sd.tilt || 0) + sway);
       if (imgReady(imgs.seedling)) {
         const aspect = imgs.seedling.naturalWidth / imgs.seedling.naturalHeight;
         const dw = baseH * aspect;
         ctx.drawImage(imgs.seedling, -dw * 0.5, -baseH * 0.90, dw, baseH);
       } else {
         ctx.strokeStyle = "#2f7a57";
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.5 * sc;
         ctx.beginPath();
-        ctx.moveTo(0, 0); ctx.lineTo(-8, -baseH * 0.75);
+        ctx.moveTo(0, 0); ctx.lineTo(-8 * sc, -baseH * 0.75);
         ctx.moveTo(0, 0); ctx.lineTo(0, -baseH * 0.9);
-        ctx.moveTo(0, 0); ctx.lineTo(9, -baseH * 0.72);
+        ctx.moveTo(0, 0); ctx.lineTo(9 * sc, -baseH * 0.72);
         ctx.stroke();
       }
       ctx.restore();
+    }
+
+    // Scrolling mud / water surface + perspective side dikes: motion cues for walking backward
+    function drawGroundMotion(w, h) {
+      const cam = state.cameraRow;
+      const pp = projParams();
+
+      // Perspective side mud-dike edges (兩側梯田田埂斜線), drawn on the water only
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, h * 0.30, w, h * 0.70);
+      ctx.clip();
+      for (let side = -1; side <= 1; side += 2) {
+        const far = project(side * 1.62, 7.5);
+        const near = project(side * 1.62, 0.40);
+        ctx.beginPath();
+        ctx.moveTo(far.x, far.y);
+        ctx.lineTo(near.x, near.y);
+        ctx.strokeStyle = "rgba(70, 56, 38, 0.30)";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+      ctx.restore();
+      // Dike tufts / stakes that slide upward as the player steps back
+      for (let side = -1; side <= 1; side += 2) {
+        for (let i = 0; i < 9; i++) {
+          let dz = 0.5 + (((i * 0.62 + cam) % 5.6) + 5.6) % 5.6;
+          const q = project(side * 1.42, dz);
+          const sz = 9 * seedlingScale(dz);
+          ctx.strokeStyle = "rgba(48, 62, 40, " + (0.42 * Math.min(1, dz)).toFixed(2) + ")";
+          ctx.lineWidth = Math.max(1, 1.8 * seedlingScale(dz));
+          ctx.beginPath();
+          ctx.moveTo(q.x, q.y);
+          ctx.lineTo(q.x - side * sz * 0.3, q.y - sz);
+          ctx.moveTo(q.x, q.y);
+          ctx.lineTo(q.x + side * sz * 0.45, q.y - sz * 0.8);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Mud / water ripple bands across the paddy, fixed in world, receding upward
+      ctx.save();
+      for (let i = 0; i < 16; i++) {
+        const dz = 0.45 + (((i * 0.41 + cam) % 6.6) + 6.6) % 6.6;
+        if (dz < 0.42) continue;
+        const l = project(-1.5, dz);
+        const r = project(1.5, dz);
+        const k = perspK(dz);
+        ctx.beginPath();
+        const segs = 10;
+        for (let j = 0; j <= segs; j++) {
+          const x = l.x + (r.x - l.x) * (j / segs);
+          const y = l.y + Math.sin(state.time * 1.3 + i * 1.7 + j * 0.9) * 2.2 * k;
+          if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "rgba(86, 72, 50, " + (0.16 * Math.min(1, k * 1.1)).toFixed(3) + ")";
+        ctx.lineWidth = Math.max(0.6, 1.6 * k);
+        ctx.stroke();
+      }
+      // Floating organic specks drifting with the water, receding upward
+      for (let i = 0; i < 22; i++) {
+        const dz = 0.45 + (((i * 0.37 + cam * 1.0 + Math.sin(i) * 0.1) % 6.4) + 6.4) % 6.4;
+        const wx = ((i * 0.6180339) % 1) * 2.6 - 1.3;
+        const q = project(wx + Math.sin(state.time * 0.4 + i) * 0.02, dz);
+        const rr = Math.max(0.8, 3.2 * perspK(dz));
+        ctx.beginPath();
+        ctx.ellipse(q.x, q.y, rr * 1.6, rr * 0.6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = i % 3 === 0 ? "rgba(70, 90, 52, 0.26)" : "rgba(250, 246, 232, 0.30)";
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function bandCorners(zNear, zFar, xHalf) {
+      return [project(-xHalf, zFar), project(xHalf, zFar), project(xHalf, zNear), project(-xHalf, zNear)];
+    }
+
+    function drawActiveBand(w, h) {
+      const c = bandCorners(BAND_Z_NEAR, BAND_Z_FAR, BAND_X + 0.06);
+      ctx.save();
+      // Soft sunlit water sheen
+      ctx.beginPath();
+      ctx.moveTo(c[0].x, c[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(c[i].x, c[i].y);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, c[0].y, 0, c[2].y);
+      g.addColorStop(0, "rgba(250, 246, 232, 0.10)");
+      g.addColorStop(0.5, "rgba(250, 246, 232, 0.20)");
+      g.addColorStop(1, "rgba(250, 246, 232, 0.10)");
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      // Delicate hand-drawn ink dashed lines along far & near edges
+      ctx.setLineDash([9, 7]);
+      ctx.lineDashOffset = -state.time * 6;
+      ctx.strokeStyle = "rgba(38, 32, 26, 0.46)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(c[0].x, c[0].y - 1);
+      ctx.quadraticCurveTo((c[0].x + c[1].x) / 2, c[0].y + 2, c[1].x, c[1].y - 1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(c[3].x, c[3].y);
+      ctx.quadraticCurveTo((c[3].x + c[2].x) / 2, c[3].y + 3, c[2].x, c[2].y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Bamboo-stake side markers at the four corners
+      const stakes = [c[0], c[1], c[3], c[2]];
+      for (let i = 0; i < stakes.length; i++) {
+        const q = stakes[i];
+        const sh = 22;
+        ctx.strokeStyle = "rgba(122, 98, 52, 0.85)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(q.x, q.y + 3);
+        ctx.lineTo(q.x + (i % 2 === 0 ? -1.5 : 1.5), q.y - sh);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(60, 46, 26, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(q.x - 2, q.y - sh * 0.55);
+        ctx.lineTo(q.x + 2, q.y - sh * 0.55);
+        ctx.stroke();
+        // small red tie at the stake top
+        ctx.fillStyle = "rgba(168, 41, 33, 0.7)";
+        ctx.fillRect(q.x - 3, q.y - sh + 2, 6, 2.5);
+      }
+      ctx.restore();
+    }
+
+    // Tutorial #2: translucent vermilion "too-close" circle around seedling #1 (on the water surface)
+    function drawTutSpacingRing() {
+      if (state.plantedTotal !== 1 || state.seedlings.length < 1) return null;
+      const s1 = state.seedlings[0];
+      const dz = seedlingDz(s1);
+      const p = project(s1.wx, dz);
+      const edge = project(s1.wx + MIN_SPACING, dz);
+      const rx = Math.abs(edge.x - p.x);
+      const ry = rx * 0.42;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(168, 41, 33, 0.20)";
+      ctx.fill();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "rgba(168, 41, 33, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = "800 12px 'Noto Serif TC', serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(140, 30, 24, 0.92)";
+      ctx.fillText("過近禁區", p.x, p.y + ry + 15);
+      ctx.restore();
+      return s1;
+    }
+
+    function drawDepthGauge(dx, ay, w, h, labeled) {
+      const gx = Math.min(w - (labeled ? 64 : 30), dx + 34);
+      const gy = Math.max(66, Math.min(h - 124, ay - 56));
+      const gw = 16;
+      const gh = 104;
+      ctx.fillStyle = "rgba(250, 246, 236, 0.92)";
+      ctx.strokeStyle = "rgba(30, 27, 24, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(gx, gy, gw, gh);
+      const sMinY = gy + (DEPTH_SWEET_MIN / DEPTH_MAX_GAUGE) * gh;
+      const sMaxY = gy + (DEPTH_SWEET_MAX / DEPTH_MAX_GAUGE) * gh;
+      ctx.fillStyle = "rgba(160, 150, 136, 0.25)";
+      ctx.fillRect(gx + 1, gy + 1, gw - 2, sMinY - gy);
+      ctx.fillStyle = "rgba(47, 122, 87, 0.42)";
+      ctx.fillRect(gx + 1, sMinY, gw - 2, sMaxY - sMinY);
+      ctx.fillStyle = "rgba(168, 41, 33, 0.34)";
+      ctx.fillRect(gx + 1, sMaxY, gw - 2, gy + gh - sMaxY - 1);
+      ctx.strokeRect(gx, gy, gw, gh);
+      const fillRatio = Math.min(1, state.holdDur / DEPTH_MAX_GAUGE);
+      const markerY = gy + fillRatio * gh;
+      ctx.fillStyle = (state.holdDur >= DEPTH_SWEET_MIN && state.holdDur <= DEPTH_SWEET_MAX) ? "#1f6e49" : "#a82921";
+      ctx.fillRect(gx - 3, markerY - 2, gw + 6, 4);
+      if (labeled) {
+        ctx.font = "700 11px 'Noto Serif TC', serif";
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#5c5349";
+        ctx.fillText("太淺", gx + gw + 6, gy + 13);
+        ctx.fillStyle = "#1f6e49";
+        ctx.fillText("紮根", gx + gw + 6, (sMinY + sMaxY) * 0.5 + 4);
+        ctx.fillStyle = "#8f221b";
+        ctx.fillText("過深", gx + gw + 6, gy + gh - 4);
+      }
     }
 
     function drawSkyEnding() {
@@ -1962,18 +2253,31 @@
       ctx.clearRect(0, 0, w, h);
 
       ctx.save();
-      // Subtle muddy camera tremor if rushing
       if (state.cameraShake > 0.2) {
         const sx = (Math.random() - 0.5) * state.cameraShake;
         const sy = (Math.random() - 0.5) * state.cameraShake;
         ctx.translate(sx, sy);
       }
 
-      // 1. Background flooded rice paddy
-      const bgShift = (1 - state.rowShiftProgress) * 0.03;
-      drawCoverImage(imgs.bgPaddy, 0, 0, w, h, 0.52 - bgShift);
+      // Two-step body bob + slight roll while stepping backward
+      let bobStep = 0;
+      if (state.stepProgress < 1) {
+        const e = state.stepProgress;
+        bobStep = Math.abs(Math.sin(e * Math.PI * 2)) * h * 0.018;
+        const roll = Math.sin(e * Math.PI * 2) * 0.012;
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(roll);
+        ctx.translate(-w / 2, -h / 2 + bobStep);
+      }
 
-      // 2. Subtle water current lines (水流暗流)
+      // 1. Background flooded rice paddy (slight upward drift of the far bank as we step back)
+      const bgShift = (state.cameraRow / Math.max(1, TOTAL_ROWS - 1)) * 0.025;
+      drawCoverImage(imgs.bgPaddy, -w * 0.02, -h * 0.02, w * 1.04, h * 1.04, 0.52 - bgShift);
+
+      // 2. Scrolling mud/water surface + perspective side dikes
+      drawGroundMotion(w, h);
+
+      // 3. Subtle water current lines (水流暗流)
       ctx.save();
       ctx.strokeStyle = "rgba(244, 239, 228, 0.22)";
       ctx.lineWidth = 1.1;
@@ -1987,46 +2291,25 @@
       }
       ctx.restore();
 
-      // 3. Active row planting band (subtle ink water-line frame)
-      const bandX = STRIP_X_MIN * w;
-      const bandY = STRIP_Y_MIN * h;
-      const bandW = (STRIP_X_MAX - STRIP_X_MIN) * w;
-      const bandH = (STRIP_Y_MAX - STRIP_Y_MIN) * h;
-      ctx.save();
-      ctx.fillStyle = "rgba(47, 122, 87, 0.055)";
-      ctx.fillRect(bandX, bandY, bandW, bandH);
-      ctx.setLineDash([7, 7]);
-      ctx.strokeStyle = "rgba(47, 122, 87, 0.26)";
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(bandX, bandY, bandW, bandH);
-      ctx.restore();
+      // 4. Active planting band in front of the hands (眼前可插區)
+      if (state.phase === "playing" || state.phase === "intro") drawActiveBand(w, h);
 
-      // 4. Exiting row (gliding down off-screen as player steps backward, never inspectable again)
-      if (state.exitingRowSeedlings.length > 0) {
-        const p = state.rowShiftProgress;
-        const ease = p * p * (3 - 2 * p);
-        const yOff = ease * 0.44;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - ease * 1.1);
-        for (let i = 0; i < state.exitingRowSeedlings.length; i++) {
-          const s = state.exitingRowSeedlings[i];
-          drawSeedling(s.nx, s.ny + yOff, s.tilt, 1 + ease * 0.25);
-        }
-        ctx.restore();
-      }
+      // 5. Tutorial #2 spacing ring
+      if (state.phase === "playing") drawTutSpacingRing();
 
-      // 5. Current row planted seedlings
-      for (let i = 0; i < state.currentRowSeedlings.length; i++) {
-        const s = state.currentRowSeedlings[i];
-        drawSeedling(s.nx, s.ny, s.tilt, 1);
-      }
+      // 6. ALL planted seedlings, far rows first (they stay visible and recede in perspective)
+      const ordered = state.seedlings.slice().sort(function (a, b) { return seedlingDz(b) - seedlingDz(a); });
+      for (let i = 0; i < ordered.length; i++) drawSeedling(ordered[i]);
 
-      // 6. Water ripples
+      // 7. Water ripples (anchored in world so they recede with the rows)
       for (let i = 0; i < state.waterRipples.length; i++) {
         const rp = state.waterRipples[i];
+        const dz = (rp.wz || 1) + (state.cameraRow - (rp.row || 0));
+        const q = project(rp.wx || 0, dz);
+        const k = perspK(dz);
         ctx.save();
         ctx.beginPath();
-        ctx.ellipse(rp.nx * w, rp.ny * h, rp.r, rp.r * 0.38, 0, 0, Math.PI * 2);
+        ctx.ellipse(q.x, q.y, rp.r * k, rp.r * 0.38 * k, 0, 0, Math.PI * 2);
         ctx.strokeStyle = rp.color;
         ctx.globalAlpha = Math.max(0, rp.alpha);
         ctx.lineWidth = 1.6;
@@ -2034,7 +2317,7 @@
         ctx.restore();
       }
 
-      // 7. Wind streaks
+      // 8. Wind streaks
       const wStrength = Math.abs(state.windCurrent);
       if (wStrength > 0.14) {
         ctx.save();
@@ -2053,19 +2336,25 @@
         ctx.restore();
       }
 
-      // 8. Aim Reticle & Depth Feedback
-      if (state.phase === "playing" && state.rowShiftProgress >= 0.72) {
-        const ax = state.actualNx * w;
-        const ay = state.actualNy * h;
-        const dropNx = Math.max(0.06, Math.min(0.94, state.actualNx + state.windCurrent * 0.032));
-        const dx = dropNx * w;
-        const dNear = minDistanceInRow(dropNx, state.actualNy);
-        const inStrip = dropNx >= STRIP_X_MIN && dropNx <= STRIP_X_MAX && state.actualNy >= STRIP_Y_MIN && state.actualNy <= STRIP_Y_MAX;
-        const crowded = dNear < IDEAL_MIN_SPACING * 0.88;
+      // 9. Aim Reticle & Depth Feedback
+      if (state.phase === "playing" && state.stepProgress >= 0.85) {
+        const aim = unproject(state.actualNx, state.actualNy);
+        const wx = aim.wx + state.windCurrent * 0.085;
+        const wz = aim.wz;
+        const q = project(wx, Math.max(0.45, Math.min(2.2, wz)));
+        const dx = q.x;
+        const ay = q.y;
+        const row = activeRowIndex();
+        const inside = inActiveBand(wx, wz);
 
-        if (state.plantedTotal === 0) {
-          // ---- TUTORIAL #1: Full visual ring + labeled depth gauge ----
-          const ringColor = (inStrip && !crowded) ? "rgba(47, 122, 87, 0.88)" : "rgba(168, 41, 33, 0.88)";
+        if (tutorialActive()) {
+          // ---- TUTORIAL 1/2 & 2/2: colored reticle + labeled depth gauge ----
+          let crowded = false;
+          if (state.plantedTotal === 1) {
+            crowded = nearestSpacing(wx, wz, row) < MIN_SPACING;
+          }
+          const ok = inside && !crowded;
+          const ringColor = ok ? "rgba(47, 122, 87, 0.9)" : "rgba(168, 41, 33, 0.9)";
           ctx.save();
           ctx.beginPath();
           ctx.ellipse(dx, ay, 22, 10, 0, 0, Math.PI * 2);
@@ -2077,52 +2366,24 @@
           ctx.fillStyle = ringColor;
           ctx.fill();
 
-          // Labeled vertical mud-depth gauge during hold
-          if (state.isHolding) {
-            const gx = Math.min(w - 64, dx + 34);
-            const gy = Math.max(66, Math.min(h - 124, ay - 56));
-            const gw = 16;
-            const gh = 104;
-            ctx.fillStyle = "rgba(250, 246, 236, 0.92)";
-            ctx.strokeStyle = "rgba(30, 27, 24, 0.45)";
-            ctx.lineWidth = 1.2;
-            ctx.fillRect(gx, gy, gw, gh);
-
-            const sMinY = gy + (DEPTH_SWEET_MIN / DEPTH_MAX_GAUGE) * gh;
-            const sMaxY = gy + (DEPTH_SWEET_MAX / DEPTH_MAX_GAUGE) * gh;
-            ctx.fillStyle = "rgba(160, 150, 136, 0.25)";
-            ctx.fillRect(gx + 1, gy + 1, gw - 2, sMinY - gy);
-            ctx.fillStyle = "rgba(47, 122, 87, 0.42)";
-            ctx.fillRect(gx + 1, sMinY, gw - 2, sMaxY - sMinY);
-            ctx.fillStyle = "rgba(168, 41, 33, 0.34)";
-            ctx.fillRect(gx + 1, sMaxY, gw - 2, gy + gh - sMaxY - 1);
-            ctx.strokeRect(gx, gy, gw, gh);
-
-            const fillRatio = Math.min(1, state.holdDur / DEPTH_MAX_GAUGE);
-            const markerY = gy + fillRatio * gh;
-            ctx.fillStyle = (state.holdDur >= DEPTH_SWEET_MIN && state.holdDur <= DEPTH_SWEET_MAX) ? "#1f6e49" : "#a82921";
-            ctx.fillRect(gx - 3, markerY - 2, gw + 6, 4);
-
-            ctx.font = "700 11px 'Noto Serif TC', serif";
-            ctx.fillStyle = "#5c5349";
-            ctx.fillText("太淺", gx + gw + 6, gy + 13);
-            ctx.fillStyle = "#1f6e49";
-            ctx.fillText("紮根", gx + gw + 6, (sMinY + sMaxY) * 0.5 + 4);
-            ctx.fillStyle = "#8f221b";
-            ctx.fillText("過深", gx + gw + 6, gy + gh - 4);
+          if (state.plantedTotal === 1) {
+            ctx.font = "800 13px 'Noto Serif TC', serif";
+            ctx.textAlign = "center";
+            ctx.fillStyle = ok ? "#1f6e49" : "#8f221b";
+            ctx.fillText(crowded ? "太近！" : (inside ? "距離合宜" : "請在亮帶內"), dx, ay - 18);
           }
+
+          if (state.isHolding) drawDepthGauge(dx, ay, w, h, true);
           ctx.restore();
         } else {
-          // ---- REAL PLANTING #2..36: ZERO TEXT! Pure diegetic water ripple & shimmer ----
+          // ---- REAL PLANTING #3..36: ZERO TEXT! Pure diegetic water ripple & shimmer ----
           ctx.save();
-          // Subtle aim water ring
           ctx.beginPath();
           ctx.ellipse(dx, ay, 18, 8, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = crowded ? "rgba(168, 72, 54, 0.48)" : "rgba(244, 239, 228, 0.62)";
+          ctx.strokeStyle = "rgba(244, 239, 228, 0.62)";
           ctx.lineWidth = 1.6;
           ctx.stroke();
 
-          // While holding: diegetic concentric depth ripple (soft celadon tint in sweet spot, zero words)
           if (state.isHolding) {
             const p = Math.min(1, state.holdDur / DEPTH_MAX_GAUGE);
             const inSweet = state.holdDur >= DEPTH_SWEET_MIN && state.holdDur <= DEPTH_SWEET_MAX;
@@ -2137,7 +2398,6 @@
                 : "rgba(244, 239, 228, 0.72)";
             ctx.lineWidth = inSweet ? 2.6 : 1.6;
             ctx.stroke();
-
             if (inSweet) {
               ctx.beginPath();
               ctx.ellipse(dx, ay, ripR * 0.58, ripR * 0.24, 0, 0, Math.PI * 2);
@@ -2149,24 +2409,22 @@
         }
       }
 
-      // 9. First-Person Left Hand (cradling bundle) & Right Hand (pressing seedling)
+      // 10. First-Person Hands
       const handScale = Math.min(w / 980, h / 560);
-      const bob = Math.sin(state.time * 2.1) * 3.5;
+      const bob = Math.sin(state.time * 2.1) * 3.5 + bobStep * 0.6;
 
-      // Left hand bottom-left
       if (imgReady(imgs.leftHand)) {
         const lh = Math.max(135, Math.min(245, 220 * handScale));
         const lw = lh * (imgs.leftHand.naturalWidth / imgs.leftHand.naturalHeight);
         ctx.drawImage(imgs.leftHand, -lw * 0.08, h - lh * 0.90 + bob, lw, lh);
       }
 
-      // Right hand bottom-right (tracks aim gently and presses down into mud when holding!)
       if (imgReady(imgs.rightHand)) {
         const rh = Math.max(130, Math.min(235, 208 * handScale));
         const rw = rh * (imgs.rightHand.naturalWidth / imgs.rightHand.naturalHeight);
         const pressDepth = state.isHolding ? Math.min(1, state.holdDur / DEPTH_MAX_GAUGE) * 36 : 0;
         const aimShiftX = (state.actualNx - 0.5) * (w * 0.24);
-        const aimShiftY = (state.actualNy - 0.58) * (h * 0.14);
+        const aimShiftY = (state.actualNy - projParams().activeY) * (h * 0.14);
         const rx = w - rw * 0.88 + aimShiftX;
         const ry = h - rh * 0.86 + aimShiftY + pressDepth - bob * 0.6;
         ctx.save();
@@ -2176,7 +2434,7 @@
         ctx.restore();
       }
 
-      // 10. Organic ink-wash mud droplets near screen edge when rushing (Movie Clip 1 tribute)
+      // 11. Mud droplets when rushing
       for (let i = 0; i < state.mudSplatters.length; i++) {
         const sp = state.mudSplatters[i];
         const sx = sp.x * w;
@@ -2216,25 +2474,56 @@
           phase: state.phase,
           plantedTotal: state.plantedTotal,
           currentRow: state.currentRow,
-          inRowCount: state.currentRowSeedlings.length,
+          cameraRow: state.cameraRow,
+          stepProgress: state.stepProgress,
+          seedlings: state.seedlings.map(function (sd) {
+            const dz = seedlingDz(sd);
+            const p = project(sd.wx, dz);
+            return { row: sd.row, wx: sd.wx, wz: sd.wz, dz: dz, sx: p.x, sy: p.y, scale: seedlingScale(dz) };
+          }),
           niuCount: state.niuCount,
           guiCount: state.guiCount,
           finalScore: state.finalScore,
           tutHidden: tutBanner.classList.contains("hidden"),
-          tutText: tutBanner.textContent
+          tutText: tutBanner.textContent,
+          hud: hudRowLabel.textContent,
+          scores: state.allScores.slice()
         };
       },
-      // Helper to cleanly plant one seedling with exact normalized coords & hold duration (uses exact game logic)
+      // Project world coords of the active row to normalized screen coords
+      worldToScreen: function (wx, wz) {
+        const p = project(wx, wz);
+        return { nx: p.x / state.width, ny: p.y / state.height };
+      },
+      // Plant at world coords on the active row (uses exact game logic)
+      testPlantWorld: function (wx, wz, holdSec) {
+        if (state.phase !== "playing") return false;
+        state.stepProgress = 1;
+        state.cameraRow = state.stepTo;
+        const p = project(wx, wz);
+        state.actualNx = p.x / state.width;
+        state.actualNy = p.y / state.height;
+        state.pointerNx = state.actualNx;
+        state.pointerNy = state.actualNy;
+        state.windCurrent = 0;
+        state.isHolding = true;
+        state.holdDur = holdSec;
+        const before = state.plantedTotal;
+        commitSeedling();
+        return state.plantedTotal > before;
+      },
       testPlant: function (nx, ny, holdSec) {
-        if (state.phase !== "playing") return;
-        state.rowShiftProgress = 1;
-        state.exitingRowSeedlings = [];
+        if (state.phase !== "playing") return false;
+        state.stepProgress = 1;
+        state.cameraRow = state.stepTo;
         state.actualNx = nx;
         state.actualNy = ny;
         state.windCurrent = 0;
         state.isHolding = true;
         state.holdDur = holdSec;
+        const before = state.plantedTotal;
         commitSeedling();
+        return state.plantedTotal > before;
       }
     };
 
