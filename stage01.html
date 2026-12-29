@@ -2,517 +2,1012 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>01 序戰-上高台｜津門止戈</title>
+  <title>01 序戰-上高台｜《津門止戈》</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="common.css" />
   <style>
+    .stage-top .brand h1 { font-size: clamp(1.4rem, 2.6vw, 2rem); }
     .hud {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 10px; font-size: 0.95rem; flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1.1fr 1.3fr auto;
+      gap: 10px;
+      align-items: center;
+      margin: 14px 0 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      background: rgba(247,243,234,.78);
+      box-shadow: inset 0 0 0 3px rgba(244,239,228,.8), inset 0 0 0 4px rgba(46,42,37,.16);
     }
-    .arena-wrap {
+    .hud .label { color: var(--ink-mid); letter-spacing: 0.08em; margin-right: 6px; }
+    .blocks { letter-spacing: 0.12em; font-size: 1.15rem; color: var(--ink); }
+    .wind {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .wind .arrows {
+      display: inline-block;
+      min-width: 3.2em;
+      color: var(--seal);
+      font-size: 1.2rem;
+      letter-spacing: 0.02em;
+    }
+    .wind.left .arrows { animation: windL 1.1s ease-in-out infinite; }
+    .wind.right .arrows { animation: windR 1.1s ease-in-out infinite; }
+    @keyframes windL { 0%,100% { transform: translateX(0); opacity: .7; } 50% { transform: translateX(-6px); opacity: 1; } }
+    @keyframes windR { 0%,100% { transform: translateX(0); opacity: .7; } 50% { transform: translateX(6px); opacity: 1; } }
+    .judge {
+      justify-self: end;
+      min-width: 108px;
+      text-align: center;
+      padding: 6px 10px;
+      border: 2px solid var(--ink-mid);
+      color: var(--ink-soft);
+      font-family: var(--brush);
+      font-size: 1.25rem;
+      letter-spacing: 0.12em;
+      transform: rotate(-3deg);
+      background: rgba(255,252,246,.6);
+    }
+    .judge.good { border-color: var(--seal); color: var(--seal); }
+    .judge.warn { border-color: #8a5a22; color: #8a5a22; }
+
+    .arena-shell {
       position: relative;
-      border-radius: 6px;
-      overflow: hidden;
+      border: 1px solid var(--gold);
+      background: #e7dfcf;
+      box-shadow: var(--shadow), inset 0 0 0 4px rgba(244,239,228,.65);
+      padding: 6px;
     }
-    canvas.arena {
-      width: 100%; max-height: 460px; aspect-ratio: 16 / 9;
-      display: block; border: 1px solid var(--border); border-radius: 6px;
-      background: #141312; touch-action: none;
+    canvas#game {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      background: #ddd4c3;
+      touch-action: none;
     }
-    .retry-overlay {
-      display: none;
+    .overlay {
       position: absolute;
-      inset: 0;
-      background: rgba(15, 12, 11, 0.74);
-      flex-direction: column;
+      inset: 6px;
+      display: none;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      z-index: 10;
+      background: rgba(244, 239, 228, 0.28);
+      z-index: 5;
+    }
+    .overlay.show { display: flex; }
+    .panel {
+      width: min(420px, 86%);
       text-align: center;
-      padding: 16px;
+      padding: 22px 20px 18px;
+      background: rgba(247, 243, 234, 0.94);
+      border: 1px solid var(--gold);
+      box-shadow: inset 0 0 0 4px rgba(244,239,228,.9), inset 0 0 0 5px rgba(28,26,23,.25), var(--shadow);
     }
-    .retry-overlay.show {
-      display: flex;
-    }
-    .retry-title {
-      font-size: 1.55rem;
+    .panel h2 {
+      margin: 0 0 8px;
+      font-family: var(--brush);
+      font-weight: 400;
+      font-size: 2.2rem;
       letter-spacing: 0.16em;
-      color: var(--paper);
     }
-    .retry-sub {
-      font-size: 0.95rem;
-      color: #dfd3ba;
+    .panel p { margin: 0 0 14px; color: var(--ink-mid); }
+    .panel .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
     }
-    .pad-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;
+    .jump-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, #fbf7ef, #efe6d4);
+      color: var(--ink);
+      padding: 12px 8px 10px;
+      min-height: 74px;
+      box-shadow: inset 0 0 0 3px rgba(255,252,246,.8);
     }
-    .pad-btn {
-      padding: 15px 10px; border-radius: 6px; border: 1px solid var(--gold);
-      background: rgba(239, 232, 216, 0.08); color: var(--paper);
-      font-family: inherit; font-size: 1rem; cursor: pointer; user-select: none;
+    .jump-btn strong {
+      display: block;
+      font-family: var(--brush);
+      font-size: 1.55rem;
+      font-weight: 400;
+      letter-spacing: 0.16em;
     }
-    .pad-btn small { display: block; margin-top: 3px; font-size: 0.78rem; color: #d8ccb4; }
-    .pad-btn.charging {
-      background: rgba(158, 42, 34, 0.65);
-      border-color: #f0a868;
-      transform: scale(0.98);
+    .jump-btn span { display: block; color: var(--ink-mid); font-size: 0.82rem; margin-top: 2px; }
+    .jump-btn.active, .jump-btn:hover { border-color: var(--seal); }
+    .jump-btn.active { background: #f6e7df; }
+
+    .hint {
+      margin: 10px 0 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--seal);
+      background: rgba(168,41,33,.05);
+      color: var(--ink-soft);
+      min-height: 2.6em;
     }
-    .status-box { margin-top: 10px; min-height: 28px; color: #e8d8b7; }
+    .stage-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 16px 0 28px;
+    }
+    .stage-nav a, .stage-nav button { min-width: 140px; }
+    #nextBtn.is-locked { opacity: .45; pointer-events: none; }
+    #nextBtn.ready { border-color: var(--seal); color: var(--seal); font-weight: 700; }
+
+    @media (max-width: 760px) {
+      .hud { grid-template-columns: 1fr; }
+      .judge { justify-self: start; }
+      .controls { gap: 6px; }
+      .jump-btn strong { font-size: 1.25rem; }
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <h1 class="brand-title">01 序戰-上高台</h1>
-    <div class="topbar-actions">
-      <a class="btn" href="index.html">回首頁</a>
-      <button class="btn" id="bgmBtn" type="button">配樂：開</button>
-      <button class="btn" id="retryBtn" type="button">重試本關</button>
+  <header class="topbar stage-top">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="index.html">
+        <h1>01 序戰-上高台</h1>
+        <span class="sub">踏樁抗風・登頂擂台</span>
+      </a>
+      <div class="top-actions">
+        <a class="btn-ghost" href="index.html">回首頁</a>
+        <button class="btn-ghost" id="sfxBtn" type="button">音效：開</button>
+        <button class="btn-ghost" id="retryTop" type="button">重試本關</button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <div class="hud">
-      <span id="stepText">木樁進度：0 / 5</span>
-      <span id="windText">山風：微風</span>
-      <span id="judgeBadge" class="badge">準備起跳</span>
-    </div>
+  <main class="wrap">
+    <section class="hud" aria-label="關卡狀態">
+      <div><span class="label">登高進度</span><span class="blocks" id="progressText">□□□□□ 0/5</span></div>
+      <div class="wind" id="windBox"><span class="label">山風</span><span class="arrows" id="windArrows">～</span><span id="windText">微風</span></div>
+      <div class="judge" id="judgeBadge">準備起跳</div>
+    </section>
 
-    <div class="arena-wrap">
-      <canvas class="arena stage-filter-target" id="gameCanvas" width="960" height="540"></canvas>
-      <div class="retry-overlay" id="retryOverlay" role="dialog" aria-live="polite">
-        <div class="retry-title">失足墜崖</div>
-        <div class="retry-sub">台下噓聲四起，穩住心神再躍一次</div>
-        <button class="btn btn-seal" id="overlayRetryBtn" type="button" style="padding:12px 28px; font-size:1.05rem;">
-          再來一次
-        </button>
-        <div style="font-size:0.82rem; color:#c8bca6;">電腦可按 R 鍵快速重試</div>
+    <div class="arena-shell">
+      <canvas id="game" width="960" height="540" aria-label="上高台木樁場景"></canvas>
+      <div class="overlay" id="failOverlay">
+        <div class="panel">
+          <h2>失足墜台</h2>
+          <p>腳下無樁，山風未歇。再踏一次。</p>
+          <div class="row">
+            <button class="seal-btn" id="retryFail" type="button">再來一次</button>
+            <a class="btn-ghost" href="index.html">回首頁</a>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="pad-row">
-      <button class="pad-btn" id="leftJumpBtn" type="button">左躍<small>點＝近跳／長按＝遠跳</small></button>
-      <button class="pad-btn" id="upJumpBtn" type="button">直躍<small>抓準光圈中心</small></button>
-      <button class="pad-btn" id="rightJumpBtn" type="button">右躍<small>點＝近跳／長按＝遠跳</small></button>
+    <div class="controls" id="controls">
+      <button class="jump-btn" type="button" data-dir="-1"><strong>左躍</strong><span>A／←　點＝近跳・按住＝遠跳</span></button>
+      <button class="jump-btn" type="button" data-dir="0"><strong>直躍</strong><span>W／↑／空白　放開即起跳</span></button>
+      <button class="jump-btn" type="button" data-dir="1"><strong>右躍</strong><span>D／→　點＝近跳・按住＝遠跳</span></button>
     </div>
+    <p class="hint" id="hintLine">看準下一根木樁的位置與山風，按住對應方向，待落點圈對準後放開。</p>
 
-    <div class="status-box" id="statusBox">抓準光圈縮近中心起跳，長按可抵銷山風並跳更遠。</div>
-
-    <div class="stage-nav-footer">
-      <a class="btn" href="index.html">← 回首頁</a>
-      <button class="btn" id="footerRetryBtn" type="button">重試本關</button>
-      <a class="btn btn-seal" id="nextStageBtn" href="stage02.html" style="opacity:0.4; pointer-events:none;">下一關：02 兒時敵手-趙健 →</a>
-    </div>
+    <nav class="stage-nav">
+      <a class="btn-ghost" href="index.html">← 回首頁</a>
+      <button class="btn-ghost" id="retryBottom" type="button">重試本關 (R)</button>
+      <a class="btn-ghost is-locked" id="nextBtn" href="stage02.html">下一關：02 兒時敵手-趙健 →</a>
+    </nav>
   </main>
 
   <script src="common.js"></script>
   <script>
-    const canvas = document.getElementById("gameCanvas");
+  (function () {
+    "use strict";
+
+    const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
-    const retryOverlay = document.getElementById("retryOverlay");
-    const TOTAL_POSTS = 5;
+    const W = 960, H = 540;
 
-    // 選配圖片與音效（缺檔自動 fallback）
-    const assets = {
-      bg: new Image(),
-      post: new Image(),
-      bgReady: false,
-      postReady: false,
-      bgm: new Audio("assets/stage01/bgm_stage01.mp3"),
-      sfxCheer: new Audio("assets/stage01/sfx_crowd_cheer.mp3"),
-      sfxGasp: new Audio("assets/stage01/sfx_crowd_gasp.mp3"),
-      sfxBoo: new Audio("assets/stage01/sfx_crowd_boo.mp3")
+    const bgClimb = new Image();
+    const bgSummit = new Image();
+    const postImg = new Image();
+    bgClimb.src = "assets/stage01/bg_climb.jpg";
+    bgSummit.src = "assets/stage01/bg_summit.jpg";
+    postImg.src = "assets/stage01/post_top.png";
+
+    const LANES = {
+      "-1": { name: "左前", x: -186 },
+      "0": { name: "正前", x: 0 },
+      "1": { name: "右前", x: 186 }
     };
-    assets.bg.onload = () => { assets.bgReady = true; };
-    assets.bg.src = "assets/stage01/bg_platform.webp";
-    assets.post.onload = () => { assets.postReady = true; };
-    assets.post.src = "assets/stage01/post_top.png";
-    assets.bgm.loop = true;
-    assets.bgm.volume = 0.32;
 
-    function playCrowdSfx(audioEl, fallbackFreq, fallbackType) {
-      if (!isAudioEnabled()) return;
-      audioEl.currentTime = 0;
-      audioEl.play().catch(() => {
-        hyjAudio.playTone(fallbackFreq, 0.25, fallbackType, 0.08);
+    // 固定而有變化的五樁：第 1 樁正前近樁教學，其後左右、遠近與風力交錯
+    const COURSE = [
+      { lane: 0, dist: "near", wind: 0.18 },
+      { lane: -1, dist: "near", wind: 0.42 },
+      { lane: 1, dist: "far", wind: -0.62 },
+      { lane: -1, dist: "far", wind: 0.88 },
+      { lane: 1, dist: "near", wind: -0.5 }
+    ];
+    const AFTER = [
+      { lane: -1, dist: "far" },
+      { lane: 1, dist: "near" },
+      { lane: 0, dist: "far" },
+      { lane: 1, dist: "far" },
+      { lane: 0, dist: "near" },
+      { lane: 0, dist: "near" }
+    ];
+
+    const state = {
+      step: 0,
+      phase: "play", // play, jump, fall, fail, summit
+      perfects: 0,
+      rimCount: 0,
+      chargeDir: null,
+      chargeStart: 0,
+      chargeMs: 0,
+      ringT: 0,
+      judge: "準備起跳",
+      judgeKind: "",
+      jump: null,
+      particles: [],
+      shake: 0,
+      summitT: 0,
+      camClimb: 0,
+      mist: [],
+      windPhase: 0,
+      slow: 1
+    };
+
+    for (let i = 0; i < 18; i++) {
+      state.mist.push({
+        x: Math.random() * W,
+        y: 40 + Math.random() * 280,
+        r: 30 + Math.random() * 70,
+        v: 6 + Math.random() * 14,
+        a: 0.04 + Math.random() * 0.06
       });
     }
 
-    let state = {};
-    let chargeStart = 0;
-    let chargeDir = null;
-    let particles = [];
-    let mistOffset = 0;
-    let bgmOn = false;
-
-    function setFallenUI(isFallen) {
-      retryOverlay.classList.toggle("show", isFallen);
+    function targetOf(step) {
+      if (step < COURSE.length) return COURSE[step];
+      return null;
+    }
+    function futureOf(step) {
+      return AFTER[step] || AFTER[AFTER.length - 1];
     }
 
-    function spawnInkBurst(x, y, count = 14) {
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 1.5 + Math.random() * 4.5;
-        particles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
-          r: 2 + Math.random() * 5,
-          life: 1
+    function powerFromCharge(ms) {
+      if (ms < 120) return 0.30;
+      const capped = Math.min(ms, 1250);
+      let p = 0.30 + (capped - 120) / (800 - 120) * 0.70;
+      if (p > 1.18) p = 1.18;
+      return p;
+    }
+
+    function depthOfPower(p) {
+      return 0.625 + 1.25 * p;
+    }
+    function targetDepth(dist) {
+      return dist === "far" ? 1.55 : 1.0;
+    }
+    function depthTol(dist) {
+      return dist === "far" ? 0.30 : 0.27;
+    }
+
+    function windDrift(wind, power) {
+      return wind * (36 + 26 * power);
+    }
+
+    function predict(dir, power) {
+      const t = targetOf(state.step);
+      const wind = t ? t.wind : 0;
+      const x = 480 + dir * 186 + windDrift(wind, power);
+      const d = depthOfPower(power);
+      return { x: x, d: d, y: yForDepth(d) };
+    }
+
+    function yForDepth(d) {
+      // d=0 current surface, d=1 near target, d=1.55 far target
+      const y0 = 448;
+      const yNear = 300;
+      const yFar = 214;
+      if (d <= 1) return y0 + (yNear - y0) * d;
+      return yNear + (yFar - yNear) * ((d - 1) / 0.55);
+    }
+
+    function postScreen(post, aheadIndex) {
+      // aheadIndex 0 = next target, 1 = next-next
+      const laneX = LANES[String(post.lane)].x;
+      if (aheadIndex === 0) {
+        const y = post.dist === "far" ? 214 : 300;
+        const scale = post.dist === "far" ? 0.50 : 0.62;
+        const x = 480 + laneX * (post.dist === "far" ? 0.86 : 1);
+        return { x: x, y: y, w: 360 * scale };
+      }
+      const y = post.dist === "far" ? 132 : 158;
+      const x = 480 + laneX * 0.62;
+      return { x: x, y: y, w: post.dist === "far" ? 96 : 112 };
+    }
+
+    function currentWind() {
+      const t = targetOf(state.step);
+      return t ? t.wind : 0;
+    }
+
+    function windLabel(w) {
+      const a = Math.abs(w);
+      if (a < 0.28) return { text: "微風", arrows: "～", cls: "" };
+      const strong = a >= 0.75;
+      const mid = a >= 0.45;
+      if (w < 0) {
+        return {
+          text: strong ? "左側強風" : mid ? "左側中風" : "左側輕風",
+          arrows: strong ? "◄◄◄" : mid ? "◄◄" : "◄",
+          cls: "left"
+        };
+      }
+      return {
+        text: strong ? "右側強風" : mid ? "右側中風" : "右側輕風",
+        arrows: strong ? "►►►" : mid ? "►►" : "►",
+        cls: "right"
+      };
+    }
+
+    function setJudge(text, kind) {
+      state.judge = text;
+      state.judgeKind = kind || "";
+      const el = document.getElementById("judgeBadge");
+      el.textContent = text;
+      el.className = "judge" + (kind ? " " + kind : "");
+    }
+
+    function updateHud() {
+      const filled = "■".repeat(state.step) + "□".repeat(5 - state.step);
+      document.getElementById("progressText").textContent = filled + " " + state.step + "/5";
+      const wl = windLabel(currentWind());
+      const box = document.getElementById("windBox");
+      box.className = "wind " + wl.cls;
+      document.getElementById("windArrows").textContent = wl.arrows;
+      document.getElementById("windText").textContent = wl.text;
+      document.getElementById("hintLine").textContent = hintText();
+    }
+
+    function hintText() {
+      if (state.phase === "summit") return "已登頂高台。可回首頁，或前往下一關迎戰趙健。";
+      if (state.phase === "fail") return "失足墜台。按「再來一次」或 R 重新登樁。";
+      const t = targetOf(state.step);
+      if (!t) return "";
+      const lane = LANES[String(t.lane)].name;
+      const dist = t.dist === "far" ? "偏遠" : "較近";
+      const btn = t.lane < 0 ? "左躍" : t.lane > 0 ? "右躍" : "直躍";
+      const wl = windLabel(t.wind);
+      let windPhrase = "山風微弱";
+      if (Math.abs(t.wind) >= 0.28) {
+        const against = (t.lane !== 0 && Math.sign(t.wind) !== Math.sign(t.lane));
+        windPhrase = "吹" + wl.text.replace("側", "") + (against ? "，略為逆風" : "，可借風勢");
+      }
+      const how = t.dist === "far"
+        ? "長按「" + btn + "」看落點弧線對準木樁再放開"
+        : "輕點「" + btn + "」即可；按住過久會躍過頭";
+      return "目標在" + lane + dist + "，" + windPhrase + "：" + how + "。光圈縮進朱紅內環時放開，可得「恰到好處」。";
+    }
+
+    function ringInfo(now) {
+      const period = 1680;
+      const u = (now % period) / period; // 0..1
+      // shrink then reset
+      const maxR = 78;
+      const minR = 18;
+      const r = maxR - (maxR - minR) * u;
+      const sweet = r <= 46 && r >= 32;
+      return { r: r, sweet: sweet, inner: 39 };
+    }
+
+    function drawCover(img, climb, extraZoom, panY) {
+      if (!img.complete || !img.naturalWidth) {
+        ctx.fillStyle = "#e6dccb";
+        ctx.fillRect(0, 0, W, H);
+        return;
+      }
+      const zoom = 1.02 + climb * 0.34 + (extraZoom || 0);
+      const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight) * zoom;
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      const dx = (W - dw) / 2;
+      // climb: move view upward toward tower top
+      const maxPan = Math.max(0, dh - H);
+      const dy = -maxPan * (0.08 + climb * 0.72) + (panY || 0);
+      ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
+    function drawPost(x, y, width, alpha) {
+      if (!postImg.complete || !postImg.naturalWidth) return;
+      const dw = width;
+      const dh = width * (postImg.naturalHeight / postImg.naturalWidth);
+      ctx.save();
+      ctx.globalAlpha = alpha == null ? 1 : alpha;
+      // surface center sits about 31% down the sprite
+      ctx.drawImage(postImg, x - dw / 2, y - dh * 0.30, dw, dh);
+      ctx.restore();
+    }
+
+    function spawnInk(x, y, n, strong) {
+      for (let i = 0; i < n; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const sp = (strong ? 70 : 40) + Math.random() * (strong ? 120 : 70);
+        state.particles.push({
+          x: x, y: y,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp * 0.45 - 20,
+          r: 2 + Math.random() * (strong ? 7 : 4),
+          life: 1,
+          decay: 1.1 + Math.random() * 0.8
         });
       }
+    }
+
+    function startCharge(dir) {
+      if (state.phase !== "play") return;
+      if (state.chargeDir !== null) return;
+      hyjAudio.ensure();
+      state.chargeDir = dir;
+      state.chargeStart = performance.now();
+      state.chargeMs = 0;
+      setJudge("蓄力中", "");
+      document.querySelectorAll(".jump-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.dataset.dir) === dir);
+      });
+    }
+
+    function releaseCharge(dir) {
+      if (state.phase !== "play") return;
+      if (state.chargeDir === null) return;
+      if (dir !== null && dir !== state.chargeDir) return;
+      const ms = performance.now() - state.chargeStart;
+      const usedDir = state.chargeDir;
+      state.chargeDir = null;
+      state.chargeMs = ms;
+      document.querySelectorAll(".jump-btn").forEach(function (b) { b.classList.remove("active"); });
+      launch(usedDir, powerFromCharge(ms), ringInfo(performance.now()).sweet);
+    }
+
+    function launch(dir, power, sweet) {
+      const t = targetOf(state.step);
+      if (!t) return;
+      const pred = predict(dir, power);
+      const ts = postScreen(t, 0);
+      const lat = Math.abs(pred.x - ts.x);
+      const dd = Math.abs(pred.d - targetDepth(t.dist));
+      const rimR = 76;
+      const safeR = 50;
+      const tol = depthTol(t.dist);
+      const onPost = lat <= rimR && dd <= tol;
+      const rim = onPost && (lat > safeR || dd > tol * 0.72);
+      hyjAudio.whoosh();
+      state.phase = "jump";
+      state.jump = {
+        t: 0,
+        dur: sweet && onPost ? 1.05 : 0.72,
+        dir: dir,
+        power: power,
+        fromX: 480,
+        fromY: 448,
+        toX: pred.x,
+        toY: pred.y,
+        targetX: ts.x,
+        targetY: ts.y,
+        onPost: onPost,
+        rim: rim,
+        sweet: sweet && onPost,
+        slow: sweet && onPost
+      };
+      if (sweet && onPost) setJudge("恰到好處", "good");
+    }
+
+    function finishLanding() {
+      const j = state.jump;
+      if (!j) return;
+      if (j.onPost) {
+        state.step += 1;
+        state.shake = j.sweet ? 7 : 4;
+        spawnInk(j.targetX, j.targetY, j.sweet ? 28 : 16, j.sweet);
+        hyjAudio.thud();
+        if (j.sweet) {
+          state.perfects += 1;
+          hyjAudio.perfect();
+          setJudge("恰到好處", "good");
+        } else if (j.rim) {
+          state.rimCount += 1;
+          hyjAudio.gasp();
+          setJudge("險些失足", "warn");
+        } else {
+          hyjAudio.drum();
+          setJudge("穩步落樁", "");
+        }
+        state.jump = null;
+        if (state.step >= 5) {
+          beginSummit();
+        } else {
+          state.phase = "play";
+          updateHud();
+        }
+      } else {
+        state.phase = "fall";
+        state.jump.fallT = 0;
+        hyjAudio.gasp();
+      }
+    }
+
+    function beginSummit() {
+      state.phase = "summit";
+      state.summitT = 0;
+      const rank = state.perfects >= 3 ? "宗師" : "高手";
+      state.rank = rank;
+      saveStageClear("01", rank);
+      hyjAudio.gong();
+      setTimeout(function () { hyjAudio.cheer(); }, 280);
+      setJudge("登頂高台", "good");
+      const next = document.getElementById("nextBtn");
+      next.classList.remove("is-locked");
+      next.classList.add("ready");
+      updateHud();
+      showMicroHint("登頂高台・評價「" + rank + "」", 2200);
+    }
+
+    function failOut() {
+      state.phase = "fail";
+      hyjAudio.boo();
+      document.getElementById("failOverlay").classList.add("show");
+      setJudge("失足墜台", "warn");
+      updateHud();
     }
 
     function resetStage() {
-      state = {
-        step: 0,
-        playerX: 480,
-        targetX: 480,
-        airZ: 0,
-        airVz: 0,
-        wind: (Math.random() - 0.5) * 2.2,
-        ringRadius: 115,
-        phase: "playing",
-        judgeText: "準備起跳",
-        judgeFlash: 0,
-        perfectCount: 0,
-        message: "抓準光圈縮近中心起跳，長按可抵銷山風並跳更遠。"
-      };
-      chargeDir = null;
-      particles = [];
-      setFallenUI(false);
-      const nextBtn = document.getElementById("nextStageBtn");
-      nextBtn.style.opacity = "0.4";
-      nextBtn.style.pointerEvents = "none";
-      showMicroHint("光圈縮近中心時起跳；長按可跳更遠", 2000);
-    }
-
-    function performJump(dir, chargeMs = 0) {
-      if (state.phase !== "playing" || state.airZ > 0) return;
-      const chargeRatio = Math.min(chargeMs / 650, 1);
-      const distBoost = chargeRatio * 125;
-      const dirOffset = dir === "left" ? -(92 + distBoost) : dir === "right" ? (92 + distBoost) : 0;
-      state.targetX = 480 + dirOffset + state.wind * 34;
-      state.airVz = 11.8;
-
-      if (state.ringRadius <= 46) {
-        state.judgeText = "恰到好處";
-        state.perfectCount += 1;
+      state.step = 0;
+      state.phase = "play";
+      state.perfects = 0;
+      state.rimCount = 0;
+      state.chargeDir = null;
+      state.jump = null;
+      state.particles = [];
+      state.shake = 0;
+      state.summitT = 0;
+      state.camClimb = 0;
+      document.getElementById("failOverlay").classList.remove("show");
+      const prog = loadProgress();
+      const next = document.getElementById("nextBtn");
+      if (prog.stages["01"]) {
+        next.classList.remove("is-locked");
+        next.classList.add("ready");
       } else {
-        state.judgeText = "穩步起跳";
+        next.classList.add("is-locked");
+        next.classList.remove("ready");
       }
-      state.judgeFlash = 45;
-      spawnInkBurst(state.playerX, 375, 10);
-      hyjAudio.playTone(340 + chargeRatio * 180, 0.11, "triangle", 0.08);
+      setJudge("準備起跳", "");
+      updateHud();
     }
 
-    function bindJumpButton(id, dir) {
-      const btn = document.getElementById(id);
-      let activePointerId = null;
-      let holdTimer = null;
-      let lastTap = 0;
-      let tapTimer = null;
-      let holding = false;
+    function update(dt) {
+      state.windPhase += dt;
+      const targetClimb = state.step / 5;
+      state.camClimb += (targetClimb - state.camClimb) * Math.min(1, dt * 2.2);
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 18);
 
-      btn.style.touchAction = "none";
+      if (state.chargeDir !== null && state.phase === "play") {
+        state.chargeMs = performance.now() - state.chargeStart;
+      }
 
-      btn.addEventListener("pointerdown", (e) => {
-        if (state.phase !== "playing") return;
-        e.preventDefault();
-        activePointerId = e.pointerId;
-        btn.setPointerCapture(e.pointerId);
-        holding = false;
-        chargeStart = performance.now();
-        chargeDir = dir;
-
-        clearTimeout(holdTimer);
-        holdTimer = setTimeout(() => {
-          if (activePointerId === null) return;
-          holding = true;
-          clearTimeout(tapTimer);
-          btn.classList.add("charging");
-        }, 300);
-
-        const now = performance.now();
-        if (now - lastTap <= 220) {
-          clearTimeout(tapTimer);
-          clearTimeout(holdTimer);
-          lastTap = 0;
-          performJump(dir, 180);
-        } else {
-          lastTap = now;
-          tapTimer = setTimeout(() => {
-            if (!holding && activePointerId !== null) {
-              performJump(dir, 0);
-            }
-          }, 220);
-        }
+      state.mist.forEach(function (m) {
+        const w = currentWind();
+        m.x += (m.v * 0.4 + w * 28) * dt;
+        if (m.x > W + 80) m.x = -80;
+        if (m.x < -80) m.x = W + 80;
       });
 
-      const release = (e) => {
-        if (activePointerId !== e.pointerId) return;
-        activePointerId = null;
-        clearTimeout(holdTimer);
-        btn.classList.remove("charging");
-        if (holding && chargeDir === dir) {
-          const ms = performance.now() - chargeStart;
-          performJump(dir, ms);
-          chargeDir = null;
-        }
-        holding = false;
-      };
-
-      btn.addEventListener("pointerup", release);
-      btn.addEventListener("pointercancel", release);
-    }
-
-    bindJumpButton("leftJumpBtn", "left");
-    bindJumpButton("upJumpBtn", "up");
-    bindJumpButton("rightJumpBtn", "right");
-
-    window.addEventListener("keydown", (e) => {
-      if (e.repeat) return;
-      if (e.key === "r" || e.key === "R") {
-        resetStage();
-        return;
-      }
-      if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") performJump("left", 0);
-      if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") performJump("right", 0);
-      if (e.key === "w" || e.key === "W" || e.key === " ") performJump("up", 0);
-    });
-
-    const bgmBtn = document.getElementById("bgmBtn");
-    bgmBtn.onclick = () => {
-      if (!bgmOn) {
-        assets.bgm.play().then(() => {
-          bgmOn = true;
-          bgmBtn.textContent = "配樂：關";
-        }).catch(() => {
-          showMicroHint("尚未偵測到 bgm_stage01.mp3，先使用音效", 1600);
-        });
-      } else {
-        assets.bgm.pause();
-        bgmOn = false;
-        bgmBtn.textContent = "配樂：開";
-      }
-    };
-
-    document.getElementById("retryBtn").onclick = resetStage;
-    document.getElementById("footerRetryBtn").onclick = resetStage;
-    document.getElementById("overlayRetryBtn").onclick = resetStage;
-
-    function update() {
-      mistOffset = (mistOffset + 0.35 + state.wind * 0.6) % 960;
-
-      if (state.phase === "playing") {
-        state.ringRadius -= 1.05;
-        if (state.ringRadius < 18) state.ringRadius = 115;
-
-        if (state.airZ > 0 || state.airVz > 0) {
-          state.airZ += state.airVz;
-          state.airVz -= 0.72;
-          state.playerX += (state.targetX - state.playerX) * 0.16;
-
-          if (state.airZ <= 0) {
-            state.airZ = 0;
-            state.airVz = 0;
-            const offset = Math.abs(state.playerX - 480);
-            spawnInkBurst(state.playerX, 375, 16);
-
-            if (offset > 175) {
-              state.phase = "fallen";
-              state.judgeText = "失足偏離";
-              state.message = "失足墜崖！台下一陣噓聲，可按「再來一次」或 R 鍵重試。";
-              setFallenUI(true);
-              playCrowdSfx(assets.sfxBoo, 110, "sawtooth");
-            } else {
-              state.step += 1;
-              if (offset > 115) {
-                state.judgeText = "險些墜落";
-                state.message = "差一點掉下！圍觀群眾驚呼一聲，總算穩住。";
-                playCrowdSfx(assets.sfxGasp, 250, "triangle");
-              } else {
-                state.message = `穩住身形（${state.step}/${TOTAL_POSTS}），準備下一根木樁。`;
-              }
-              state.playerX = 480;
-              state.targetX = 480;
-              state.wind = (Math.random() - 0.5) * 2.6;
-              state.ringRadius = 115;
-              hyjAudio.playTone(540, 0.12, "sine", 0.09);
-
-              if (state.step >= TOTAL_POSTS) {
-                state.phase = "cleared";
-                state.judgeText = "登頂高台";
-                state.message = "登頂高台！群眾拍手喊好，可按「下一關」迎戰趙健。";
-                playCrowdSfx(assets.sfxCheer, 660, "sine");
-                const rank = state.perfectCount >= 3 ? "宗師" : "高手";
-                saveStageClear(1, rank);
-                const nextBtn = document.getElementById("nextStageBtn");
-                nextBtn.style.opacity = "1";
-                nextBtn.style.pointerEvents = "auto";
-              }
-            }
-          }
-        }
-      }
-
-      if (state.judgeFlash > 0) state.judgeFlash -= 1;
-
-      particles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.14;
-        p.life -= 0.035;
+      state.particles.forEach(function (p) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 40 * dt;
+        p.life -= p.decay * dt;
       });
-      particles = particles.filter(p => p.life > 0);
+      state.particles = state.particles.filter(function (p) { return p.life > 0; });
 
-      const windAbs = Math.abs(state.wind);
-      const windLabel = windAbs < 0.35 ? "微風" : (state.wind > 0 ? `向右強風 ${windAbs.toFixed(1)}` : `向左強風 ${windAbs.toFixed(1)}`);
-      document.getElementById("stepText").textContent = `木樁進度：${state.step} / ${TOTAL_POSTS}`;
-      document.getElementById("windText").textContent = `山風：${windLabel}`;
-      document.getElementById("judgeBadge").textContent = state.judgeText;
-      document.getElementById("statusBox").textContent = state.message;
-    }
-
-    function drawMountains() {
-      if (assets.bgReady) {
-        ctx.drawImage(assets.bg, 0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "rgba(16, 14, 12, 0.32)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      } else {
-        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        grad.addColorStop(0, "#151413");
-        grad.addColorStop(0.55, "#2b2722");
-        grad.addColorStop(1, "#121110");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = "#1e1c19";
-        ctx.beginPath();
-        ctx.moveTo(0, 320);
-        ctx.lineTo(170, 175);
-        ctx.lineTo(350, 290);
-        ctx.lineTo(560, 145);
-        ctx.lineTo(760, 285);
-        ctx.lineTo(960, 190);
-        ctx.lineTo(960, 540);
-        ctx.lineTo(0, 540);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      ctx.fillStyle = "rgba(239, 232, 216, 0.07)";
-      for (let i = -1; i <= 1; i++) {
-        const x = (mistOffset + i * 480) % 960;
-        ctx.beginPath();
-        ctx.ellipse(x + 120, 245, 210, 24, 0, 0, Math.PI * 2);
-        ctx.fill();
+      if (state.phase === "jump" && state.jump) {
+        const rate = state.jump.slow ? 0.62 : 1;
+        state.jump.t += dt * rate;
+        if (state.jump.t >= state.jump.dur) finishLanding();
+      } else if (state.phase === "fall" && state.jump) {
+        state.jump.fallT += dt;
+        if (state.jump.fallT > 0.85) failOut();
+      } else if (state.phase === "summit") {
+        state.summitT += dt;
       }
     }
 
-    function drawPostSprite(cx, cy, scale, alpha = 1) {
+    function ease(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function drawWindStreaks() {
+      const w = currentWind();
+      const a = Math.abs(w);
+      if (a < 0.12) return;
       ctx.save();
-      ctx.globalAlpha = alpha;
-      if (assets.postReady) {
-        const size = 250 * scale;
-        ctx.drawImage(assets.post, cx - size / 2, cy - size * 0.45, size, size * 0.72);
-      } else {
-        const w = 340 * scale;
-        const h = 34 * scale;
-        ctx.fillStyle = "#2b2017";
-        ctx.fillRect(cx - w / 2, cy, w, h);
-        ctx.strokeStyle = "#b88b3a";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(cx - w / 2, cy, w, h);
+      ctx.strokeStyle = "rgba(40, 34, 28," + (0.10 + a * 0.16) + ")";
+      ctx.lineWidth = 1.4;
+      const dir = w < 0 ? -1 : 1;
+      const count = 5 + Math.round(a * 8);
+      for (let i = 0; i < count; i++) {
+        const y = 36 + (i * 47 + (state.windPhase * 30) % 47) % 340;
+        const span = 70 + a * 90;
+        const x = ((state.windPhase * (40 + a * 80) * dir) + i * 130) % (W + 160);
+        const xx = dir > 0 ? x - 80 : W - x + 80;
+        ctx.beginPath();
+        ctx.moveTo(xx, y);
+        ctx.quadraticCurveTo(xx + dir * span * 0.5, y - 6, xx + dir * span, y + 2);
+        ctx.stroke();
       }
       ctx.restore();
     }
 
-    function drawPosts() {
-      const remaining = Math.max(0, TOTAL_POSTS - state.step);
-      const gateAlpha = 0.25 + (state.step / TOTAL_POSTS) * 0.65;
-      ctx.strokeStyle = `rgba(184, 139, 58, ${gateAlpha})`;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(390, 120, 180, 44);
-      ctx.fillStyle = `rgba(239, 232, 216, ${gateAlpha})`;
-      ctx.font = "18px serif";
-      ctx.textAlign = "center";
-      ctx.fillText(remaining > 0 ? `高台尚餘 ${remaining} 樁` : "已登高台", 480, 149);
-
-      // 景深木樁列（中心對齊＋縮放）
-      for (let i = 2; i >= 1; i--) {
-        const scale = 1 - i * 0.26;
-        const y = 375 - i * 74;
-        drawPostSprite(480, y, scale, 0.78 - i * 0.22);
-      }
-
-      // 當前腳下木樁
-      const postY = 375 - state.airZ * 1.1;
-      drawPostSprite(480, postY, 1.0, 1.0);
-
-      // 風向箭頭
-      ctx.strokeStyle = "#efe8d8";
-      ctx.lineWidth = 2.5;
-      const arrowLen = state.wind * 55;
-      ctx.beginPath();
-      ctx.moveTo(480, 56);
-      ctx.lineTo(480 + arrowLen, 56);
-      ctx.stroke();
-
-      // 節奏判定光圈
-      if (state.phase === "playing") {
-        const isPerfectZone = state.ringRadius <= 46;
-        ctx.strokeStyle = isPerfectZone ? "#e2584a" : "rgba(239, 232, 216, 0.85)";
-        ctx.lineWidth = isPerfectZone ? 4 : 2.5;
+    function drawMist() {
+      state.mist.forEach(function (m) {
+        const g = ctx.createRadialGradient(m.x, m.y, 4, m.x, m.y, m.r);
+        g.addColorStop(0, "rgba(244,239,228," + m.a + ")");
+        g.addColorStop(1, "rgba(244,239,228,0)");
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(480, postY - 14, state.ringRadius, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // 長按蓄力條
-      if (chargeDir && state.phase === "playing") {
-        const ratio = Math.min((performance.now() - chargeStart) / 650, 1);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-        ctx.fillRect(360, 456, 240, 12);
-        ctx.fillStyle = ratio >= 0.8 ? "#e2584a" : "#b88b3a";
-        ctx.fillRect(360, 456, 240 * ratio, 12);
-      }
-
-      // 第一人稱落點剪影
-      const py = postY - 14 - state.airZ * 0.65;
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
-      ctx.beginPath();
-      ctx.ellipse(state.playerX, postY + 6, 24, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#9e2a22";
-      ctx.beginPath();
-      ctx.arc(state.playerX, py, 20, 0, Math.PI * 2);
-      ctx.fill();
-
-      particles.forEach(p => {
-        ctx.fillStyle = `rgba(23, 22, 21, ${p.life})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
         ctx.fill();
       });
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawMountains();
-      drawPosts();
+    function drawRhythm(ts, now) {
+      if (state.phase !== "play" && state.phase !== "jump") return;
+      const info = ringInfo(now);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(ts.x, ts.y, 46, 18, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(168, 41, 33, 0.9)";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(ts.x, ts.y, info.r, info.r * 0.40, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = info.sweet ? "rgba(168, 41, 33, 0.95)" : "rgba(46, 38, 28, 0.78)";
+      ctx.lineWidth = info.sweet ? 3.4 : 2.2;
+      ctx.stroke();
+
+      // golden ink highlight
+      ctx.beginPath();
+      ctx.ellipse(ts.x, ts.y + 2, ts.w * 0.42, ts.w * 0.16, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(154, 115, 50, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
     }
 
-    function loop() {
-      update();
-      draw();
+    function drawChargePreview(now) {
+      if (state.chargeDir === null || state.phase !== "play") return;
+      const ms = performance.now() - state.chargeStart;
+      const power = powerFromCharge(ms);
+      const pred = predict(state.chargeDir, power);
+      const t = targetOf(state.step);
+      const ts = postScreen(t, 0);
+      const lat = Math.abs(pred.x - ts.x);
+      const dd = Math.abs(pred.d - targetDepth(t.dist));
+      const good = lat <= 76 && dd <= depthTol(t.dist);
+
+      // trajectory arc
+      const sx = 480, sy = 430;
+      const ex = pred.x, ey = pred.y;
+      const cx = (sx + ex) / 2;
+      const cy = Math.min(sy, ey) - 70 - power * 40;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.setLineDash([10, 8]);
+      ctx.lineDashOffset = -now / 40;
+      ctx.strokeStyle = "rgba(247, 243, 234, 0.85)";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(cx, cy, ex, ey);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(28, 22, 16, 0.92)";
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(cx, cy, ex, ey);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, 42, 16, 0, 0, Math.PI * 2);
+      if (good) {
+        ctx.fillStyle = "rgba(168, 41, 33, 0.28)";
+        ctx.strokeStyle = "rgba(168, 41, 33, 0.98)";
+        ctx.lineWidth = 4;
+      } else {
+        ctx.fillStyle = "rgba(244, 239, 228, 0.28)";
+        ctx.strokeStyle = "rgba(28, 22, 16, 0.9)";
+        ctx.lineWidth = 3;
+      }
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // curved charge bar
+      const ratio = Math.min(ms / 800, 1.15);
+      ctx.save();
+      ctx.fillStyle = "rgba(247, 243, 234, 0.82)";
+      ctx.strokeStyle = "rgba(154, 115, 50, 0.7)";
+      ctx.lineWidth = 1.5;
+      roundRect(392, 468, 176, 58, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(480, 548, 92, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.strokeStyle = "rgba(46, 42, 37, 0.28)";
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.beginPath();
+      const start = Math.PI * 1.12;
+      const end = start + (Math.PI * 0.76) * Math.min(ratio, 1);
+      ctx.arc(480, 548, 92, start, end);
+      ctx.strokeStyle = ratio > 1 ? "rgba(168,41,33,0.95)" : "rgba(122, 86, 36, 0.92)";
+      ctx.lineWidth = 8;
+      ctx.stroke();
+      ctx.fillStyle = "rgba(28,26,23,0.78)";
+      ctx.font = "16px 'Noto Serif TC', serif";
+      ctx.textAlign = "center";
+      ctx.fillText(ms < 120 ? "近跳" : "蓄力 " + Math.round(Math.min(ratio, 1) * 100) + "%", 480, 486);
+      ctx.restore();
+    }
+
+    function drawScene(now) {
+      ctx.save();
+      if (state.shake > 0) {
+        ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+      }
+
+      let jumpP = 0;
+      let lift = 0;
+      if (state.jump && (state.phase === "jump" || state.phase === "fall")) {
+        jumpP = Math.min(1, state.jump.t / state.jump.dur);
+        lift = Math.sin(jumpP * Math.PI) * (46 + state.jump.power * 28);
+      }
+      let fallDrop = 0;
+      if (state.phase === "fall" && state.jump) {
+        fallDrop = state.jump.fallT * 220;
+      }
+      if (state.phase === "fail") fallDrop = 180;
+
+      if (state.phase === "summit") {
+        const fade = Math.min(1, state.summitT / 1.1);
+        drawCover(bgClimb, 1, 0.05, 0);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        if (bgSummit.complete && bgSummit.naturalWidth) {
+          const scale = Math.max(W / bgSummit.naturalWidth, H / bgSummit.naturalHeight);
+          const dw = bgSummit.naturalWidth * scale;
+          const dh = bgSummit.naturalHeight * scale;
+          ctx.drawImage(bgSummit, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        }
+        ctx.restore();
+        // ink wash veil during transition
+        if (fade < 1) {
+          ctx.fillStyle = "rgba(28,26,23," + (0.35 * Math.sin(fade * Math.PI)) + ")";
+          ctx.fillRect(0, 0, W, H);
+        }
+        drawSummitOverlay();
+        ctx.restore();
+        return;
+      }
+
+      drawCover(bgClimb, state.camClimb, lift / 900, -lift * 0.35 + fallDrop * 0.25);
+      drawMist();
+      drawWindStreaks();
+
+      const t = targetOf(state.step);
+      const fut = futureOf(state.step);
+
+      // future post
+      if (fut && state.step < 5) {
+        const fs = postScreen(fut, 1);
+        const fy = fs.y + lift * 0.15 + fallDrop * 0.2;
+        drawPost(fs.x, fy, fs.w, 0.72);
+      }
+
+      // target post
+      if (t) {
+        const ts = postScreen(t, 0);
+        let tx = ts.x, ty = ts.y, tw = ts.w;
+        if (state.jump && (state.phase === "jump" || state.phase === "fall")) {
+          const p = ease(Math.min(1, state.jump.t / state.jump.dur));
+          // rush closer and become foreground if landing on it; otherwise drift past
+          if (state.jump.onPost || state.phase === "jump") {
+            tx = ts.x + (480 - ts.x) * p;
+            ty = ts.y + (448 - ts.y) * p - lift * 0.15;
+            tw = ts.w + (390 - ts.w) * p;
+          }
+        }
+        if (state.phase === "fall") ty += fallDrop;
+        drawPost(tx, ty, tw, 1);
+        if (state.phase === "play") drawRhythm(ts, now);
+      }
+
+      // current post under feet
+      let cx = 480, cy = 455 + lift * 0.2, cw = 400;
+      if (state.jump && (state.phase === "jump" || state.phase === "fall")) {
+        const p = ease(Math.min(1, state.jump.t / state.jump.dur));
+        cy = 455 + p * 180 + lift * 0.4;
+        cw = 400 + p * 80;
+        cx = 480 - (state.jump.toX - 480) * p * 0.25;
+      }
+      if (state.phase === "fall" || state.phase === "fail") cy += fallDrop;
+      drawPost(cx, cy, cw, 1);
+
+      if (state.phase === "play") drawChargePreview(now);
+
+      state.particles.forEach(function (p) {
+        ctx.fillStyle = "rgba(28, 24, 20," + Math.max(0, p.life * 0.7) + ")";
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.r, p.r * 0.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (state.phase === "fall") {
+        const a = Math.min(0.45, state.jump.fallT * 0.5);
+        ctx.fillStyle = "rgba(28,26,23," + a + ")";
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.restore();
+    }
+
+    function drawSummitOverlay() {
+      const t = state.summitT;
+      ctx.save();
+      ctx.fillStyle = "rgba(244,239,228,0.18)";
+      ctx.fillRect(0, 0, W, H);
+
+      const appear = Math.min(1, Math.max(0, (t - 0.7) / 0.45));
+      ctx.globalAlpha = appear;
+      ctx.fillStyle = "rgba(247,243,234,0.88)";
+      ctx.strokeStyle = "#9a7332";
+      ctx.lineWidth = 2;
+      roundRect(250, 78, 460, 300, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#1c1a17";
+      ctx.textAlign = "center";
+      ctx.font = "42px 'Ma Shan Zheng', 'DFKai-SB', serif";
+      ctx.fillText("登頂高台", 480, 140);
+      ctx.font = "20px 'Noto Serif TC', serif";
+      ctx.fillStyle = "#5c5346";
+      ctx.fillText("恰到好處 " + state.perfects + " 次", 480, 176);
+
+      // seal
+      const stamp = Math.min(1, Math.max(0, (t - 1.05) / 0.28));
+      ctx.save();
+      ctx.translate(480, 250);
+      ctx.rotate(-0.12);
+      ctx.scale(0.7 + 0.3 * stamp, 0.7 + 0.3 * stamp);
+      ctx.globalAlpha = appear * stamp;
+      ctx.strokeStyle = "#a82921";
+      ctx.fillStyle = "rgba(168,41,33,0.08)";
+      ctx.lineWidth = 5;
+      ctx.strokeRect(-52, -52, 104, 104);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-44, -44, 88, 88);
+      ctx.fillRect(-52, -52, 104, 104);
+      ctx.fillStyle = "#a82921";
+      ctx.font = "48px 'Ma Shan Zheng', 'DFKai-SB', serif";
+      ctx.fillText(state.rank || "高手", 0, 16);
+      ctx.restore();
+
+      ctx.globalAlpha = appear;
+      ctx.fillStyle = "#2e2a25";
+      ctx.font = "18px 'Noto Serif TC', serif";
+      ctx.fillText("擂台已在眼前，下一關迎戰趙健", 480, 348);
+      ctx.restore();
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      update(dt);
+      drawScene(now);
       requestAnimationFrame(loop);
     }
 
+    // controls
+    const buttons = document.querySelectorAll(".jump-btn");
+    buttons.forEach(function (btn) {
+      const dir = Number(btn.dataset.dir);
+      btn.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        btn.setPointerCapture(e.pointerId);
+        startCharge(dir);
+      });
+      btn.addEventListener("pointerup", function (e) {
+        e.preventDefault();
+        releaseCharge(dir);
+      });
+      btn.addEventListener("pointercancel", function () {
+        if (state.chargeDir === dir) releaseCharge(dir);
+      });
+      btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    });
+
+    const keyDir = {
+      KeyA: -1, ArrowLeft: -1,
+      KeyW: 0, ArrowUp: 0, Space: 0,
+      KeyD: 1, ArrowRight: 1
+    };
+    const held = {};
+    window.addEventListener("keydown", function (e) {
+      if (e.code === "KeyR") {
+        e.preventDefault();
+        resetStage();
+        return;
+      }
+      if (keyDir.hasOwnProperty(e.code)) {
+        e.preventDefault();
+        if (e.repeat || held[e.code]) return;
+        held[e.code] = true;
+        startCharge(keyDir[e.code]);
+      }
+    });
+    window.addEventListener("keyup", function (e) {
+      if (keyDir.hasOwnProperty(e.code)) {
+        e.preventDefault();
+        held[e.code] = false;
+        releaseCharge(keyDir[e.code]);
+      }
+    });
+
+    document.getElementById("retryTop").addEventListener("click", resetStage);
+    document.getElementById("retryBottom").addEventListener("click", resetStage);
+    document.getElementById("retryFail").addEventListener("click", resetStage);
+
+    HYJ.bindAudioButtons(document.getElementById("sfxBtn"), null);
+    // stage top only has sfx; keep label
     resetStage();
-    loop();
+    requestAnimationFrame(loop);
+
+    window.HYJ_STAGE01 = {
+      state: state,
+      reset: resetStage,
+      predict: predict,
+      powerFromCharge: powerFromCharge,
+      course: COURSE,
+      beginSummit: beginSummit,
+      startCharge: startCharge,
+      releaseCharge: releaseCharge
+    };
+  })();
   </script>
 </body>
 </html>
