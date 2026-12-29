@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>07 力克大力士｜津門止戈</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="common.css" />
+  <style>
+    :root {
+      --paper: #f4efe4;
+      --paper-card: #faf6ec;
+      --ink: #1e1b18;
+      --ink-mid: #4e473f;
+      --ink-line: rgba(30, 27, 24, 0.24);
+      --red: #a82921;
+      --gold: #b8821d;
+      --jade: #1d5d3f;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .s7-shell {
+      height: 100dvh;
+      max-height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 6px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    /* Compact Top Bar */
+    .s7-topbar {
+      flex: 0 0 auto;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      background: rgba(250, 246, 236, 0.94);
+      border: 1px solid var(--ink-line);
+      border-radius: 6px;
+    }
+
+    .s7-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .s7-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .s7-sub {
+      font-size: 12px;
+      color: var(--ink-mid);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .s7-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .s7-mini-btn {
+      appearance: none;
+      border: 1px solid rgba(30, 27, 24, 0.35);
+      background: #fdfbf5;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .s7-mini-btn:hover { background: #f0e7d6; }
+    .s7-mini-btn.accent {
+      background: var(--red);
+      color: #fffaf2;
+      border-color: #7c1a14;
+    }
+    .s7-mini-btn.accent.locked {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    /* Main Arena */
+    .arena-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      background: #14100d;
+      border: 1.5px solid rgba(30, 27, 24, 0.42);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+    }
+
+    #stageCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* Embedded Translucent HUD */
+    .arena-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) minmax(190px, 1.35fr) minmax(120px, 1fr);
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px 8px;
+      background: linear-gradient(180deg, rgba(16, 12, 9, 0.84) 0%, rgba(16, 12, 9, 0.45) 75%, rgba(16, 12, 9, 0) 100%);
+      color: #faf5ea;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .arena-hud.hidden { opacity: 0; }
+
+    .hud-fighter {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hud-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    .hud-hp-num {
+      font-variant-numeric: tabular-nums;
+      color: #f3dfb8;
+      font-size: 11.5px;
+    }
+
+    .hp-track {
+      position: relative;
+      height: 10px;
+      background: rgba(255, 250, 240, 0.18);
+      border: 1px solid rgba(255, 240, 210, 0.35);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      transition: width 0.18s ease-out;
+    }
+
+    .hp-fill.player {
+      background: linear-gradient(90deg, #2d8a5b 0%, #5cc086 100%);
+    }
+
+    .hp-fill.player.low {
+      background: linear-gradient(90deg, #9d231b 0%, #e04f3e 100%);
+    }
+
+    .hp-fill.enemy {
+      background: linear-gradient(90deg, #b86a1f 0%, #e0a143 100%);
+    }
+
+    .hp-fill.enemy.enraged {
+      background: linear-gradient(90deg, #8e1510 0%, #e43c2c 100%);
+    }
+
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .hud-center-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .phase-pill {
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: rgba(28, 22, 17, 0.82);
+      border: 1px solid rgba(242, 206, 138, 0.55);
+      color: #f7e6c4;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .phase-pill.enraged {
+      background: rgba(140, 22, 16, 0.9);
+      border-color: #ffcf70;
+      color: #fff3da;
+    }
+
+    .judge-seal {
+      padding: 1px 6px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 226, 176, 0.45);
+      background: rgba(40, 32, 24, 0.78);
+      color: #f6e7c8;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .judge-seal.good {
+      background: rgba(29, 93, 63, 0.92);
+      border-color: #8ee5b6;
+      color: #f0fff6;
+    }
+
+    .judge-seal.warn {
+      background: rgba(168, 41, 33, 0.92);
+      border-color: #ffc58f;
+      color: #fff5ea;
+    }
+
+    .judge-seal.cuff {
+      background: rgba(146, 102, 24, 0.92);
+      border-color: #ffe29a;
+      color: #fffaf0;
+    }
+
+    .hud-meta {
+      display: flex;
+      gap: 10px;
+      font-size: 10.5px;
+      color: rgba(245, 236, 218, 0.86);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+    }
+
+    /* Story Caption & Controls */
+    .story-caption {
+      position: absolute;
+      left: 50%;
+      bottom: 52px;
+      transform: translateX(-50%);
+      width: min(86%, 720px);
+      z-index: 8;
+      padding: 12px 18px;
+      background: rgba(18, 14, 11, 0.84);
+      border: 1px solid rgba(236, 206, 152, 0.48);
+      border-radius: 6px;
+      color: #faf4e6;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.25s;
+    }
+
+    .story-caption.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .story-speaker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #f0c97a;
+      margin-bottom: 5px;
+    }
+
+    .story-text {
+      font-size: 16px;
+      line-height: 1.65;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fffaf0;
+    }
+
+    .story-text-sub {
+      margin-top: 6px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #f2dfb8;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .story-text-sub.show { opacity: 1; }
+
+    .story-controls {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      z-index: 9;
+      display: flex;
+      gap: 8px;
+    }
+
+    .story-controls.hidden { display: none; }
+
+    .story-btn {
+      appearance: none;
+      border: 1px solid rgba(242, 212, 160, 0.65);
+      background: rgba(24, 19, 15, 0.88);
+      color: #faf3e4;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .story-btn.primary {
+      background: var(--red);
+      border-color: #f2c078;
+      color: #fffaf0;
+    }
+
+    .story-btn:hover { filter: brightness(1.08); }
+
+    /* Result / Fail Overlay */
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(14, 11, 8, 0.72);
+      backdrop-filter: blur(2px);
+    }
+
+    .stage-overlay.show { display: flex; }
+
+    .overlay-card {
+      width: min(92%, 470px);
+      background: var(--paper-card);
+      color: var(--ink);
+      border: 2px solid rgba(168, 41, 33, 0.72);
+      border-radius: 8px;
+      padding: 16px 20px 16px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .overlay-card.dim {
+      background: #1e1a17;
+      color: #f3ece0;
+      border-color: rgba(196, 138, 66, 0.55);
+    }
+
+    .seal-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border: 2px solid var(--red);
+      color: var(--red);
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      border-radius: 4px;
+      background: rgba(168, 41, 33, 0.08);
+      margin-bottom: 8px;
+    }
+
+    .overlay-card.dim .seal-badge {
+      border-color: #d6984a;
+      color: #f2c47d;
+      background: rgba(214, 152, 74, 0.12);
+    }
+
+    .overlay-title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .overlay-quote {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-mid);
+      margin-bottom: 10px;
+    }
+
+    .overlay-card.dim .overlay-quote { color: #dfd4c2; }
+
+    .overlay-stats {
+      font-size: 12px;
+      color: var(--ink-mid);
+      padding: 6px 10px;
+      background: rgba(30, 27, 24, 0.06);
+      border-radius: 5px;
+      margin-bottom: 12px;
+    }
+
+    .overlay-card.dim .overlay-stats {
+      background: rgba(255, 255, 255, 0.07);
+      color: #d4c8b4;
+    }
+
+    .overlay-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ov-btn {
+      appearance: none;
+      border: 1px solid rgba(30, 27, 24, 0.35);
+      background: #fdfbf5;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .ov-btn.primary {
+      background: var(--red);
+      border-color: #7d1b15;
+      color: #fffaf2;
+    }
+
+    .overlay-card.dim .ov-btn:not(.primary) {
+      background: rgba(255, 250, 240, 0.1);
+      color: #f5ede0;
+      border-color: rgba(255, 240, 210, 0.32);
+    }
+
+    /* Coach Strip */
+    .coach-strip {
+      flex: 0 0 auto;
+      min-height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 10px;
+      background: rgba(250, 246, 236, 0.94);
+      border: 1px solid var(--ink-line);
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+
+    .coach-strip.warn {
+      background: #fdf0ec;
+      border-color: rgba(168, 41, 33, 0.55);
+      color: #931f17;
+    }
+
+    .coach-strip.good {
+      background: #eef7f2;
+      border-color: rgba(29, 93, 63, 0.45);
+      color: #185136;
+    }
+
+    /* Symmetric Left-4 / Right-4 Controls */
+    .ctl-panels {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ctl-side {
+      background: rgba(250, 246, 236, 0.94);
+      border: 1px solid var(--ink-line);
+      border-radius: 7px;
+      padding: 5px 7px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ctl-side-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-mid);
+      letter-spacing: 0.05em;
+    }
+
+    .ctl-grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .btn-ctl {
+      position: relative;
+      appearance: none;
+      border: 1.5px solid rgba(30, 27, 24, 0.3);
+      border-radius: 6px;
+      background: #fffdf7;
+      color: var(--ink);
+      font-family: inherit;
+      padding: 8px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: none;
+      overflow: hidden;
+      transition: transform 0.08s, background 0.12s, border-color 0.12s;
+    }
+
+    .btn-ctl.atk {
+      border-color: rgba(168, 41, 33, 0.42);
+      background: linear-gradient(180deg, #fffdf8 0%, #f9efe5 100%);
+    }
+
+    .btn-ctl.move {
+      border-color: rgba(30, 27, 24, 0.32);
+      background: linear-gradient(180deg, #fdfbf6 0%, #efe9dc 100%);
+    }
+
+    .btn-ctl .b-main {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .btn-ctl .b-name {
+      font-size: 14.5px;
+      font-weight: 900;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .btn-ctl .b-hint {
+      font-size: 10px;
+      color: var(--ink-mid);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .btn-ctl .b-key {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(30, 27, 24, 0.08);
+      border: 1px solid rgba(30, 27, 24, 0.22);
+      color: var(--ink);
+    }
+
+    .btn-ctl.atk .b-key {
+      background: rgba(168, 41, 33, 0.1);
+      border-color: rgba(168, 41, 33, 0.3);
+      color: var(--red);
+    }
+
+    .btn-ctl.active, .btn-ctl:active { transform: scale(0.96); }
+
+    .btn-ctl.atk.active {
+      background: #a82921;
+      color: #fffaf2;
+      border-color: #7d1b15;
+    }
+
+    .btn-ctl.atk.active .b-hint { color: rgba(255, 248, 236, 0.85); }
+    .btn-ctl.atk.active .b-key {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fffaf2;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-ctl.move.active {
+      background: #2b2621;
+      color: #faf5ea;
+      border-color: #14120f;
+    }
+
+    .btn-ctl.move.active .b-hint { color: rgba(250, 245, 234, 0.8); }
+    .btn-ctl.move.active .b-key {
+      background: rgba(255, 255, 255, 0.18);
+      color: #faf5ea;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .charge-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #d89b28, #c5251b);
+      pointer-events: none;
+    }
+
+    /* Iron-Spikes Rescue QTE Pulsing Vermilion-Gold Glow on Existing Buttons (NO center button!) */
+    @keyframes qtePulse {
+      0% {
+        box-shadow: 0 0 0 2px rgba(232, 166, 40, 0.95), 0 0 14px 4px rgba(196, 38, 28, 0.85);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 4px rgba(255, 214, 102, 1), 0 0 24px 8px rgba(212, 42, 30, 0.95);
+        transform: scale(1.03);
+      }
+      100% {
+        box-shadow: 0 0 0 2px rgba(232, 166, 40, 0.95), 0 0 14px 4px rgba(196, 38, 28, 0.85);
+        transform: scale(1);
+      }
+    }
+
+    .btn-ctl.qte-glow {
+      background: linear-gradient(180deg, #fff1c2 0%, #f5c97a 48%, #d6452c 100%) !important;
+      border: 2.5px solid #ffd56b !important;
+      color: #3a0b06 !important;
+      animation: qtePulse 0.65s infinite ease-in-out;
+      z-index: 4;
+      opacity: 1 !important;
+    }
+
+    .btn-ctl.qte-glow .b-hint { color: #5c160c !important; font-weight: 700; }
+    .btn-ctl.qte-glow .b-key {
+      background: #8e1912;
+      color: #fff6dc;
+      border-color: #ffd56b;
+    }
+
+    .btn-ctl.qte-glow.active {
+      background: linear-gradient(180deg, #216b46 0%, #164930 100%) !important;
+      border-color: #8df0b8 !important;
+      color: #f3fff8 !important;
+      box-shadow: 0 0 18px 4px rgba(72, 206, 132, 0.85) !important;
+      animation: none;
+    }
+
+    .btn-ctl.qte-glow.active .b-hint { color: #d8ffea !important; }
+
+    /* Responsive Mobile & Compact Viewports */
+    @media (max-width: 680px) {
+      .s7-shell { padding: 4px 6px 6px; gap: 4px; }
+      .s7-topbar { padding: 4px 6px; min-height: 32px; gap: 4px; }
+      .s7-title { font-size: 13.5px; }
+      .s7-sub { display: none; }
+      .s7-mini-btn { font-size: 11px; padding: 3px 6px; }
+      .arena-hud {
+        grid-template-columns: minmax(76px, 1fr) minmax(146px, 1.45fr) minmax(76px, 1fr);
+        gap: 6px;
+        padding: 5px 7px 6px;
+      }
+      .hud-label-row { font-size: 10.5px; gap: 3px; }
+      .hud-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hud-hp-num { font-size: 10px; flex-shrink: 0; }
+      .hud-center-top { gap: 4px; }
+      .phase-pill { font-size: 9.5px; padding: 1px 5px; letter-spacing: 0.02em; }
+      .judge-seal { font-size: 9.5px; padding: 1px 4px; }
+      .hud-meta { font-size: 9.5px; gap: 6px; }
+      .coach-strip { font-size: 11px; min-height: 22px; padding: 2px 6px; }
+      .ctl-panels { gap: 5px; }
+      .ctl-side { padding: 4px 5px 5px; gap: 4px; }
+      .ctl-side-head { font-size: 10px; }
+      .ctl-grid-2x2 { gap: 4px; }
+      .btn-ctl { padding: 7px 6px; }
+      .btn-ctl .b-name { font-size: 13px; }
+      .btn-ctl .b-hint { font-size: 9px; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      .btn-ctl .b-key { font-size: 10px; padding: 1px 4px; }
+      .btn-ctl .b-main { overflow: hidden; }
+      .story-caption { bottom: 48px; padding: 9px 12px; width: 92%; }
+      .story-text { font-size: 13.5px; }
+      .story-text-sub { font-size: 12.5px; }
+      .story-btn { font-size: 11.5px; padding: 5px 10px; }
+    }
+
+    @media (max-width: 520px) {
+      .btn-ctl .b-key { display: none; }
+      .btn-ctl { justify-content: center; text-align: center; padding: 8px 5px; }
+      .btn-ctl .b-main { align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="s7-shell">
+    <!-- Compact Top Bar -->
+    <header class="s7-topbar">
+      <div class="s7-title-wrap">
+        <h1 class="s7-title">07 力克大力士</h1>
+        <span class="s7-sub">墳前撕狀 → 以武會友 → 鐵釘救人</span>
+      </div>
+      <div class="s7-top-actions">
+        <a class="s7-mini-btn" href="index.html">回首頁</a>
+        <button class="s7-mini-btn" id="btnBgm" type="button">音樂：關</button>
+        <button class="s7-mini-btn" id="btnSfx" type="button">音效：開</button>
+        <button class="s7-mini-btn" id="btnRetryTop" type="button">重試</button>
+        <a class="s7-mini-btn accent locked" id="btnNextTop" href="stage08.html">下一關</a>
+      </div>
+    </header>
+
+    <!-- Main Arena -->
+    <main class="arena-wrap" id="arenaWrap">
+      <!-- Embedded Translucent HUD -->
+      <div class="arena-hud hidden" id="arenaHud">
+        <!-- Left: Player HP -->
+        <div class="hud-fighter">
+          <div class="hud-label-row">
+            <span class="hud-name">霍元甲</span>
+            <span class="hud-hp-num" id="pHpNum">100</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-fill player" id="pHpFill"></div>
+          </div>
+        </div>
+
+        <!-- Center: Phase & Judgement -->
+        <div class="hud-center">
+          <div class="hud-center-top">
+            <span class="phase-pill" id="phasePill">上海高台・以武會友</span>
+            <span class="judge-seal" id="judgeSeal">整袖</span>
+          </div>
+          <div class="hud-meta">
+            <span id="perfectCountEl">完美閃避：0</span>
+            <span id="aerialCountEl">騰空掙脫：0</span>
+          </div>
+        </div>
+
+        <!-- Right: O'Brien HP -->
+        <div class="hud-fighter">
+          <div class="hud-label-row">
+            <span class="hud-name" id="eNameLabel">奧比音</span>
+            <span class="hud-hp-num" id="eHpNum">150</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-fill enemy" id="eHpFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="stageCanvas" width="960" height="540"></canvas>
+
+      <!-- Story Caption -->
+      <div class="story-caption hidden" id="storyCaption">
+        <div class="story-speaker" id="storySpeaker"></div>
+        <div class="story-text" id="storyText"></div>
+        <div class="story-text-sub" id="storyTextSub"></div>
+      </div>
+
+      <!-- Story Action Buttons -->
+      <div class="story-controls hidden" id="storyControls">
+        <button class="story-btn primary" id="btnStoryNext" type="button">下一幕</button>
+        <button class="story-btn" id="btnStorySkip" type="button">略過前導</button>
+      </div>
+
+      <!-- Result / Fail Overlay -->
+      <div class="stage-overlay" id="stageOverlay">
+        <div class="overlay-card" id="overlayCard">
+          <div class="seal-badge" id="ovSeal">以武會友</div>
+          <h2 class="overlay-title" id="ovTitle">鐵釘前收手・以武會友</h2>
+          <div class="overlay-quote" id="ovQuote"></div>
+          <div class="overlay-stats" id="ovStats"></div>
+          <div class="overlay-actions" id="ovActions"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Coach Strip -->
+    <div class="coach-strip" id="coachStrip">前導劇情：重返津門、求借農勁蓀、上海高台立言「以武會友」……</div>
+
+    <!-- Symmetric Left-4 / Right-4 Controls -->
+    <section class="ctl-panels" id="ctlPanels" aria-label="戰鬥操作面板">
+      <!-- Left Side -->
+      <div class="ctl-side">
+        <div class="ctl-side-head">
+          <span>左側架勢</span>
+          <span id="leftHeadHint">出拳／閃避／滾閃</span>
+        </div>
+        <div class="ctl-grid-2x2">
+          <button class="btn-ctl atk" id="btnLeftPunch" data-act="leftPunch" type="button">
+            <div class="b-main">
+              <span class="b-name" id="lblLeftPunch">左拳</span>
+              <span class="b-hint" id="hintLeftPunch">格擋／長按重拳</span>
+            </div>
+            <span class="b-key">Q</span>
+            <span class="charge-bar" id="chgLeftPunch"></span>
+          </button>
+          <button class="btn-ctl atk" id="btnLeftKick" data-act="leftKick" type="button">
+            <div class="b-main">
+              <span class="b-name" id="lblLeftKick">左腳</span>
+              <span class="b-hint" id="hintLeftKick">反擊腿／勾踝救人</span>
+            </div>
+            <span class="b-key">W</span>
+            <span class="charge-bar" id="chgLeftKick"></span>
+          </button>
+          <button class="btn-ctl move" id="btnLeftJump" data-act="leftJump" type="button">
+            <div class="b-main">
+              <span class="b-name">左躍</span>
+              <span class="b-hint">破鎖喉擒拿</span>
+            </div>
+            <span class="b-key">A</span>
+          </button>
+          <button class="btn-ctl move" id="btnLeftDuck" data-act="leftDuck" type="button">
+            <div class="b-main">
+              <span class="b-name">左蹲</span>
+              <span class="b-hint">避重拳／長按連滾</span>
+            </div>
+            <span class="b-key">S</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Side -->
+      <div class="ctl-side">
+        <div class="ctl-side-head">
+          <span>右側架勢</span>
+          <span id="rightHeadHint">出拳／閃避／滾閃</span>
+        </div>
+        <div class="ctl-grid-2x2">
+          <button class="btn-ctl atk" id="btnRightPunch" data-act="rightPunch" type="button">
+            <div class="b-main">
+              <span class="b-name" id="lblRightPunch">右拳</span>
+              <span class="b-hint" id="hintRightPunch">格擋／扣臂救人</span>
+            </div>
+            <span class="b-key">I</span>
+            <span class="charge-bar" id="chgRightPunch"></span>
+          </button>
+          <button class="btn-ctl atk" id="btnRightKick" data-act="rightKick" type="button">
+            <div class="b-main">
+              <span class="b-name" id="lblRightKick">右腳</span>
+              <span class="b-hint" id="hintRightKick">連段反擊腿</span>
+            </div>
+            <span class="b-key">O</span>
+            <span class="charge-bar" id="chgRightKick"></span>
+          </button>
+          <button class="btn-ctl move" id="btnRightJump" data-act="rightJump" type="button">
+            <div class="b-main">
+              <span class="b-name">右躍</span>
+              <span class="b-hint">破鎖喉擒拿</span>
+            </div>
+            <span class="b-key">J</span>
+          </button>
+          <button class="btn-ctl move" id="btnRightDuck" data-act="rightDuck" type="button">
+            <div class="b-main">
+              <span class="b-name">右蹲</span>
+              <span class="b-hint">避重拳／長按連滾</span>
+            </div>
+            <span class="b-key">K</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    /* =====================================================================
+       ASSET MANIFEST (Stage 07 + Reusable Long-Sleeved FP Hands)
+    ===================================================================== */
+    const ASSET_PATHS = {
+      // Reusable neat long-sleeved first-person hands (Stage 07+)
+      fp_fist: "assets/common/fp_fist_sleeved.webp",
+      fp_guard: "assets/common/fp_guard_sleeved.webp",
+      fp_cuff: "assets/common/fp_cuff_adjust.webp",
+      fp_kick: "assets/common/fp_kick.webp",
+      // Stage 07 scenes
+      bg_ring: "assets/stage07/bg_shanghai_ring.webp",
+      scene_graves: "assets/stage07/scene_graves_tear.webp",
+      scene_nong: "assets/stage07/scene_nong_loan.webp",
+      scene_speech: "assets/stage07/scene_stage_speech.webp",
+      scene_save: "assets/stage07/scene_spike_save.webp",
+      scene_raise: "assets/stage07/scene_hand_raise.webp",
+      // Hercules O'Brien poses
+      obrien_idle: "assets/stage07/obrien_idle.webp",
+      obrien_hook: "assets/stage07/obrien_heavy_hook.webp",
+      obrien_choke: "assets/stage07/obrien_choke_grab.webp",
+      obrien_rush: "assets/stage07/obrien_bull_rush.webp",
+      obrien_open: "assets/stage07/obrien_open.webp",
+      obrien_hit: "assets/stage07/obrien_hit.webp"
+    };
+
+    const imgs = {};
+    Object.keys(ASSET_PATHS).forEach(function (k) {
+      const im = new Image();
+      im.src = ASSET_PATHS[k];
+      imgs[k] = im;
+    });
+
+    function imgReady(im) {
+      return im && im.complete && im.naturalWidth > 0;
+    }
+
+    /* =====================================================================
+       DOM REFS
+    ===================================================================== */
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const btnBgm = document.getElementById("btnBgm");
+    const btnSfx = document.getElementById("btnSfx");
+    const btnRetryTop = document.getElementById("btnRetryTop");
+    const btnNextTop = document.getElementById("btnNextTop");
+
+    const arenaHud = document.getElementById("arenaHud");
+    const pHpNum = document.getElementById("pHpNum");
+    const pHpFill = document.getElementById("pHpFill");
+    const eHpNum = document.getElementById("eHpNum");
+    const eHpFill = document.getElementById("eHpFill");
+    const phasePill = document.getElementById("phasePill");
+    const judgeSeal = document.getElementById("judgeSeal");
+    const perfectCountEl = document.getElementById("perfectCountEl");
+    const aerialCountEl = document.getElementById("aerialCountEl");
+    const coachStrip = document.getElementById("coachStrip");
+
+    const storyCaption = document.getElementById("storyCaption");
+    const storySpeaker = document.getElementById("storySpeaker");
+    const storyText = document.getElementById("storyText");
+    const storyTextSub = document.getElementById("storyTextSub");
+    const storyControls = document.getElementById("storyControls");
+    const btnStoryNext = document.getElementById("btnStoryNext");
+    const btnStorySkip = document.getElementById("btnStorySkip");
+
+    const stageOverlay = document.getElementById("stageOverlay");
+    const overlayCard = document.getElementById("overlayCard");
+    const ovSeal = document.getElementById("ovSeal");
+    const ovTitle = document.getElementById("ovTitle");
+    const ovQuote = document.getElementById("ovQuote");
+    const ovStats = document.getElementById("ovStats");
+    const ovActions = document.getElementById("ovActions");
+
+    const btnMap = {
+      leftPunch: document.getElementById("btnLeftPunch"),
+      leftKick: document.getElementById("btnLeftKick"),
+      leftJump: document.getElementById("btnLeftJump"),
+      leftDuck: document.getElementById("btnLeftDuck"),
+      rightPunch: document.getElementById("btnRightPunch"),
+      rightKick: document.getElementById("btnRightKick"),
+      rightJump: document.getElementById("btnRightJump"),
+      rightDuck: document.getElementById("btnRightDuck")
+    };
+
+    const chgMap = {
+      leftPunch: document.getElementById("chgLeftPunch"),
+      leftKick: document.getElementById("chgLeftKick"),
+      rightPunch: document.getElementById("chgRightPunch"),
+      rightKick: document.getElementById("chgRightKick")
+    };
+
+    /* =====================================================================
+       AUDIO ENGINE & ZERO-404 RESERVED BGM SLOT
+       Reserved BGM file slot: assets/audio/bgm_stage07.mp3
+       Never auto-probed on page load so missing audio file causes ZERO 404s.
+    ===================================================================== */
+    const s7Audio = {
+      bgmOn: false,
+      bgmSlotUrl: "assets/audio/bgm_stage07.mp3",
+      bgmTimer: null,
+      bgmStep: 0,
+      sfxOn: (typeof hyjAudio !== "undefined") ? !!hyjAudio.sfxOn : true,
+      ctx: null,
+
+      ensureCtx: function () {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().catch(function () {});
+        }
+        return this.ctx;
+      },
+
+      tone: function (freq, dur, type, vol, slideTo) {
+        if (!this.sfxOn) return;
+        const c = this.ensureCtx();
+        if (!c) return;
+        const t = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type || "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+        g.gain.setValueAtTime(vol || 0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      },
+
+      noise: function (dur, vol, filterFreq) {
+        if (!this.sfxOn) return;
+        const c = this.ensureCtx();
+        if (!c) return;
+        const len = Math.max(1, Math.floor(c.sampleRate * dur));
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const flt = c.createBiquadFilter();
+        flt.type = "bandpass";
+        flt.frequency.value = filterFreq || 1200;
+        const g = c.createGain();
+        g.gain.setValueAtTime(vol || 0.12, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(c.destination);
+        src.start();
+      },
+
+      playHit: function (heavy) {
+        this.tone(heavy ? 115 : 165, heavy ? 0.2 : 0.12, "sawtooth", heavy ? 0.18 : 0.12, 46);
+        this.noise(heavy ? 0.14 : 0.09, heavy ? 0.16 : 0.1, 750);
+      },
+
+      playGuardBreak: function () {
+        this.tone(180, 0.28, "sawtooth", 0.2, 52);
+        this.noise(0.22, 0.22, 480);
+      },
+
+      playDodge: function () {
+        this.noise(0.11, 0.09, 1800);
+        this.tone(420, 0.12, "sine", 0.08, 660);
+      },
+
+      playAerial: function () {
+        this.noise(0.16, 0.13, 2100);
+        this.tone(360, 0.18, "triangle", 0.14, 780);
+      },
+
+      playCuffRustle: function () {
+        // Subtle crisp silk/cloth cuff-smoothing sound
+        this.noise(0.14, 0.055, 2400);
+      },
+
+      playDrum: function () {
+        this.tone(92, 0.24, "sine", 0.16, 42);
+      },
+
+      playSaveChime: function () {
+        this.tone(523, 0.26, "triangle", 0.14, 784);
+        const self = this;
+        setTimeout(function () { self.tone(784, 0.35, "triangle", 0.14, 1046); }, 130);
+      },
+
+      startSynthBgm: function () {
+        if (this.bgmTimer) return;
+        const notes = [196, 220, 261.6, 293.7, 329.6, 293.7, 220, 196];
+        const self = this;
+        this.bgmTimer = setInterval(function () {
+          if (!self.bgmOn) return;
+          const c = self.ensureCtx();
+          if (!c) return;
+          const n = notes[self.bgmStep % notes.length];
+          const t = c.currentTime;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(n, t);
+          g.gain.setValueAtTime(0.045, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.44);
+          if (self.bgmStep % 2 === 0) {
+            const d = c.createOscillator();
+            const dg = c.createGain();
+            d.type = "sine";
+            d.frequency.setValueAtTime(84, t);
+            d.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+            dg.gain.setValueAtTime(0.07, t);
+            dg.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+            d.connect(dg);
+            dg.connect(c.destination);
+            d.start(t);
+            d.stop(t + 0.22);
+          }
+          self.bgmStep++;
+        }, 460);
+      },
+
+      stopBgm: function () {
+        this.bgmOn = false;
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+        btnBgm.textContent = "音樂：關";
+      },
+
+      toggleBgm: function () {
+        if (this.bgmOn) {
+          this.stopBgm();
+        } else {
+          this.bgmOn = true;
+          btnBgm.textContent = "音樂：開";
+          this.startSynthBgm();
+        }
+      },
+
+      toggleSfx: function () {
+        this.sfxOn = !this.sfxOn;
+        if (typeof hyjAudio !== "undefined" && hyjAudio.setSfx) {
+          hyjAudio.setSfx(this.sfxOn);
+        }
+        btnSfx.textContent = this.sfxOn ? "音效：開" : "音效：關";
+      }
+    };
+
+    btnSfx.textContent = s7Audio.sfxOn ? "音效：開" : "音效：關";
+    btnBgm.addEventListener("click", function () { s7Audio.toggleBgm(); });
+    btnSfx.addEventListener("click", function () { s7Audio.toggleSfx(); });
+
+    /* =====================================================================
+       RANK SAVING HELPER (Supports "以武會友" top rank without touching common.js)
+    ===================================================================== */
+    const S7_RANK_ORDER = {
+      "險勝": 1,
+      "精進": 2,
+      "高手": 3,
+      "宗師": 4,
+      "以武會友": 5
+    };
+
+    function persistStage07Rank(rank) {
+      if (typeof saveStageClear === "function") {
+        saveStageClear("07", rank);
+      }
+      try {
+        const raw = localStorage.getItem("hyj_progress_v1");
+        const data = raw ? JSON.parse(raw) : {};
+        const prev = data["07"];
+        const prevScore = S7_RANK_ORDER[prev] || 0;
+        const nextScore = S7_RANK_ORDER[rank] || 2;
+        if (!prev || nextScore >= prevScore) {
+          data["07"] = rank;
+          localStorage.setItem("hyj_progress_v1", JSON.stringify(data));
+        }
+      } catch (e) {}
+      btnNextTop.classList.remove("locked");
+    }
+
+    // Unlock Next button if already cleared previously
+    try {
+      if (typeof loadProgress === "function") {
+        const prog = loadProgress();
+        if (prog && prog.stages && prog.stages["07"]) {
+          btnNextTop.classList.remove("locked");
+        }
+      }
+    } catch (e) {}
+
+    /* =====================================================================
+       STORY SCRIPTS (4-Act Prologue + 2-Act Save Ending)
+    ===================================================================== */
+    const PROLOGUE_ACTS = [
+      {
+        img: "scene_graves",
+        speaker: "第一幕｜津門墳前・撕毀生死狀",
+        text: "重返津門，霍元甲立於家人墳前，親手撕碎昔日生死狀，痛悔過往爭強好勝之罪。",
+        sub: "",
+        dur: 3.4
+      },
+      {
+        img: "scene_nong",
+        speaker: "第二幕｜農府帳房・求借農勁蓀",
+        text: "霍元甲：「我真的很難開口，但是我只有找你，我希望你借我點錢。」　農勁蓀：「我有必要借給你錢嗎？」",
+        sub: "管家：「這是我家主人托我送給你的——我家主人姓農，叫農勁蓀。」",
+        dur: 4.4
+      },
+      {
+        img: "scene_speech",
+        speaker: "第三幕｜上海高台・以武會友",
+        text: "霍元甲：「告訴他，在擂台上以命相搏，是中國歷來的陋習。可我們有另一種傳統，叫以武會友。」",
+        sub: "",
+        dur: 3.8
+      },
+      {
+        img: "bg_ring",
+        showObrien: true,
+        speaker: "第四幕｜西洋大力士・奧比音登場",
+        text: "聚光燈亮起，西洋大力士奧比音踏上高台；圍繩之外，一排朝上的尖銳鐵釘寒光森然。",
+        sub: "",
+        dur: 3.1
+      }
+    ];
+
+    const SAVE_ACTS = [
+      {
+        img: "scene_save",
+        speaker: "鐵釘前收手・千鈞一髮",
+        text: "千鈞一髮之際，一腳勾住腳踝、一手緊扣臂膀，將大力士穩穩懸停於尖銳鐵釘前數吋！",
+        sub: "",
+        dur: 3.5
+      },
+      {
+        img: "scene_raise",
+        speaker: "以武會友・心服口服",
+        text: "奧比音驚魂未定，繼而心服口服，笑著高舉霍元甲的手向滿場歡呼致意——這，便是以武會友！",
+        sub: "",
+        dur: 3.8
+      }
+    ];
+
+    /* =====================================================================
+       COMBAT MOVE DEFINITIONS (Hercules O'Brien, 150 HP)
+    ===================================================================== */
+    const BOSS_MAX_HP = 150;
+    const QTE_DURATION = 2.5;
+
+    const MOVES = {
+      heavy_hook_r: {
+        id: "heavy_hook_r",
+        name: "泰山重擺拳",
+        sprite: "obrien_hook",
+        mirror: false,
+        guardBreak: true,
+        windup: 0.78,
+        strike: 0.28,
+        recover: 0.56,
+        dmg: 18,
+        guardBreakDmg: 15,
+        counters: ["duck", "roll"],
+        hint: "重拳破防！切勿硬擋，按【滾閃／蹲 (S/K)】閃避！"
+      },
+      heavy_hook_l: {
+        id: "heavy_hook_l",
+        name: "左泰山重擺拳",
+        sprite: "obrien_hook",
+        mirror: true,
+        guardBreak: true,
+        windup: 0.76,
+        strike: 0.28,
+        recover: 0.56,
+        dmg: 18,
+        guardBreakDmg: 15,
+        counters: ["duck", "roll"],
+        hint: "重拳破防！切勿硬擋，按【滾閃／蹲 (S/K)】閃避！"
+      },
+      choke_grab: {
+        id: "choke_grab",
+        name: "單手鎖喉擒拿",
+        sprite: "obrien_choke",
+        mirror: false,
+        isGrab: true,
+        windup: 0.80,
+        strike: 0.30,
+        recover: 0.54,
+        dmg: 20,
+        counters: ["jump"],
+        hint: "鎖喉擒拿！立刻按【躍 (A/J)】騰空掙脫！"
+      },
+      bull_rush: {
+        id: "bull_rush",
+        name: "野牛衝撞",
+        sprite: "obrien_rush",
+        mirror: false,
+        isRush: true,
+        guardBreak: true,
+        windup: 0.84,
+        strike: 0.34,
+        recover: 0.62,
+        dmg: 20,
+        guardBreakDmg: 16,
+        counters: ["roll"],
+        hint: "野牛衝撞！長按【蹲 (S/K)】連續翻滾或雙點滾閃拉開距離！"
+      },
+      quick_jab_r: {
+        id: "quick_jab_r",
+        name: "迅猛直拳",
+        sprite: "obrien_hook",
+        mirror: false,
+        isQuick: true,
+        windup: 0.62,
+        strike: 0.24,
+        recover: 0.44,
+        dmg: 12,
+        counters: ["rightPunch", "leftPunch", "duck", "roll"],
+        hint: "直拳試探！可按【左拳 (Q)／右拳 (I)】穩穩格擋，或蹲閃反擊！"
+      },
+      quick_jab_l: {
+        id: "quick_jab_l",
+        name: "左路直拳",
+        sprite: "obrien_hook",
+        mirror: true,
+        isQuick: true,
+        windup: 0.62,
+        strike: 0.24,
+        recover: 0.44,
+        dmg: 12,
+        counters: ["leftPunch", "rightPunch", "duck", "roll"],
+        hint: "左路直拳！按【左拳 (Q)／右拳 (I)】格擋或閃避！"
+      }
+    };
+
+    const MOVE_POOL_NORMAL = ["heavy_hook_r", "choke_grab", "quick_jab_r", "bull_rush", "heavy_hook_l", "quick_jab_l"];
+
+    /* =====================================================================
+       GAME STATE
+    ===================================================================== */
+    const state = {
+      mode: "prologue", // prologue, countdown, combat, qte, save_story, clear_overlay, miss_overlay, fail_overlay
+      modeTimer: 0,
+      countdownStep: 0,
+
+      prologue: {
+        act: 0,
+        timer: 0
+      },
+
+      saveStory: {
+        act: 0,
+        timer: 0
+      },
+
+      player: {
+        hp: 100,
+        maxHp: 100,
+        pose: "idle", // idle, leftPunch, rightPunch, leftKick, rightKick, leftGuard, rightGuard, duck, jump, roll, aerialFlip, hit
+        poseTimer: 0,
+        side: 1,
+        cuffTimer: 0,       // > 0 displays signature cuff-adjusting animation!
+        cuffDur: 0.85,
+        cuffCount: 0,
+        calmIdleTimer: 0,
+        perfects: 0,
+        aerialEscapes: 0,
+        guardBrokenCount: 0,
+        streakDodges: 0,
+        lastDuckTap: 0,
+        duckHoldTime: 0,
+        rollCooldown: 0,
+        held: {
+          leftPunch: false,
+          leftKick: false,
+          leftJump: false,
+          leftDuck: false,
+          rightPunch: false,
+          rightKick: false,
+          rightJump: false,
+          rightDuck: false
+        },
+        chargeStart: {
+          leftPunch: 0,
+          leftKick: 0,
+          rightPunch: 0,
+          rightKick: 0
+        }
+      },
+
+      boss: {
+        hp: BOSS_MAX_HP,
+        maxHp: BOSS_MAX_HP,
+        enraged: false,
+        state: "idle", // idle, windup, strike, recover, open, hit, falling
+        stateTimer: 0,
+        stateDur: 1.0,
+        currentMove: null,
+        moveHitResolved: false,
+        comboNext: null,
+        moveIdx: 0,
+        xOffset: 0,
+        yOffset: 0,
+        scale: 1,
+        rot: 0
+      },
+
+      qte: {
+        elapsed: 0,
+        holdBothTime: 0,
+        succeeded: false
+      },
+
+      fx: {
+        shake: 0,
+        flash: 0,
+        flashColor: "rgba(255, 240, 200, 0.5)",
+        bannerText: "",
+        bannerColor: "#faf5ea",
+        bannerTimer: 0,
+        sparks: [],
+        dust: []
+      }
+    };
+
+    // Ambient spotlight dust motes
+    for (let i = 0; i < 24; i++) {
+      state.fx.dust.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -8 - Math.random() * 14,
+        r: 1.2 + Math.random() * 2.0,
+        a: 0.22 + Math.random() * 0.42
+      });
+    }
+
+    /* =====================================================================
+       UI & FX HELPERS
+    ===================================================================== */
+    function setCoach(msg, tone) {
+      coachStrip.textContent = msg;
+      coachStrip.className = "coach-strip" + (tone ? " " + tone : "");
+    }
+
+    function setSeal(text, tone) {
+      judgeSeal.textContent = text;
+      judgeSeal.className = "judge-seal" + (tone ? " " + tone : "");
+    }
+
+    function showBanner(text, color, dur) {
+      state.fx.bannerText = text;
+      state.fx.bannerColor = color || "#faf5ea";
+      state.fx.bannerTimer = dur || 1.1;
+    }
+
+    function spawnSparks(x, y, color, count) {
+      for (let i = 0; i < (count || 12); i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 85 + Math.random() * 230;
+        state.fx.sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 35,
+          life: 0.25 + Math.random() * 0.25,
+          maxLife: 0.5,
+          color: color || "#ffd479",
+          r: 2 + Math.random() * 3.2
+        });
+      }
+    }
+
+    function setStoryUi(visible, isPrologue) {
+      if (visible) {
+        storyCaption.classList.remove("hidden");
+        storyControls.classList.remove("hidden");
+        btnStorySkip.textContent = isPrologue ? "略過前導" : "略過";
+      } else {
+        storyCaption.classList.add("hidden");
+        storyControls.classList.add("hidden");
+      }
+    }
+
+    function updateHud() {
+      const p = state.player;
+      const b = state.boss;
+      pHpNum.textContent = String(Math.max(0, Math.round(p.hp)));
+      pHpFill.style.width = Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100)) + "%";
+      pHpFill.classList.toggle("low", p.hp <= 30);
+
+      eHpNum.textContent = String(Math.max(0, Math.round(b.hp)));
+      eHpFill.style.width = Math.max(0, Math.min(100, (b.hp / b.maxHp) * 100)) + "%";
+      eHpFill.classList.toggle("enraged", b.enraged);
+
+      perfectCountEl.textContent = "完美閃避：" + p.perfects;
+      aerialCountEl.textContent = "騰空掙脫：" + p.aerialEscapes;
+
+      if (state.mode === "qte") {
+        phasePill.textContent = "千鈞一髮・出手腳救人！";
+        phasePill.className = "phase-pill enraged";
+      } else if (b.enraged) {
+        phasePill.textContent = "狂怒階段・連環重擊";
+        phasePill.className = "phase-pill enraged";
+      } else {
+        phasePill.textContent = "上海高台・以武會友";
+        phasePill.className = "phase-pill";
+      }
+    }
+
+    function updateQteButtonGlow() {
+      const isQte = (state.mode === "qte");
+      btnMap.rightPunch.classList.toggle("qte-glow", isQte);
+      btnMap.leftKick.classList.toggle("qte-glow", isQte);
+    }
+
+    /* =====================================================================
+       SIGNATURE CUFF-ADJUSTING ANIMATION (整理袖口 — Zero-Latency Cancel!)
+    ===================================================================== */
+    function triggerCuffAdjust(label) {
+      if (state.mode !== "combat") return;
+      if (state.player.pose !== "idle") return;
+      state.player.cuffTimer = state.player.cuffDur;
+      state.player.cuffCount++;
+      state.player.calmIdleTimer = 0;
+      setSeal(label || "整理袖口", "cuff");
+      s7Audio.playCuffRustle();
+    }
+
+    function cancelCuffAdjust() {
+      state.player.cuffTimer = 0;
+    }
+
+    /* =====================================================================
+       FLOW CONTROL: PROLOGUE -> COUNTDOWN -> COMBAT -> QTE -> ENDINGS
+    ===================================================================== */
+    function showPrologueAct(idx) {
+      if (idx >= PROLOGUE_ACTS.length) {
+        startCountdown();
+        return;
+      }
+      state.mode = "prologue";
+      state.prologue.act = idx;
+      state.prologue.timer = 0;
+      arenaHud.classList.add("hidden");
+      stageOverlay.classList.remove("show");
+      setStoryUi(true, true);
+      const act = PROLOGUE_ACTS[idx];
+      storySpeaker.textContent = act.speaker;
+      storyText.textContent = act.text;
+      storyTextSub.textContent = act.sub || "";
+      storyTextSub.classList.remove("show");
+      btnStoryNext.textContent = (idx === PROLOGUE_ACTS.length - 1) ? "登台開戰" : "下一幕";
+      setCoach("前導劇情（第 " + (idx + 1) + " / 4 幕）— 可點擊「下一幕」或「略過前導」直接開戰");
+      updateQteButtonGlow();
+    }
+
+    function startCountdown() {
+      state.mode = "countdown";
+      state.modeTimer = 0;
+      state.countdownStep = 0;
+      setStoryUi(false);
+      arenaHud.classList.remove("hidden");
+      stageOverlay.classList.remove("show");
+      updateHud();
+      updateQteButtonGlow();
+      setCoach("準備迎戰西洋大力士奧比音！重擺拳用【蹲／滾閃】、鎖喉擒拿用【躍】騰空掙脫！");
+      s7Audio.playDrum();
+    }
+
+    function startCombat() {
+      state.mode = "combat";
+      state.modeTimer = 0;
+      state.boss.state = "idle";
+      state.boss.stateTimer = 0;
+      state.boss.stateDur = 1.15;
+      state.boss.currentMove = null;
+      state.boss.comboNext = null;
+      showBanner("以武會友！", "#f7d98b", 1.15);
+      // Dignified opening cuff-adjusting animation!
+      triggerCuffAdjust("從容整袖");
+      setCoach("開戰！重拳破防切勿硬擋，按【蹲／滾閃】閃避；遇【鎖喉擒拿】立刻按【躍】騰空掙脫！");
+      updateHud();
+      updateQteButtonGlow();
+    }
+
+    function enterQte() {
+      state.mode = "qte";
+      state.modeTimer = 0;
+      state.qte.elapsed = 0;
+      state.qte.holdBothTime = 0;
+      state.qte.succeeded = false;
+      state.boss.hp = 0;
+      state.boss.state = "falling";
+      state.boss.stateTimer = 0;
+      cancelCuffAdjust();
+      updateHud();
+      updateQteButtonGlow();
+      showBanner("對手墜向鐵釘板！同時按住【右拳 (I)】＋【左腳 (W)】出手腳救人！", "#ffd56b", 2.6);
+      setCoach("千鈞一髮！2.5 秒內同時按住【右拳 (I)】＋【左腳 (W)】出手腳抵住救人！", "warn");
+      setSeal("出手救人！", "warn");
+      s7Audio.playDrum();
+    }
+
+    function enterSaveStory() {
+      state.qte.succeeded = true;
+      state.mode = "save_story";
+      state.saveStory.act = 0;
+      state.saveStory.timer = 0;
+      state.fx.bannerTimer = 0;
+      arenaHud.classList.add("hidden");
+      updateQteButtonGlow();
+      s7Audio.playSaveChime();
+      showSaveAct(0);
+    }
+
+    function showSaveAct(idx) {
+      if (idx >= SAVE_ACTS.length) {
+        showSaveClearOverlay();
+        return;
+      }
+      state.mode = "save_story";
+      state.saveStory.act = idx;
+      state.saveStory.timer = 0;
+      setStoryUi(true, false);
+      const act = SAVE_ACTS[idx];
+      storySpeaker.textContent = act.speaker;
+      storyText.textContent = act.text;
+      storyTextSub.textContent = "";
+      storyTextSub.classList.remove("show");
+      btnStoryNext.textContent = (idx === SAVE_ACTS.length - 1) ? "查看印章" : "下一幕";
+      setCoach("鐵釘前出手相救成功——以武會友，點到為止！");
+    }
+
+    function showSaveClearOverlay() {
+      state.mode = "clear_overlay";
+      setStoryUi(false);
+      updateQteButtonGlow();
+      const p = state.player;
+      let rank = "精進";
+      if (p.hp >= 60 && p.perfects >= 4) rank = "以武會友";
+      else if (p.hp >= 45 && p.perfects >= 3) rank = "宗師";
+      else if (p.hp >= 25) rank = "高手";
+
+      persistStage07Rank(rank);
+
+      overlayCard.className = "overlay-card";
+      ovSeal.textContent = rank;
+      ovTitle.textContent = "鐵釘前收手・以武會友";
+      ovQuote.textContent = "「在擂台上以命相搏，是中國歷來的陋習。可我們有另一種傳統，叫以武會友。」";
+      ovStats.textContent = "剩餘氣血：" + Math.round(p.hp) + " / 100　｜　完美閃避：" + p.perfects + "　｜　騰空掙脫：" + p.aerialEscapes;
+      ovActions.innerHTML =
+        '<a class="ov-btn primary" href="stage08.html">前往下一關（08 四國車輪）</a>' +
+        '<button class="ov-btn" id="ovReplayBtn" type="button">再戰一場</button>' +
+        '<a class="ov-btn" href="index.html">回首頁</a>';
+      stageOverlay.classList.add("show");
+      document.getElementById("ovReplayBtn").addEventListener("click", function () { resetStage(false); });
+      setCoach("通關印章「" + rank + "」已同步至首頁牌匾，第八關「四國車輪」已解鎖！", "good");
+    }
+
+    function showMissOverlay() {
+      state.mode = "miss_overlay";
+      state.fx.bannerTimer = 0;
+      arenaHud.classList.add("hidden");
+      setStoryUi(false);
+      updateQteButtonGlow();
+      const p = state.player;
+      persistStage07Rank("險勝");
+
+      overlayCard.className = "overlay-card dim";
+      ovSeal.textContent = "險勝";
+      ovTitle.textContent = "贏了擂台・卻失了初衷";
+      ovQuote.textContent = "未能及時拉住，大力士擦撞台邊鐵釘重傷退場，滿場喧囂驟靜。贏了擂台，卻失了「以武會友」的初衷。";
+      ovStats.textContent = "剩餘氣血：" + Math.round(p.hp) + " / 100　｜　完美閃避：" + p.perfects + "　｜　印章上限：險勝";
+      ovActions.innerHTML =
+        '<button class="ov-btn primary" id="ovReplayMissBtn" type="button">重返擂台・以武會友</button>' +
+        '<a class="ov-btn" href="stage08.html">前往下一關</a>' +
+        '<a class="ov-btn" href="index.html">回首頁</a>';
+      stageOverlay.classList.add("show");
+      document.getElementById("ovReplayMissBtn").addEventListener("click", function () { resetStage(false); });
+      setCoach("未能及時出手救人（印章上限：險勝）。可點擊「重返擂台・以武會友」重新挑戰！", "warn");
+    }
+
+    function showFailOverlay() {
+      state.mode = "fail_overlay";
+      setStoryUi(false);
+      updateQteButtonGlow();
+      overlayCard.className = "overlay-card dim";
+      ovSeal.textContent = "惜敗";
+      ovTitle.textContent = "力士重拳勢猛・再調氣息";
+      ovQuote.textContent = "泰山重擺拳與野牛衝撞切忌硬擋，善用滾閃與騰空借力，待其露出破綻再反擊。";
+      ovStats.textContent = "大力士剩餘體力：" + Math.max(0, Math.round(state.boss.hp)) + " / " + BOSS_MAX_HP;
+      ovActions.innerHTML =
+        '<button class="ov-btn primary" id="ovRetryFailBtn" type="button">重返擂台</button>' +
+        '<a class="ov-btn" href="index.html">回首頁</a>';
+      stageOverlay.classList.add("show");
+      document.getElementById("ovRetryFailBtn").addEventListener("click", function () { resetStage(true); });
+      setCoach("氣血耗盡！點擊「重返擂台」再戰奧比音。", "warn");
+    }
+
+    function resetStage(skipPrologue) {
+      state.player.hp = 100;
+      state.player.pose = "idle";
+      state.player.poseTimer = 0;
+      state.player.cuffTimer = 0;
+      state.player.calmIdleTimer = 0;
+      state.player.perfects = 0;
+      state.player.aerialEscapes = 0;
+      state.player.guardBrokenCount = 0;
+      state.player.streakDodges = 0;
+      state.player.duckHoldTime = 0;
+      state.player.rollCooldown = 0;
+      Object.keys(state.player.held).forEach(function (k) { state.player.held[k] = false; });
+      Object.keys(btnMap).forEach(function (k) { btnMap[k].classList.remove("active", "qte-glow"); });
+
+      state.boss.hp = BOSS_MAX_HP;
+      state.boss.enraged = false;
+      state.boss.state = "idle";
+      state.boss.stateTimer = 0;
+      state.boss.stateDur = 1.0;
+      state.boss.currentMove = null;
+      state.boss.moveHitResolved = false;
+      state.boss.comboNext = null;
+      state.boss.moveIdx = 0;
+      state.boss.xOffset = 0;
+      state.boss.yOffset = 0;
+      state.boss.scale = 1;
+      state.boss.rot = 0;
+
+      state.fx.shake = 0;
+      state.fx.flash = 0;
+      state.fx.bannerTimer = 0;
+      state.fx.sparks = [];
+
+      stageOverlay.classList.remove("show");
+      if (skipPrologue) {
+        startCountdown();
+      } else {
+        showPrologueAct(0);
+      }
+    }
+
+    /* =====================================================================
+       BOSS AI & COMBAT RESOLUTION
+    ===================================================================== */
+    function startBossMove(moveObj) {
+      const b = state.boss;
+      b.currentMove = moveObj;
+      b.moveHitResolved = false;
+      b.state = "windup";
+      b.stateTimer = 0;
+      const spdMul = b.enraged ? 0.80 : 1.0;
+      b.stateDur = moveObj.windup * spdMul;
+      setCoach(moveObj.hint, moveObj.guardBreak || moveObj.isGrab ? "warn" : "");
+    }
+
+    function pickNextBossMove() {
+      const b = state.boss;
+      if (b.comboNext) {
+        const nextId = b.comboNext;
+        b.comboNext = null;
+        startBossMove(MOVES[nextId]);
+        return;
+      }
+
+      if (b.enraged) {
+        // Enraged phase: frequent Heavy Hook -> Choke Grab combos!
+        const roll = Math.random();
+        if (roll < 0.45) {
+          b.comboNext = "choke_grab";
+          startBossMove(Math.random() < 0.5 ? MOVES.heavy_hook_r : MOVES.heavy_hook_l);
+        } else if (roll < 0.72) {
+          startBossMove(MOVES.bull_rush);
+        } else {
+          startBossMove(MOVES.choke_grab);
+        }
+      } else {
+        const id = MOVE_POOL_NORMAL[b.moveIdx % MOVE_POOL_NORMAL.length];
+        b.moveIdx++;
+        startBossMove(MOVES[id]);
+      }
+    }
+
+    function damagePlayer(amount, reason, isGuardBreak) {
+      const p = state.player;
+      p.hp = Math.max(0, p.hp - amount);
+      p.pose = "hit";
+      p.poseTimer = 0.34;
+      p.streakDodges = 0;
+      cancelCuffAdjust();
+      state.fx.shake = isGuardBreak ? 18 : 13;
+      state.fx.flash = 0.45;
+      state.fx.flashColor = isGuardBreak ? "rgba(210, 48, 28, 0.55)" : "rgba(180, 28, 22, 0.45)";
+      if (isGuardBreak) {
+        p.guardBrokenCount++;
+        s7Audio.playGuardBreak();
+        setSeal("破防！", "warn");
+        showBanner("重拳破防！切勿硬擋！", "#ff9e7d", 1.0);
+        setCoach("被「" + reason + "」硬生生震開破防！重擺拳須按【蹲／滾閃】閃避！", "warn");
+      } else {
+        s7Audio.playHit(true);
+        setSeal("受創", "warn");
+        setCoach("被「" + reason + "」擊中（-" + amount + " 氣血）！", "warn");
+      }
+      updateHud();
+      if (p.hp <= 0) {
+        showFailOverlay();
+      }
+    }
+
+    function damageBoss(amount, label, openAfter) {
+      const b = state.boss;
+      b.hp = Math.max(0, b.hp - amount);
+      state.fx.shake = Math.max(state.fx.shake, amount >= 16 ? 12 : 7);
+      spawnSparks(W * 0.5 + (Math.random() - 0.5) * 90, H * 0.42, "#ffd97d", amount >= 16 ? 16 : 10);
+      s7Audio.playHit(amount >= 16);
+      if (label) setSeal(label, "good");
+
+      if (!b.enraged && b.hp > 0 && b.hp <= 60) {
+        b.enraged = true;
+        showBanner("大力士怒氣爆發・連環重擊！", "#ff9a52", 1.45);
+        setCoach("大力士進入狂怒狀態！小心「泰山重擺拳 → 單手鎖喉擒拿」連發！", "warn");
+      }
+
+      if (b.hp <= 0) {
+        enterQte();
+        return;
+      }
+
+      if (openAfter) {
+        b.state = "open";
+        b.stateTimer = 0;
+        b.stateDur = 1.15;
+      } else if (b.state === "open" || b.state === "idle") {
+        b.state = "hit";
+        b.stateTimer = 0;
+        b.stateDur = 0.28;
+      }
+      updateHud();
+    }
+
+    function resolveDefendAttempt(actionPose) {
+      const b = state.boss;
+      const m = b.currentMove;
+      if (!m || b.moveHitResolved) return false;
+      if (b.state !== "windup" && b.state !== "strike") return false;
+
+      // Only count when windup is >= 35% through or during strike
+      if (b.state === "windup" && b.stateTimer < b.stateDur * 0.30) return false;
+
+      // Case 1: Heavy Guard-Breaking Hook or Bull Rush + player tries normal block!
+      if (m.guardBreak && (actionPose === "leftPunch" || actionPose === "rightPunch")) {
+        b.moveHitResolved = true;
+        damagePlayer(m.guardBreakDmg || 15, m.name, true);
+        return true;
+      }
+
+      // Case 2: Choke Grab + Jump -> Awesome Aerial Escape Counter!
+      if (m.isGrab && actionPose === "jump") {
+        b.moveHitResolved = true;
+        state.player.perfects++;
+        state.player.aerialEscapes++;
+        state.player.streakDodges++;
+        state.player.pose = "aerialFlip";
+        state.player.poseTimer = 0.44;
+        s7Audio.playAerial();
+        showBanner("騰空借力摔！", "#9ef0be", 1.05);
+        setCoach("漂亮！騰空雙腳借力踢開鎖喉擒拿，奧比音重心失衡露出大破綻！", "good");
+        damageBoss(14, "騰空借力", true);
+        return true;
+      }
+
+      // Case 3: Choke Grab + non-jump (block/duck) -> caught!
+      if (m.isGrab && (actionPose === "leftPunch" || actionPose === "rightPunch" || actionPose === "duck")) {
+        b.moveHitResolved = true;
+        damagePlayer(m.dmg, m.name, false);
+        setCoach("被單手鎖喉擒拿抓住重摔！下次見其伸掌抓喉請立刻按【左躍 (A)／右躍 (J)】！", "warn");
+        return true;
+      }
+
+      // Case 4: Valid counter!
+      if (m.counters.indexOf(actionPose) !== -1) {
+        b.moveHitResolved = true;
+        state.player.perfects++;
+        state.player.streakDodges++;
+        s7Audio.playDodge();
+        b.state = "open";
+        b.stateTimer = 0;
+        b.stateDur = m.isRush ? 1.35 : 1.15;
+        if (actionPose === "roll" || actionPose === "duck") {
+          setSeal("完美身法！", "good");
+          showBanner(m.isRush ? "連續翻滾・拉開距離！" : "完美身法！", "#9ef0be", 0.95);
+          setCoach("俐落閃開「" + m.name + "」！趁大力士重心大開，快以拳腳反擊！", "good");
+        } else {
+          setSeal("穩健格擋", "good");
+          spawnSparks(W * 0.5, H * 0.5, "#ffe49e", 10);
+          setCoach("以長袖拳架穩穩擋下直拳！趁隙反擊！", "good");
+        }
+        updateHud();
+        return true;
+      }
+      return false;
+    }
+
+    function executePlayerAction(act, isCharged) {
+      if (state.mode === "prologue") {
+        // Ignore combat keys during prologue
+        return;
+      }
+      if (state.mode !== "combat") return;
+
+      const p = state.player;
+      cancelCuffAdjust();
+      p.calmIdleTimer = 0;
+
+      const now = performance.now();
+
+      if (act === "leftDuck" || act === "rightDuck") {
+        p.side = (act === "leftDuck") ? -1 : 1;
+        // Double-tap crouch triggers roll immediately!
+        if (now - p.lastDuckTap < 340) {
+          p.pose = "roll";
+          p.poseTimer = 0.44;
+          p.lastDuckTap = 0;
+          s7Audio.playDodge();
+          resolveDefendAttempt("roll");
+        } else {
+          p.pose = "duck";
+          p.poseTimer = 0.38;
+          p.lastDuckTap = now;
+          resolveDefendAttempt("duck");
+        }
+        return;
+      }
+
+      if (act === "leftJump" || act === "rightJump") {
+        p.side = (act === "leftJump") ? -1 : 1;
+        p.pose = "jump";
+        p.poseTimer = 0.42;
+        s7Audio.playDodge();
+        resolveDefendAttempt("jump");
+        return;
+      }
+
+      if (act === "leftPunch" || act === "rightPunch") {
+        p.side = (act === "leftPunch") ? -1 : 1;
+        // Check if defending an incoming move first
+        if (state.boss.state === "windup" || state.boss.state === "strike") {
+          p.pose = (act === "leftPunch") ? "leftGuard" : "rightGuard";
+          p.poseTimer = 0.34;
+          if (resolveDefendAttempt(act)) return;
+        }
+        // Otherwise attack!
+        p.pose = act;
+        p.poseTimer = 0.28;
+        const dmg = isCharged ? 22 : (state.boss.state === "open" ? 15 : 9);
+        damageBoss(dmg, isCharged ? "蓄力重拳" : (state.boss.state === "open" ? "破綻連擊" : "點打"), false);
+        return;
+      }
+
+      if (act === "leftKick" || act === "rightKick") {
+        p.side = (act === "leftKick") ? -1 : 1;
+        p.pose = act;
+        p.poseTimer = 0.30;
+        const dmg = isCharged ? 24 : (state.boss.state === "open" ? 17 : 10);
+        damageBoss(dmg, isCharged ? "蓄力飛腿" : (state.boss.state === "open" ? "破綻重腿" : "快腿"), false);
+      }
+    }
+
+    /* =====================================================================
+       INPUT HANDLING (Multi-Touch + Keyboard, Zero-Latency)
+    ===================================================================== */
+    function pressAction(act) {
+      if (!btnMap[act]) return;
+      if (state.player.held[act]) return;
+      state.player.held[act] = true;
+      btnMap[act].classList.add("active");
+
+      if (state.mode === "qte") {
+        // Multi-touch / dual-key hold tracked in update loop!
+        return;
+      }
+
+      if (act === "leftPunch" || act === "rightPunch" || act === "leftKick" || act === "rightKick") {
+        state.player.chargeStart[act] = performance.now();
+        // Zero-delay defensive guard if boss is mid-windup on punch
+        if ((act === "leftPunch" || act === "rightPunch") &&
+            state.mode === "combat" &&
+            (state.boss.state === "windup" || state.boss.state === "strike")) {
+          executePlayerAction(act, false);
+          state.player.chargeStart[act] = 0;
+        }
+      } else {
+        executePlayerAction(act, false);
+      }
+    }
+
+    function releaseAction(act) {
+      if (!btnMap[act]) return;
+      if (!state.player.held[act]) return;
+      state.player.held[act] = false;
+      btnMap[act].classList.remove("active");
+
+      if (chgMap[act]) chgMap[act].style.width = "0%";
+      if (act === "leftDuck" || act === "rightDuck") {
+        state.player.duckHoldTime = 0;
+      }
+
+      if (state.mode === "combat" && state.player.chargeStart[act]) {
+        const heldMs = performance.now() - state.player.chargeStart[act];
+        state.player.chargeStart[act] = 0;
+        executePlayerAction(act, heldMs >= 360);
+      }
+    }
+
+    // Bind pointer events for reliable multi-touch on mobile + mouse on desktop
+    Object.keys(btnMap).forEach(function (act) {
+      const el = btnMap[act];
+      el.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        if (el.setPointerCapture) {
+          try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        pressAction(act);
+      });
+      el.addEventListener("pointerup", function (e) {
+        e.preventDefault();
+        releaseAction(act);
+      });
+      el.addEventListener("pointercancel", function () { releaseAction(act); });
+    });
+
+    const KEY_MAP = {
+      KeyQ: "leftPunch",
+      KeyW: "leftKick",
+      KeyA: "leftJump",
+      KeyS: "leftDuck",
+      KeyI: "rightPunch",
+      KeyO: "rightKick",
+      KeyJ: "rightJump",
+      KeyK: "rightDuck"
+    };
+
+    window.addEventListener("keydown", function (e) {
+      const act = KEY_MAP[e.code];
+      if (act) {
+        e.preventDefault();
+        pressAction(act);
+      } else if (e.code === "Space" || e.code === "Enter") {
+        if (state.mode === "prologue") {
+          e.preventDefault();
+          showPrologueAct(state.prologue.act + 1);
+        } else if (state.mode === "save_story") {
+          e.preventDefault();
+          showSaveAct(state.saveStory.act + 1);
+        }
+      }
+    });
+
+    window.addEventListener("keyup", function (e) {
+      const act = KEY_MAP[e.code];
+      if (act) {
+        e.preventDefault();
+        releaseAction(act);
+      }
+    });
+
+    btnStoryNext.addEventListener("click", function () {
+      if (state.mode === "prologue") showPrologueAct(state.prologue.act + 1);
+      else if (state.mode === "save_story") showSaveAct(state.saveStory.act + 1);
+    });
+
+    btnStorySkip.addEventListener("click", function () {
+      if (state.mode === "prologue") startCountdown();
+      else if (state.mode === "save_story") showSaveClearOverlay();
+    });
+
+    btnRetryTop.addEventListener("click", function () {
+      resetStage(false);
+    });
+
+    /* =====================================================================
+       UPDATE LOOP
+    ===================================================================== */
+    function update(dt) {
+      state.modeTimer += dt;
+
+      // Update FX
+      if (state.fx.shake > 0) state.fx.shake = Math.max(0, state.fx.shake - dt * 36);
+      if (state.fx.flash > 0) state.fx.flash = Math.max(0, state.fx.flash - dt * 1.4);
+      if (state.fx.bannerTimer > 0) state.fx.bannerTimer = Math.max(0, state.fx.bannerTimer - dt);
+
+      for (let i = state.fx.sparks.length - 1; i >= 0; i--) {
+        const sp = state.fx.sparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 320 * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) state.fx.sparks.splice(i, 1);
+      }
+
+      for (let i = 0; i < state.fx.dust.length; i++) {
+        const d = state.fx.dust[i];
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        if (d.y < -10) { d.y = H + 10; d.x = Math.random() * W; }
+        if (d.x < -10) d.x = W + 10;
+        if (d.x > W + 10) d.x = -10;
+      }
+
+      if (state.mode === "prologue") {
+        state.prologue.timer += dt;
+        const act = PROLOGUE_ACTS[state.prologue.act];
+        if (act && act.sub && state.prologue.timer >= 1.55) {
+          storyTextSub.classList.add("show");
+        }
+        if (act && state.prologue.timer >= act.dur) {
+          showPrologueAct(state.prologue.act + 1);
+        }
+        return;
+      }
+
+      if (state.mode === "countdown") {
+        const step = Math.floor(state.modeTimer / 0.65);
+        if (step !== state.countdownStep && step < 3) {
+          state.countdownStep = step;
+          s7Audio.playDrum();
+        }
+        if (state.modeTimer >= 2.0) {
+          startCombat();
+        }
+        return;
+      }
+
+      if (state.mode === "combat") {
+        updatePlayerCombat(dt);
+        updateBossCombat(dt);
+        return;
+      }
+
+      if (state.mode === "qte") {
+        state.qte.elapsed += dt;
+        state.boss.stateTimer += dt;
+        // True dual-key / multi-touch hold: Right Punch (I) + Left Kick (W) [also forgivingly Right Kick (O)]
+        const holdingRightPunch = state.player.held.rightPunch;
+        const holdingKick = state.player.held.leftKick || state.player.held.rightKick;
+        if (holdingRightPunch && holdingKick) {
+          state.qte.holdBothTime += dt;
+          if (state.qte.holdBothTime >= 0.14) {
+            enterSaveStory();
+            return;
+          }
+        } else {
+          state.qte.holdBothTime = Math.max(0, state.qte.holdBothTime - dt * 0.4);
+        }
+        if (state.qte.elapsed >= QTE_DURATION) {
+          showMissOverlay();
+        }
+        return;
+      }
+
+      if (state.mode === "save_story") {
+        state.saveStory.timer += dt;
+        const act = SAVE_ACTS[state.saveStory.act];
+        if (act && state.saveStory.timer >= act.dur) {
+          showSaveAct(state.saveStory.act + 1);
+        }
+      }
+    }
+
+    function updatePlayerCombat(dt) {
+      const p = state.player;
+      if (p.poseTimer > 0) {
+        p.poseTimer -= dt;
+        if (p.poseTimer <= 0) {
+          p.pose = "idle";
+        }
+      }
+
+      if (p.cuffTimer > 0) {
+        p.cuffTimer = Math.max(0, p.cuffTimer - dt);
+      }
+
+      // Hold crouch -> continuous rolling (長按蹲連續翻滾拉開距離!)
+      if (p.held.leftDuck || p.held.rightDuck) {
+        p.duckHoldTime += dt;
+        if (p.rollCooldown > 0) p.rollCooldown -= dt;
+        if (p.duckHoldTime >= 0.24 && p.rollCooldown <= 0) {
+          p.side = p.held.leftDuck ? -1 : 1;
+          p.pose = "roll";
+          p.poseTimer = 0.42;
+          p.rollCooldown = 0.46;
+          s7Audio.playDodge();
+          resolveDefendAttempt("roll");
+        }
+      }
+
+      // Update charge bar UI
+      const now = performance.now();
+      ["leftPunch", "rightPunch", "leftKick", "rightKick"].forEach(function (act) {
+        if (p.held[act] && p.chargeStart[act]) {
+          const pct = Math.min(100, ((now - p.chargeStart[act]) / 360) * 100);
+          chgMap[act].style.width = pct + "%";
+        }
+      });
+
+      // Calm idle cuff-adjusting trigger (~6.5s between flurries)
+      if (p.pose === "idle" && state.boss.state === "idle" && p.cuffTimer <= 0) {
+        p.calmIdleTimer += dt;
+        if (p.calmIdleTimer >= 6.5) {
+          triggerCuffAdjust("輕拂袖口");
+        }
+      }
+    }
+
+    function updateBossCombat(dt) {
+      const b = state.boss;
+      b.stateTimer += dt;
+
+      if (b.state === "idle") {
+        if (b.stateTimer >= b.stateDur) {
+          pickNextBossMove();
+        }
+      } else if (b.state === "open" || b.state === "hit") {
+        if (b.stateTimer >= b.stateDur) {
+          b.state = "idle";
+          b.stateTimer = 0;
+          b.stateDur = b.enraged ? 0.55 : 0.85;
+          // Graceful cuff-adjusting moment after clean dodge / aerial escape streak!
+          if (state.player.streakDodges >= 2 && state.player.pose === "idle" && state.player.cuffTimer <= 0) {
+            state.player.streakDodges = 0;
+            triggerCuffAdjust("輕拂袖口");
+          }
+        }
+      } else if (b.state === "windup") {
+        if (b.stateTimer >= b.stateDur) {
+          b.state = "strike";
+          b.stateTimer = 0;
+          const spdMul = b.enraged ? 0.82 : 1.0;
+          b.stateDur = (b.currentMove ? b.currentMove.strike : 0.28) * spdMul;
+
+          // Resolve if player didn't react yet
+          if (b.currentMove && !b.moveHitResolved) {
+            const pPose = state.player.pose;
+            const mapped = (pPose === "leftGuard") ? "leftPunch" : (pPose === "rightGuard" ? "rightPunch" : pPose);
+            if (!resolveDefendAttempt(mapped)) {
+              b.moveHitResolved = true;
+              damagePlayer(b.currentMove.dmg, b.currentMove.name, false);
+            }
+          }
+        }
+      } else if (b.state === "strike") {
+        if (b.stateTimer >= b.stateDur) {
+          b.state = "recover";
+          b.stateTimer = 0;
+          b.stateDur = (b.currentMove ? b.currentMove.recover : 0.5) * (b.enraged ? 0.82 : 1.0);
+        }
+      } else if (b.state === "recover") {
+        if (b.stateTimer >= b.stateDur) {
+          b.state = "idle";
+          b.stateTimer = 0;
+          b.stateDur = b.enraged ? 0.42 : 0.68;
+        }
+      }
+    }
+
+    /* =====================================================================
+       RENDERING
+    ===================================================================== */
+    function drawCoverImage(im, alpha, zoom, filterStr) {
+      if (!imgReady(im)) return;
+      ctx.save();
+      if (alpha !== undefined) ctx.globalAlpha = alpha;
+      if (filterStr) ctx.filter = filterStr;
+      const z = zoom || 1;
+      const ir = im.naturalWidth / im.naturalHeight;
+      const cr = W / H;
+      let dw, dh;
+      if (ir > cr) {
+        dh = H * z;
+        dw = dh * ir;
+      } else {
+        dw = W * z;
+        dh = dw / ir;
+      }
+      ctx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      ctx.restore();
+    }
+
+    function drawObrien() {
+      const b = state.boss;
+      let key = "obrien_idle";
+      let mirror = false;
+      let scale = 1.0;
+      let ox = 0;
+      let oy = 0;
+      let rot = 0;
+
+      const t = performance.now() * 0.003;
+
+      if (b.state === "idle") {
+        key = "obrien_idle";
+        oy = Math.sin(t) * 4;
+      } else if (b.state === "windup" && b.currentMove) {
+        key = b.currentMove.sprite;
+        mirror = !!b.currentMove.mirror;
+        const prog = Math.min(1, b.stateTimer / Math.max(0.01, b.stateDur));
+        scale = 1.0 + prog * 0.14;
+        ox = (mirror ? -1 : 1) * (-18 * prog);
+        oy = -8 * prog;
+      } else if (b.state === "strike" && b.currentMove) {
+        key = b.currentMove.sprite;
+        mirror = !!b.currentMove.mirror;
+        scale = 1.24;
+        ox = (mirror ? -1 : 1) * 24;
+        oy = 10;
+      } else if (b.state === "recover" && b.currentMove) {
+        key = b.currentMove.sprite;
+        mirror = !!b.currentMove.mirror;
+        scale = 1.04;
+      } else if (b.state === "open") {
+        key = "obrien_open";
+        scale = 1.02;
+        oy = 6;
+      } else if (b.state === "hit") {
+        key = "obrien_hit";
+        scale = 0.96;
+        oy = -10;
+        ox = Math.sin(b.stateTimer * 50) * 10;
+      } else if (b.state === "falling") {
+        // Tumbling backward upside-down toward the iron spikes!
+        key = "obrien_hit";
+        const p = Math.min(1, state.qte.elapsed / QTE_DURATION);
+        scale = 0.98 - p * 0.22;
+        oy = -22 + p * 115;
+        ox = p * 42;
+        rot = p * 2.55; // flips upside down!
+      }
+
+      const im = imgs[key];
+      if (!imgReady(im)) return;
+
+      const baseH = H * 0.80 * scale;
+      const baseW = baseH * (im.naturalWidth / im.naturalHeight);
+      const cx = W * 0.5 + ox;
+      const cy = H * 0.54 + oy;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (rot) ctx.rotate(rot);
+      if (mirror) ctx.scale(-1, 1);
+
+      // Subtle warm spotlight rim behind O'Brien
+      if (b.state === "windup" && b.currentMove) {
+        const ringColor = b.currentMove.isGrab
+          ? "rgba(255, 178, 56, 0.55)"
+          : (b.currentMove.guardBreak ? "rgba(220, 48, 32, 0.58)" : "rgba(255, 224, 150, 0.42)");
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, -10, baseW * 0.46, 0, Math.PI * 2);
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.drawImage(im, -baseW / 2, -baseH / 2, baseW, baseH);
+      ctx.restore();
+    }
+
+    function drawFirstPersonSleevedHands() {
+      const p = state.player;
+      const t = performance.now() * 0.004;
+
+      // Portrait canvas crops the left and right sides (object-fit: cover).
+      // Keep first-person hands inside the visible area on narrow screens.
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && rect.width / rect.height < 0.9) {
+        const coverScale = Math.max(rect.width / W, rect.height / H);
+        const vw = rect.width / coverScale;
+        const vx = (W - vw) / 2;
+
+        if (p.cuffTimer > 0 && imgReady(imgs.fp_cuff)) {
+          const prog = 1 - (p.cuffTimer / p.cuffDur);
+          const lift = Math.sin(Math.min(1, prog) * Math.PI);
+          const sway = Math.sin(prog * Math.PI * 2) * vw * 0.012;
+          const im = imgs.fp_cuff;
+          const dw = vw * 0.98;
+          const dh = dw * (im.naturalHeight / im.naturalWidth);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, lift * 1.45);
+          ctx.drawImage(im, (W - dw) / 2 + sway, H - dh * (0.65 + lift * 0.33), dw, dh);
+          ctx.restore();
+          return;
+        }
+
+        const drawNarrow = (im, left, height, centerX, centerY) => {
+          if (!imgReady(im)) return;
+          const dw = height * (im.naturalWidth / im.naturalHeight);
+          ctx.save();
+          ctx.translate(left ? W - centerX : centerX, centerY);
+          if (left) ctx.scale(-1, 1);
+          ctx.drawImage(im, -dw / 2, -height / 2, dw, height);
+          ctx.restore();
+        };
+
+        if (p.pose === "leftKick" || p.pose === "rightKick" || p.pose === "aerialFlip") {
+          drawNarrow(imgs.fp_kick, p.pose === "leftKick", H * 0.40, vx + vw * 0.65, H * 0.78);
+          return;
+        }
+        if (p.pose === "leftGuard" || p.pose === "rightGuard") {
+          drawNarrow(imgs.fp_guard, p.pose === "leftGuard", H * 0.43, vx + vw * 0.70, H * 0.79);
+          return;
+        }
+        if (imgReady(imgs.fp_fist)) {
+          const bob = Math.sin(t) * 4;
+          const duckShift = (p.pose === "duck" || p.pose === "roll") ? 46 : 0;
+          for (const left of [true, false]) {
+            const punching = p.pose === (left ? "leftPunch" : "rightPunch");
+            drawNarrow(
+              imgs.fp_fist, left,
+              H * (punching ? 0.43 : 0.35),
+              vx + vw * (punching ? 0.64 : 0.77),
+              H * (punching ? 0.81 : 0.87) + (left ? bob : -bob) + duckShift
+            );
+          }
+        }
+        return;
+      }
+
+
+      // 1. Signature Jet Li cuff-adjusting animation (整理袖口)
+      if (p.cuffTimer > 0 && imgReady(imgs.fp_cuff)) {
+        const prog = 1 - (p.cuffTimer / p.cuffDur); // 0 -> 1
+        // Smooth ease-in-out lift from bottom center + gentle smoothing sway
+        const lift = Math.sin(Math.min(1, prog) * Math.PI);
+        const sway = Math.sin(prog * Math.PI * 2) * 10;
+        const im = imgs.fp_cuff;
+        const drawW = W * 0.46;
+        const drawH = drawW * (im.naturalHeight / im.naturalWidth);
+        const x = (W - drawW) * 0.5 + sway;
+        const y = H - drawH * (0.62 + lift * 0.34);
+
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, lift * 1.45);
+        ctx.drawImage(im, x, y, drawW, drawH);
+        ctx.restore();
+        return;
+      }
+
+      // 2. Kicking or Aerial Flip Kick
+      if (p.pose === "leftKick" || p.pose === "rightKick" || p.pose === "aerialFlip") {
+        if (imgReady(imgs.fp_kick)) {
+          const im = imgs.fp_kick;
+          const drawH = H * (p.pose === "aerialFlip" ? 0.62 : 0.54);
+          const drawW = drawH * (im.naturalWidth / im.naturalHeight);
+          const isLeft = (p.pose === "leftKick");
+          ctx.save();
+          ctx.translate(isLeft ? W * 0.34 : W * 0.66, H * 0.72);
+          if (isLeft) ctx.scale(-1, 1);
+          if (p.pose === "aerialFlip") ctx.rotate(-0.22);
+          ctx.drawImage(im, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+          ctx.restore();
+        }
+        return;
+      }
+
+      // 3. Guard Pose (Neat dark-ink long sleeve + ivory cuff!)
+      if (p.pose === "leftGuard" || p.pose === "rightGuard") {
+        if (imgReady(imgs.fp_guard)) {
+          const im = imgs.fp_guard;
+          const drawH = H * 0.56;
+          const drawW = drawH * (im.naturalWidth / im.naturalHeight);
+          const isLeft = (p.pose === "leftGuard");
+          ctx.save();
+          ctx.translate(isLeft ? W * 0.34 : W * 0.66, H * 0.74);
+          if (isLeft) ctx.scale(-1, 1);
+          ctx.drawImage(im, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+          ctx.restore();
+        }
+        return;
+      }
+
+      // 4. Punching or Dignified Idle Stance (Both neat long-sleeved fists!)
+      if (imgReady(imgs.fp_fist)) {
+        const im = imgs.fp_fist;
+        const bob = Math.sin(t) * 5;
+        const duckShift = (p.pose === "duck" || p.pose === "roll") ? 46 : 0;
+
+        // Left sleeved fist (mirrored)
+        const leftPunching = (p.pose === "leftPunch");
+        const lH = H * (leftPunching ? 0.56 : 0.42);
+        const lW = lH * (im.naturalWidth / im.naturalHeight);
+        ctx.save();
+        ctx.translate(leftPunching ? W * 0.36 : W * 0.16, (leftPunching ? H * 0.70 : H * 0.86) + bob + duckShift);
+        ctx.scale(-1, 1);
+        ctx.drawImage(im, -lW * 0.5, -lH * 0.5, lW, lH);
+        ctx.restore();
+
+        // Right sleeved fist
+        const rightPunching = (p.pose === "rightPunch");
+        const rH = H * (rightPunching ? 0.56 : 0.42);
+        const rW = rH * (im.naturalWidth / im.naturalHeight);
+        ctx.save();
+        ctx.translate(rightPunching ? W * 0.64 : W * 0.84, (rightPunching ? H * 0.70 : H * 0.86) - bob + duckShift);
+        ctx.drawImage(im, -rW * 0.5, -rH * 0.5, rW, rH);
+        ctx.restore();
+      }
+    }
+
+    function drawQteHudRing() {
+      const rem = Math.max(0, QTE_DURATION - state.qte.elapsed);
+      const frac = rem / QTE_DURATION;
+
+      // Dark dramatic slow-motion vignette
+      ctx.save();
+      const grad = ctx.createRadialGradient(W * 0.5, H * 0.5, H * 0.2, W * 0.5, H * 0.5, W * 0.65);
+      grad.addColorStop(0, "rgba(0, 0, 0, 0.08)");
+      grad.addColorStop(1, "rgba(90, 12, 8, 0.62)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Countdown ring (pure visual indicator — NO clickable center button!)
+      const cx = W * 0.5;
+      const cy = H * 0.36;
+      const r = 52;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(18, 12, 10, 0.78)";
+      ctx.fill();
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = "rgba(255, 224, 150, 0.28)";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+      ctx.strokeStyle = "#ffd15c";
+      ctx.lineWidth = 7;
+      ctx.stroke();
+
+      ctx.fillStyle = "#fff5dc";
+      ctx.font = "900 28px 'Noto Serif TC', serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(rem.toFixed(1) + "s", cx, cy);
+
+      // Bottom-aligned dual-key instruction pill inside canvas (non-interactive)
+      ctx.fillStyle = "rgba(22, 14, 10, 0.86)";
+      ctx.strokeStyle = "#ffd56b";
+      ctx.lineWidth = 2;
+      const bw = 640, bh = 44;
+      const bx = (W - bw) / 2, by = H - 72;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = "#ffe596";
+      ctx.font = "900 18px 'Noto Serif TC', serif";
+      ctx.fillText("對手墜向鐵釘板！同時按住下方【右拳 (I)】＋【左腳 (W)】出手腳救人！", W * 0.5, by + bh * 0.52);
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+
+      // Camera shake & player movement offset
+      let sx = 0, sy = 0;
+      if (state.fx.shake > 0) {
+        sx += (Math.random() - 0.5) * state.fx.shake;
+        sy += (Math.random() - 0.5) * state.fx.shake;
+      }
+      if (state.mode === "combat") {
+        if (state.player.pose === "duck") sy += 22;
+        else if (state.player.pose === "jump" || state.player.pose === "aerialFlip") sy -= 28;
+        else if (state.player.pose === "roll") { sx += state.player.side * 28; sy += 16; }
+      }
+      ctx.translate(sx, sy);
+
+      if (state.mode === "prologue") {
+        const act = PROLOGUE_ACTS[Math.min(PROLOGUE_ACTS.length - 1, state.prologue.act)];
+        const zoom = 1.0 + Math.min(0.06, state.prologue.timer * 0.016);
+        drawCoverImage(imgs[act.img], 1, zoom);
+        if (act.showObrien) {
+          drawObrien();
+        }
+      } else if (state.mode === "save_story" || state.mode === "clear_overlay") {
+        const act = SAVE_ACTS[Math.min(SAVE_ACTS.length - 1, state.saveStory.act)];
+        const zoom = 1.0 + Math.min(0.06, state.saveStory.timer * 0.015);
+        drawCoverImage(imgs[act.img], 1, zoom);
+      } else if (state.mode === "miss_overlay") {
+        drawCoverImage(imgs.bg_ring, 1, 1.04, "grayscale(75%) brightness(42%)");
+      } else {
+        // Countdown, Combat, QTE, Fail
+        drawCoverImage(imgs.bg_ring, 1, 1.02);
+
+        // Ambient spotlight dust
+        ctx.save();
+        for (let i = 0; i < state.fx.dust.length; i++) {
+          const d = state.fx.dust[i];
+          ctx.fillStyle = "rgba(255, 224, 165, " + d.a.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Enraged crimson vignette
+        if (state.boss.enraged && state.mode === "combat") {
+          const g = ctx.createRadialGradient(W * 0.5, H * 0.5, H * 0.25, W * 0.5, H * 0.5, W * 0.62);
+          g.addColorStop(0, "rgba(0,0,0,0)");
+          g.addColorStop(1, "rgba(168, 28, 18, 0.34)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        drawObrien();
+
+        if (state.mode === "combat" || state.mode === "countdown") {
+          drawFirstPersonSleevedHands();
+        }
+
+        if (state.mode === "countdown") {
+          const labels = ["參", "貳", "壹", "以武會友！"];
+          const idx = Math.min(3, Math.floor(state.modeTimer / 0.52));
+          ctx.save();
+          ctx.fillStyle = "rgba(15, 11, 8, 0.42)";
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#fff6de";
+          ctx.strokeStyle = "#8a1b14";
+          ctx.lineWidth = 6;
+          ctx.font = "900 " + (idx === 3 ? "66" : "104") + "px 'Noto Serif TC', serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.strokeText(labels[idx], W * 0.5, H * 0.46);
+          ctx.fillText(labels[idx], W * 0.5, H * 0.46);
+          ctx.restore();
+        }
+
+        if (state.mode === "qte") {
+          drawQteHudRing();
+        }
+      }
+
+      // Sparks
+      for (let i = 0; i < state.fx.sparks.length; i++) {
+        const sp = state.fx.sparks[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Screen flash
+      if (state.fx.flash > 0) {
+        ctx.fillStyle = state.fx.flashColor;
+        ctx.globalAlpha = state.fx.flash;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
+
+      // Combat Banner (non-QTE)
+      if (state.fx.bannerTimer > 0 && state.mode !== "qte") {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, state.fx.bannerTimer * 1.6);
+        ctx.fillStyle = "rgba(20, 14, 10, 0.80)";
+        ctx.fillRect(W * 0.24, H * 0.155 - 19, W * 0.52, 38);
+        ctx.strokeStyle = "rgba(242, 206, 138, 0.72)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(W * 0.24, H * 0.155 - 19, W * 0.52, 38);
+        ctx.fillStyle = state.fx.bannerColor;
+        ctx.font = "900 19px 'Noto Serif TC', serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(state.fx.bannerText, W * 0.5, H * 0.155);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    /* =====================================================================
+       MAIN RAF LOOP & TEST HOOK
+    ===================================================================== */
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    window.__stage07Test = {
+      getState: function () {
+        return {
+          mode: state.mode,
+          prologueAct: state.prologue.act,
+          saveAct: state.saveStory.act,
+          playerHp: state.player.hp,
+          bossHp: state.boss.hp,
+          bossState: state.boss.state,
+          enraged: state.boss.enraged,
+          cuffTimer: state.player.cuffTimer,
+          cuffCount: state.player.cuffCount,
+          perfects: state.player.perfects,
+          aerialEscapes: state.player.aerialEscapes,
+          guardBrokenCount: state.player.guardBrokenCount,
+          qteElapsed: state.qte.elapsed,
+          qteSucceeded: state.qte.succeeded
+        };
+      },
+      showPrologueAct: showPrologueAct,
+      startCombat: function () {
+        arenaHud.classList.remove("hidden");
+        setStoryUi(false);
+        startCombat();
+      },
+      triggerCuff: function () {
+        state.player.pose = "idle";
+        triggerCuffAdjust("從容整袖");
+      },
+      triggerMove: function (moveKey) {
+        if (MOVES[moveKey]) {
+          startBossMove(MOVES[moveKey]);
+          state.boss.stateTimer = state.boss.stateDur * 0.55;
+        }
+      },
+      press: pressAction,
+      release: releaseAction,
+      enterQte: enterQte,
+      finishSave: function () {
+        state.player.hp = 88;
+        state.player.perfects = 5;
+        state.player.aerialEscapes = 2;
+        enterSaveStory();
+      },
+      showSaveAct: showSaveAct,
+      showMissOverlay: showMissOverlay
+    };
+
+    // Start at Act 1 of Prologue!
+    showPrologueAct(0);
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
