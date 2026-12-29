@@ -2,1713 +2,2432 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>02 兒時敵手-趙健｜津門止戈</title>
   <link rel="icon" href="data:," />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>02 兒時敵手-趙健｜《津門止戈》</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="common.css" />
   <style>
-    .stage-top .brand h1 { font-size: clamp(1.35rem, 2.6vw, 2rem); }
-    .combat-hud {
-      display: grid;
-      grid-template-columns: 1fr 1.35fr 1fr auto;
-      gap: 10px 14px;
-      align-items: center;
-      margin: 14px 0 10px;
-      padding: 10px 14px;
-      border: 1px solid var(--line);
-      background: rgba(247,243,234,.82);
-      box-shadow: inset 0 0 0 3px rgba(244,239,228,.8), inset 0 0 0 4px rgba(46,42,37,.16);
+    :root {
+      --paper: #f4efe4;
+      --paper-soft: rgba(244, 239, 228, 0.86);
+      --ink: #1e1b18;
+      --ink-mid: #4a433b;
+      --ink-line: rgba(30, 27, 24, 0.24);
+      --red: #a82921;
+      --red-soft: rgba(168, 41, 33, 0.12);
+      --gold: #a87523;
     }
-    .fighter-meter .who {
-      display: flex; justify-content: space-between; gap: 8px;
-      font-size: 0.92rem; letter-spacing: 0.06em; color: var(--ink-mid); margin-bottom: 4px;
+
+    html, body {
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
-    .fighter-meter .who b { color: var(--ink); font-weight: 700; }
-    .bar { height: 14px; border: 1px solid rgba(46,42,37,.45); background: rgba(46,42,37,.08); position: relative; overflow: hidden; }
-    .bar > i { display: block; height: 100%; width: 100%; transform-origin: left center; background: linear-gradient(90deg, #3a342c, #1c1a17); }
-    .bar.enemy > i { transform-origin: right center; margin-left: auto; background: linear-gradient(90deg, #8e2019, #a82921); }
-    .edge-box { min-width: 0; }
-    .edge-title { display: flex; justify-content: space-between; color: var(--ink-mid); font-size: 0.86rem; letter-spacing: 0.08em; margin-bottom: 4px; }
-    .edge-track {
-      position: relative; height: 28px; border: 1px solid rgba(122, 78, 36, .55);
-      background:
-        repeating-linear-gradient(90deg, rgba(122,78,36,.16) 0 10px, rgba(244,239,228,.2) 10px 12px),
-        linear-gradient(180deg, #e7d3b0, #d7c09a);
+
+    .s2-shell {
+      height: 100dvh;
+      max-height: 100dvh;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 6px 10px 8px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
       overflow: hidden;
     }
-    .edge-track .cliff { position: absolute; top: 0; bottom: 0; width: 8%; background: linear-gradient(90deg, rgba(168,41,33,.45), transparent); }
-    .edge-track .cliff.r { right: 0; left: auto; background: linear-gradient(270deg, rgba(168,41,33,.45), transparent); }
-    .mark {
-      position: absolute; top: 50%; width: 26px; height: 26px; margin-left: -13px; margin-top: -13px;
-      border-radius: 50%; display: grid; place-items: center; font-family: var(--brush); font-size: 0.95rem;
-      border: 2px solid #f8efe4; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: left 0.12s linear;
-    }
-    .mark.me { background: #1c1a17; color: #f4efe4; z-index: 2; }
-    .mark.foe { background: #a82921; color: #f8efe4; z-index: 1; }
-    .judge {
-      justify-self: end; min-width: 112px; text-align: center; padding: 6px 10px;
-      border: 2px solid var(--ink-mid); color: var(--ink-soft); font-family: var(--brush);
-      font-size: 1.22rem; letter-spacing: 0.12em; transform: rotate(-3deg); background: rgba(255,252,246,.65);
-    }
-    .judge.good { border-color: var(--seal); color: var(--seal); }
-    .judge.warn { border-color: #8a5a22; color: #8a5a22; }
-    .phase-line { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; color: var(--ink-mid); font-size: 0.86rem; letter-spacing: 0.08em; }
 
-    /* ---------- arena + canvas-edge shields ---------- */
+    /* Ultra-compact top bar (~36-40px) */
+    .s2-topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+      padding: 4px 10px;
+      background: rgba(255, 252, 245, 0.82);
+      border: 1px solid var(--ink-line);
+      border-radius: 6px;
+    }
+
+    .s2-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .s2-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .s2-sub {
+      font-size: 11px;
+      color: var(--ink-mid);
+      white-space: nowrap;
+    }
+
+    .s2-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .s2-mini-btn {
+      appearance: none;
+      border: 1px solid var(--ink-line);
+      background: #faf6ec;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .s2-mini-btn:hover {
+      background: #efe7d6;
+      border-color: rgba(30, 27, 24, 0.48);
+    }
+
+    .s2-mini-btn.accent {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fffaf2;
+    }
+
+    .s2-mini-btn.accent:hover {
+      background: #8f211a;
+    }
+
+    .s2-mini-btn.locked {
+      opacity: 0.48;
+      pointer-events: none;
+    }
+
+    /* Main Arena fills remaining height cleanly */
     .arena-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
       position: relative;
-      border: 1px solid var(--gold);
-      background: #e7dfcf;
-      box-shadow: var(--shadow), inset 0 0 0 4px rgba(244,239,228,.65);
-      padding: 6px;
+      border: 1.5px solid rgba(30, 27, 24, 0.36);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e6decb;
+      box-shadow: inset 0 0 24px rgba(30, 27, 24, 0.12);
     }
-    canvas#game { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #ddd4c3; touch-action: none; }
-    .shield {
+
+    #stageCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Embedded translucent top-of-canvas HUD */
+    .arena-hud {
       position: absolute;
-      bottom: 16px;
-      width: clamp(64px, 10.5vw, 104px);
-      height: clamp(64px, 10.5vw, 104px);
-      z-index: 4;
-      border-radius: 46% 46% 50% 50% / 34% 34% 66% 66%;
-      border: 2px solid rgba(122, 42, 34, .75);
-      background: radial-gradient(circle at 50% 35%, rgba(255,252,246,.92), rgba(244,236,220,.82) 70%, rgba(226,214,192,.8));
-      color: #7a2a22;
-      box-shadow: 0 4px 14px rgba(28,26,23,.22), inset 0 0 0 3px rgba(255,252,246,.7), inset 0 0 0 4px rgba(154,115,50,.45);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
-      padding: 0; opacity: .9;
-      transition: box-shadow .12s, transform .08s, opacity .12s;
-    }
-    .shield.l { left: 16px; }
-    .shield.r { right: 16px; }
-    .shield .glyph { font-family: var(--brush); font-size: clamp(1.25rem, 3vw, 1.9rem); line-height: 1; letter-spacing: .06em; }
-    .shield .key { font-size: clamp(.68rem, 1.4vw, .82rem); color: var(--ink-mid); letter-spacing: .08em; margin-top: 2px; }
-    .shield.active { transform: scale(.95); background: #f6e0d6; opacity: 1; }
-    .shield.incoming {
-      opacity: 1;
-      border-color: var(--seal);
-      color: var(--seal);
-      animation: shieldPulse .55s ease-in-out infinite alternate;
-    }
-    @keyframes shieldPulse {
-      from { box-shadow: 0 0 0 3px rgba(168,41,33,.35), 0 0 10px rgba(168,41,33,.35), inset 0 0 0 3px rgba(255,252,246,.7); }
-      to { box-shadow: 0 0 0 7px rgba(168,41,33,.55), 0 0 26px rgba(168,41,33,.75), inset 0 0 0 3px rgba(255,252,246,.7); }
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: minmax(110px, 1fr) minmax(170px, 1.35fr) minmax(110px, 1fr);
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px 7px;
+      background: rgba(244, 239, 228, 0.84);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      border-bottom: 1px solid rgba(30, 27, 24, 0.22);
+      pointer-events: none;
     }
 
-    .overlay {
-      position: absolute; inset: 6px; display: none; align-items: center; justify-content: center;
-      background: rgba(244, 239, 228, 0.34); z-index: 6;
-    }
-    .overlay.show { display: flex; }
-    .panel {
-      width: min(460px, 90%); text-align: center; padding: 22px 20px 18px;
-      background: rgba(247, 243, 234, 0.95); border: 1px solid var(--gold);
-      box-shadow: inset 0 0 0 4px rgba(244,239,228,.9), inset 0 0 0 5px rgba(28,26,23,.25), var(--shadow);
-    }
-    .panel h2 { margin: 0 0 6px; font-family: var(--brush); font-weight: 400; font-size: 2.15rem; letter-spacing: 0.16em; }
-    .panel p { margin: 0 0 12px; color: var(--ink-mid); }
-    .panel .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .big-seal {
-      width: 92px; height: 92px; margin: 4px auto 10px; border: 3px solid var(--seal); color: var(--seal);
-      display: grid; place-items: center; font-family: var(--brush); font-size: 2rem; letter-spacing: 0.12em;
-      transform: rotate(-8deg); box-shadow: inset 0 0 0 3px rgba(168,41,33,.25); background: rgba(168,41,33,.05);
+    .hud-fighter {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
     }
 
-    /* ---------- two-thumb gamepad ---------- */
-    .gamepad {
+    .hud-fighter.right {
+      align-items: flex-end;
+    }
+
+    .hud-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .hud-fighter.right .hud-label-row {
+      flex-direction: row-reverse;
+    }
+
+    .hud-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .hud-hp-num {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-mid);
+    }
+
+    .hp-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(30, 27, 24, 0.14);
+      border: 1px solid rgba(30, 27, 24, 0.28);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.14s ease-out;
+    }
+
+    .hp-fill.player {
+      background: linear-gradient(90deg, #2b2722, #4a4136);
+    }
+
+    .hp-fill.enemy {
+      background: linear-gradient(90deg, #8b2019, #c1392f);
+      margin-left: auto;
+    }
+
+    /* Platform Edge Gauge */
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .hud-center-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .phase-pill {
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: rgba(30, 27, 24, 0.1);
+      border: 1px solid rgba(30, 27, 24, 0.26);
+      font-size: 10.5px;
+      color: var(--ink);
+    }
+
+    .judge-seal {
+      padding: 1px 6px;
+      border-radius: 3px;
+      border: 1px solid var(--red);
+      color: var(--red);
+      background: rgba(255, 250, 242, 0.9);
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .judge-seal.good {
+      background: var(--red);
+      color: #fffaf2;
+    }
+
+    .judge-seal.warn {
+      border-color: var(--gold);
+      color: #7c5112;
+      background: rgba(252, 240, 210, 0.92);
+    }
+
+    .edge-gauge {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-mid);
+    }
+
+    .edge-track {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(168,41,33,0.34) 0%, rgba(30,27,24,0.1) 18%, rgba(30,27,24,0.1) 82%, rgba(168,41,33,0.34) 100%);
+      border: 1px solid rgba(30, 27, 24, 0.28);
+    }
+
+    .edge-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      font-size: 9.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.28);
+      transition: left 0.12s ease-out;
+    }
+
+    .edge-marker.p {
+      background: #1e1b18;
+      color: #f8f3e8;
+      border: 1px solid #f4efe4;
+      z-index: 2;
+    }
+
+    .edge-marker.e {
+      background: #a82921;
+      color: #fffaf2;
+      border: 1px solid #f4efe4;
+      z-index: 1;
+    }
+
+    /* Coaching strip (1 compact line) */
+    .coach-strip {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 24px;
+      padding: 2px 10px;
+      background: rgba(255, 251, 242, 0.88);
+      border: 1px solid var(--ink-line);
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .coach-strip.alert {
+      border-color: rgba(168, 41, 33, 0.55);
+      background: rgba(255, 240, 236, 0.94);
+      color: #7d1b15;
+    }
+
+    .coach-strip.good {
+      border-color: rgba(168, 117, 35, 0.55);
+      background: rgba(255, 249, 232, 0.95);
+      color: #5a3c0e;
+    }
+
+    /* Mirrored 4+4 Control Deck */
+    .ctl-deck {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ctl-panels {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 12px;
+      gap: 8px;
     }
-    .pad {
-      border: 1px solid var(--line);
-      background: rgba(247,243,234,.72);
-      padding: 8px 10px 10px;
-      display: flex; flex-direction: column; align-items: center;
-    }
-    .pad h2 { margin: 0 0 6px; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.14em; color: var(--ink-mid); align-self: flex-start; }
-    .btn-ctl {
-      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
-      border: 1px solid var(--gold);
-      background: linear-gradient(180deg, #fbf7ef, #efe6d4);
-      color: var(--ink);
-      box-shadow: inset 0 0 0 3px rgba(255,252,246,.8);
-      padding: 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: background .08s, box-shadow .08s;
-    }
-    .btn-ctl .glyph { font-family: var(--brush); font-weight: 400; line-height: 1; }
-    .btn-ctl .key { font-size: .72rem; color: var(--ink-mid); letter-spacing: .06em; margin-top: 3px; }
-    .btn-ctl.active { border-color: var(--seal); background: #f6e7df; }
-    .btn-ctl.charge { box-shadow: inset 0 0 0 3px rgba(168,41,33,.55), 0 0 14px rgba(168,41,33,.35); }
-    .btn-ctl.windup { box-shadow: inset 0 0 0 3px rgba(168,41,33,.7); background: #f3d9cf; }
 
-    .dpad {
+    .ctl-side {
+      background: rgba(255, 252, 245, 0.86);
+      border: 1px solid var(--ink-line);
+      border-radius: 7px;
+      padding: 5px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ctl-side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--ink-mid);
+      padding: 0 2px;
+      letter-spacing: 0.06em;
+    }
+
+    .ctl-grid-2x2 {
       display: grid;
-      grid-template-columns: repeat(3, clamp(58px, 8vw, 84px));
-      grid-template-rows: repeat(3, clamp(52px, 7vw, 74px));
-      gap: 6px;
-    }
-    .dpad .btn-ctl { border-radius: 12px; }
-    .dpad .btn-ctl .glyph { font-size: clamp(1.2rem, 2.6vw, 1.6rem); letter-spacing: .04em; }
-    .dpad .up { grid-column: 2; grid-row: 1; }
-    .dpad .left { grid-column: 1; grid-row: 2; }
-    .dpad .right { grid-column: 3; grid-row: 2; }
-    .dpad .down { grid-column: 2; grid-row: 3; }
-    .dpad .hub {
-      grid-column: 2; grid-row: 2;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(46,42,37,.16), rgba(46,42,37,.05));
-      border: 1px dashed rgba(154,115,50,.45);
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
     }
 
-    .atk-row { display: flex; gap: clamp(10px, 2vw, 22px); justify-content: center; width: 100%; flex: 1; align-items: center; }
-    .atk {
-      width: clamp(92px, 15vw, 150px);
-      height: clamp(92px, 15vw, 150px);
-      border-radius: 22px;
-      border: 2px solid rgba(122, 42, 34, .6);
-    }
-    .atk .glyph { font-size: clamp(2.4rem, 6vw, 3.8rem); color: #7a2a22; letter-spacing: .08em; }
-    .atk .key { font-size: .8rem; }
-    .cheat {
-      margin: 8px 0 0; font-size: clamp(.7rem, 1.5vw, .82rem); color: var(--ink-mid);
-      letter-spacing: .04em; text-align: center; white-space: nowrap;
+    .btn-ctl {
+      position: relative;
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      overflow: hidden;
+      transition: transform 0.07s, background 0.1s, border-color 0.1s, box-shadow 0.1s;
     }
 
-    .hint {
-      margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--seal);
-      background: rgba(168,41,33,.05); color: var(--ink-soft); min-height: 2.6em;
+    .btn-ctl.atk {
+      background: linear-gradient(180deg, #fffaf4 0%, #f6e9e2 100%);
+      border: 1.5px solid rgba(168, 41, 33, 0.56);
+      color: #5b1410;
     }
-    .stage-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 16px 0 28px; }
-    .stage-nav a, .stage-nav button { min-width: 140px; }
-    #nextBtn.is-locked { opacity: .45; pointer-events: none; }
-    #nextBtn.ready { border-color: var(--seal); color: var(--seal); font-weight: 700; }
 
-    @media (max-width: 860px) {
-      .combat-hud { grid-template-columns: 1fr 1fr; }
-      .fighter-meter:first-child { order: 1; }
-      .fighter-meter:nth-child(3) { order: 2; }
-      .edge-box { grid-column: 1 / -1; order: 3; }
-      .judge { order: 4; justify-self: start; transform: rotate(-2deg); }
-      .phase-line { order: 5; }
+    .btn-ctl.move {
+      background: linear-gradient(180deg, #fcfaf5 0%, #ede6d8 100%);
+      border: 1.5px solid rgba(30, 27, 24, 0.42);
+      color: var(--ink);
     }
-    @media (max-width: 620px) {
-      .overlay.show {
-        position: fixed; inset: 0; z-index: 30;
-        background: rgba(244, 239, 228, 0.78);
-        padding: 12px;
+
+    .btn-ctl .b-main {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+
+    .btn-ctl .b-name {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-ctl .b-hint {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.72;
+    }
+
+    .btn-ctl .b-key {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(30, 27, 24, 0.08);
+      border: 1px solid rgba(30, 27, 24, 0.2);
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .btn-ctl.atk .b-key {
+      background: rgba(168, 41, 33, 0.1);
+      border-color: rgba(168, 41, 33, 0.3);
+      color: var(--red);
+    }
+
+    .btn-ctl.active, .btn-ctl:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ctl.atk.active {
+      background: #a82921;
+      color: #fffaf2;
+      border-color: #7d1b15;
+    }
+
+    .btn-ctl.atk.active .b-key {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fffaf2;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-ctl.move.active {
+      background: #2b2621;
+      color: #faf5ea;
+      border-color: #14120f;
+    }
+
+    .btn-ctl.move.active .b-key {
+      background: rgba(255, 255, 255, 0.18);
+      color: #faf5ea;
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-ctl.prompt-parry {
+      box-shadow: 0 0 0 2px #a82921, 0 0 12px rgba(168, 41, 33, 0.55);
+      border-color: #a82921;
+      animation: pulseParry 0.35s infinite alternate;
+    }
+
+    .btn-ctl.charging {
+      box-shadow: 0 0 0 2px #c88719, 0 0 10px rgba(200, 135, 25, 0.5);
+    }
+
+    .btn-ctl.windup {
+      box-shadow: 0 0 0 2px #a82921;
+      background: #f5d8d2;
+    }
+
+    .btn-ctl .charge-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--red);
+      pointer-events: none;
+    }
+
+    @keyframes pulseParry {
+      from { transform: scale(1); }
+      to { transform: scale(1.02); }
+    }
+
+    .ctl-legend {
+      text-align: center;
+      font-size: 11px;
+      color: var(--ink-mid);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 4px;
+    }
+
+    /* Overlay Modal inside arena */
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(28, 24, 20, 0.52);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .stage-overlay.hidden {
+      display: none;
+    }
+
+    .overlay-card {
+      width: min(460px, 94%);
+      max-height: 92%;
+      overflow-y: auto;
+      background: #f6f1e6;
+      border: 2px solid #2b2621;
+      border-radius: 8px;
+      padding: 16px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+      text-align: center;
+    }
+
+    .overlay-card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      letter-spacing: 0.1em;
+    }
+
+    .overlay-card p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-mid);
+    }
+
+    .overlay-rules {
+      text-align: left;
+      background: rgba(30, 27, 24, 0.05);
+      border: 1px solid var(--ink-line);
+      border-radius: 6px;
+      padding: 8px 11px;
+      margin: 0 0 12px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .overlay-rules b {
+      color: var(--red);
+    }
+
+    .overlay-stamp {
+      display: inline-block;
+      margin: 4px 0 8px;
+      padding: 3px 14px;
+      border: 2.5px solid var(--red);
+      color: var(--red);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      border-radius: 4px;
+      transform: rotate(-4deg);
+    }
+
+    .overlay-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .overlay-btn {
+      appearance: none;
+      border: 1.5px solid #2b2621;
+      background: #faf6ec;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      letter-spacing: 0.06em;
+    }
+
+    .overlay-btn.primary {
+      background: var(--red);
+      border-color: #7d1b15;
+      color: #fffaf2;
+    }
+
+    .overlay-btn.primary:hover {
+      background: #8f211a;
+    }
+
+    /* Mobile / narrow portrait optimization */
+    @media (max-width: 640px) {
+      .s2-shell {
+        padding: 4px 6px 6px;
+        gap: 4px;
       }
-      .panel { padding: 18px 14px 16px; }
-      .panel h2 { font-size: 1.9rem; }
-      .wrap { width: calc(100% - 16px); }
-      .judge { min-width: 96px; font-size: 1.05rem; }
-      .combat-hud { padding: 8px; margin-top: 8px; }
-      .gamepad { gap: 8px; margin-top: 8px; }
-      .pad { padding: 6px 4px 8px; }
-      .pad h2 { font-size: .78rem; letter-spacing: .08em; }
-      .dpad { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, 52px); gap: 5px; width: 100%; }
-      .dpad .btn-ctl .glyph { font-size: 1.15rem; }
-      .btn-ctl .key { font-size: .64rem; }
-      .atk-row { gap: 8px; }
-      .atk { width: calc(50% - 4px); height: auto; aspect-ratio: 1 / 1; max-height: 120px; border-radius: 16px; }
-      .atk .glyph { font-size: 2.3rem; }
-      .cheat { white-space: normal; line-height: 1.35; font-size: .66rem; }
-      .shield { bottom: 8px; width: 58px; height: 58px; }
-      .shield.l { left: 10px; }
-      .shield.r { right: 10px; }
-      .stage-nav a, .stage-nav button { min-width: 0; flex: 1 1 30%; }
+      .s2-topbar {
+        min-height: 32px;
+        padding: 3px 7px;
+      }
+      .s2-title {
+        font-size: 13.5px;
+      }
+      .s2-sub {
+        display: none;
+      }
+      .s2-mini-btn {
+        font-size: 11px;
+        padding: 3px 7px;
+      }
+      .arena-hud {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        gap: 4px 8px;
+        padding: 5px 8px;
+      }
+      .hud-center {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+      .coach-strip {
+        font-size: 11px;
+        min-height: 22px;
+        padding: 2px 6px;
+      }
+      .ctl-panels {
+        gap: 5px;
+      }
+      .ctl-side {
+        padding: 4px 5px 5px;
+      }
+      .btn-ctl {
+        padding: 7px 6px;
+      }
+      .btn-ctl .b-name {
+        font-size: 13.5px;
+      }
+      .btn-ctl .b-hint {
+        font-size: 9px;
+      }
+      .btn-ctl .b-key {
+        display: none;
+      }
+      .ctl-legend {
+        font-size: 9.5px;
+        white-space: normal;
+      }
+    }
+
+    /* Short laptop viewport (e.g., 1366x768) */
+    @media (max-height: 790px) and (min-width: 641px) {
+      .s2-shell {
+        padding: 4px 10px 6px;
+        gap: 4px;
+      }
+      .s2-topbar {
+        min-height: 32px;
+        padding: 3px 9px;
+      }
+      .btn-ctl {
+        padding: 6px 9px;
+      }
+      .btn-ctl .b-name {
+        font-size: 14px;
+      }
+      .ctl-legend {
+        font-size: 10.5px;
+      }
     }
   </style>
 </head>
 <body>
-  <header class="topbar stage-top">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="index.html">
-        <h1>02 兒時敵手-趙健</h1>
-        <span class="sub">虎爪對決・高台邊緣</span>
-      </a>
-      <div class="top-actions">
-        <a class="btn-ghost" href="index.html">回首頁</a>
-        <button class="btn-ghost" id="sfxBtn" type="button">音效：開</button>
-        <button class="btn-ghost" id="retryTop" type="button">重試本關</button>
+  <div class="s2-shell">
+    <!-- Compact Top Bar -->
+    <header class="s2-topbar">
+      <div class="s2-title-wrap">
+        <h1 class="s2-title">02 兒時敵手-趙健</h1>
+        <span class="s2-sub">高台對決・左右對稱實戰</span>
       </div>
-    </div>
-  </header>
+      <div class="s2-top-actions">
+        <a class="s2-mini-btn" href="index.html">回首頁</a>
+        <button class="s2-mini-btn" id="btnSfx" type="button">音效</button>
+        <button class="s2-mini-btn" id="btnRetryTop" type="button">重試</button>
+        <a class="s2-mini-btn accent locked" id="btnNextTop" href="stage03.html">下一關</a>
+      </div>
+    </header>
 
-  <main class="wrap">
-    <section class="combat-hud" aria-label="對決狀態">
-      <div class="fighter-meter">
-        <div class="who"><b>霍元甲氣血</b><span id="phpText">100</span></div>
-        <div class="bar"><i id="phpBar"></i></div>
-      </div>
-      <div class="edge-box">
-        <div class="edge-title"><span>左崖邊</span><span>高台立足點</span><span>右崖邊</span></div>
-        <div class="edge-track" id="edgeTrack" aria-label="高台立足點">
-          <span class="cliff l"></span><span class="cliff r"></span>
-          <span class="mark me" id="markMe">霍</span>
-          <span class="mark foe" id="markFoe">趙</span>
+    <!-- Arena with Embedded Top HUD -->
+    <main class="arena-wrap" id="arenaWrap">
+      <div class="arena-hud" aria-label="戰鬥狀態列">
+        <div class="hud-fighter left">
+          <div class="hud-label-row">
+            <span class="hud-name">霍元甲</span>
+            <span class="hud-hp-num" id="pHpNum">100</span>
+          </div>
+          <div class="hp-track"><div class="hp-fill player" id="pHpFill"></div></div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-center-top">
+            <span>高台立足點</span>
+            <span class="phase-pill" id="phasePill">試探</span>
+            <span class="judge-seal" id="judgeSeal">準備中</span>
+          </div>
+          <div class="edge-gauge">
+            <span>左崖</span>
+            <div class="edge-track">
+              <div class="edge-marker p" id="edgeP" style="left:36%;">霍</div>
+              <div class="edge-marker e" id="edgeE" style="left:64%;">趙</div>
+            </div>
+            <span>右崖</span>
+          </div>
+        </div>
+
+        <div class="hud-fighter right">
+          <div class="hud-label-row">
+            <span class="hud-name">趙健</span>
+            <span class="hud-hp-num" id="eHpNum">100</span>
+          </div>
+          <div class="hp-track"><div class="hp-fill enemy" id="eHpFill"></div></div>
         </div>
       </div>
-      <div class="fighter-meter">
-        <div class="who"><b>趙健氣血</b><span id="ehpText">100</span></div>
-        <div class="bar enemy"><i id="ehpBar"></i></div>
+
+      <canvas id="stageCanvas" width="960" height="540"></canvas>
+
+      <!-- Intro / Victory / Defeat Overlay -->
+      <div class="stage-overlay" id="stageOverlay">
+        <div class="overlay-card" id="overlayCard">
+          <h2 id="ovTitle">02 兒時敵手-趙健</h2>
+          <div class="overlay-stamp" id="ovStamp" style="display:none;">宗師</div>
+          <p id="ovDesc">登頂津門高台，與兒時宿敵趙健正面交鋒。看清趙健起手姿態，以左右對稱拳腳與身法拆招破勢，擊倒或逼其墜台即勝！</p>
+          <div class="overlay-rules" id="ovRules">
+            <div>・<b>以拳架招（零延遲）</b>：敵出左／右虎爪時，點同側 <b>左拳(Q)／右拳(I)</b> 立即化勁格擋。</div>
+            <div>・<b>跳躍俯視／蹲低仰望</b>：點 <b>躍(A/J)</b> 跳躲低掃並空中下劈；點 <b>蹲(S/K)</b> 躲雙爪抓下盤破綻。</div>
+            <div>・<b>連點與長按</b>：連點拳腳出重擊（發力中途被打會破防）、連點蹲出滾閃躲重拳；長按出 <b>絕殺拳／三連踢／蓄力大躍／連滾拉距</b>。</div>
+          </div>
+          <div class="overlay-btns" id="ovBtns">
+            <button class="overlay-btn primary" id="btnStart" type="button">登台迎戰</button>
+          </div>
+        </div>
       </div>
-      <div class="judge" id="judgeBadge">對峙中</div>
-      <div class="phase-line"><span id="phaseText">局勢：試探</span><span id="perfectText">完美應對 0</span></div>
+    </main>
+
+    <!-- 1-Line Dynamic Coaching Strip -->
+    <div class="coach-strip" id="coachStrip">點「登台迎戰」進入三聲戰鼓倒數，左右四鍵直覺迎敵！</div>
+
+    <!-- Mirrored 4+4 Control Deck (NO separate shield buttons) -->
+    <section class="ctl-deck" aria-label="左右對稱操作區">
+      <div class="ctl-panels">
+        <!-- Left Body (左半身) -->
+        <div class="ctl-side">
+          <div class="ctl-side-head">
+            <span>左半身</span>
+            <span>攻招 Q/W ・ 身法 A/S</span>
+          </div>
+          <div class="ctl-grid-2x2">
+            <button class="btn-ctl atk" data-btn="lpunch" type="button">
+              <span class="b-main"><span class="b-name">左拳</span><span class="b-hint">輕/格・重・絕殺</span></span>
+              <span class="b-key">Q</span>
+              <span class="charge-bar"></span>
+            </button>
+            <button class="btn-ctl atk" data-btn="lkick" type="button">
+              <span class="b-main"><span class="b-name">左腳</span><span class="b-hint">快・重踹・三連</span></span>
+              <span class="b-key">W</span>
+              <span class="charge-bar"></span>
+            </button>
+            <button class="btn-ctl move" data-btn="ljump" type="button">
+              <span class="b-main"><span class="b-name">左躍</span><span class="b-hint">小跳・跳高・左大躍</span></span>
+              <span class="b-key">A</span>
+              <span class="charge-bar"></span>
+            </button>
+            <button class="btn-ctl move" data-btn="lcrouch" type="button">
+              <span class="b-main"><span class="b-name">左蹲</span><span class="b-hint">蹲・左滾閃・連滾</span></span>
+              <span class="b-key">S</span>
+              <span class="charge-bar"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Body (右半身) -->
+        <div class="ctl-side">
+          <div class="ctl-side-head">
+            <span>右半身</span>
+            <span>攻招 I/O ・ 身法 J/K</span>
+          </div>
+          <div class="ctl-grid-2x2">
+            <button class="btn-ctl atk" data-btn="rpunch" type="button">
+              <span class="b-main"><span class="b-name">右拳</span><span class="b-hint">輕/格・重・絕殺</span></span>
+              <span class="b-key">I</span>
+              <span class="charge-bar"></span>
+            </button>
+            <button class="btn-ctl atk" data-btn="rkick" type="button">
+              <span class="b-main"><span class="b-name">右腳</span><span class="b-hint">快・重踹・三連</span></span>
+              <span class="b-key">O</span>
+              <span class="charge-bar"></span>
+            </button>
+            <button class="btn-ctl move" data-btn="rjump" type="button">
+              <span class="b-main"><span class="b-name">右躍</span><span class="b-hint">小跳・跳高・右大躍</span></span>
+              <span class="b-key">J</span>
+              <span class="charge-bar"></span>
+            </button>
+            <button class="btn-ctl move" data-btn="rcrouch" type="button">
+              <span class="b-main"><span class="b-name">右蹲</span><span class="b-hint">蹲・右滾閃・連滾</span></span>
+              <span class="b-key">K</span>
+              <span class="charge-bar"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="ctl-legend">單點：輕攻(接招即格擋)/小跳/蹲　連點：重攻(需發力)/跳高/滾閃　長按：絕殺拳/三連踢/蓄力大躍/連滾拉距</div>
     </section>
-
-    <div class="arena-wrap" id="arenaWrap">
-      <canvas id="game" width="960" height="540" aria-label="高台第一人稱對決趙健"></canvas>
-
-      <button class="shield l btn-ctl" type="button" data-act="blockL" aria-label="左擋"><span class="glyph">左擋</span><span class="key">Q</span></button>
-      <button class="shield r btn-ctl" type="button" data-act="blockR" aria-label="右擋"><span class="glyph">右擋</span><span class="key">E</span></button>
-
-      <div class="overlay show" id="introOverlay">
-        <div class="panel">
-          <h2>高台對決</h2>
-          <p>看趙健的起手姿勢：左虎爪、右虎爪、雙拳高舉的重拳、壓低的掃腿。畫面兩側是左擋／右擋，下方左手管身法、右手出拳腳。</p>
-          <div class="row">
-            <button class="seal-btn" id="startBtn" type="button">登台迎戰</button>
-            <a class="btn-ghost" href="index.html">回首頁</a>
-          </div>
-        </div>
-      </div>
-      <div class="overlay" id="endOverlay">
-        <div class="panel">
-          <h2 id="endTitle">制勝高台</h2>
-          <div class="big-seal" id="endSeal" hidden>高手</div>
-          <p id="endText"></p>
-          <div class="row">
-            <button class="seal-btn" id="retryEnd" type="button">再戰趙健</button>
-            <a class="btn-ghost" href="index.html">回首頁</a>
-            <a class="seal-btn" id="nextEnd" href="stage03.html" hidden>下一關：03 雨中擂台</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="gamepad" id="controls">
-      <div class="pad">
-        <h2>身法</h2>
-        <div class="dpad" aria-label="身法十字鍵">
-          <button class="btn-ctl up" type="button" data-act="jump"><span class="glyph">▲ 躍</span><span class="key">W</span></button>
-          <button class="btn-ctl left" type="button" data-act="dodgeL"><span class="glyph">◀ 左</span><span class="key">A</span></button>
-          <span class="hub" aria-hidden="true"></span>
-          <button class="btn-ctl right" type="button" data-act="dodgeR"><span class="glyph">右 ▶</span><span class="key">D</span></button>
-          <button class="btn-ctl down" type="button" data-act="crouch"><span class="glyph">▼ 蹲</span><span class="key">S</span></button>
-        </div>
-      </div>
-      <div class="pad">
-        <h2>攻招</h2>
-        <div class="atk-row">
-          <button class="btn-ctl atk" type="button" data-act="punch"><span class="glyph">拳</span><span class="key">J</span></button>
-          <button class="btn-ctl atk" type="button" data-act="kick"><span class="glyph">腳</span><span class="key">K</span></button>
-        </div>
-        <p class="cheat">單點輕攻・<wbr>連點重攻(需發力)・<wbr>長按絕殺/三連踢</p>
-      </div>
-    </div>
-    <p class="hint" id="hintLine">看趙健姿勢出招：左虎爪→左擋，右虎爪→右擋；雙拳高舉的重拳不可硬擋，要閃或蹲；橫掃上段要蹲低；壓低掃腿要躍起。</p>
-
-    <nav class="stage-nav stage-nav-footer">
-      <a class="btn-ghost" href="index.html">← 回首頁</a>
-      <button class="btn-ghost" id="retryBottom" type="button">重試本關 (R)</button>
-      <a class="btn-ghost is-locked" id="nextBtn" href="stage03.html">下一關：03 雨中擂台 →</a>
-    </nav>
-  </main>
+  </div>
 
   <script src="common.js"></script>
   <script>
   (function () {
     "use strict";
 
-    const canvas = document.getElementById("game");
+    // ----- DOM -----
+    const arenaWrap = document.getElementById("arenaWrap");
+    const canvas = document.getElementById("stageCanvas");
     const ctx = canvas.getContext("2d");
-    const W = 960, H = 540;
+    const pHpFill = document.getElementById("pHpFill");
+    const eHpFill = document.getElementById("eHpFill");
+    const pHpNum = document.getElementById("pHpNum");
+    const eHpNum = document.getElementById("eHpNum");
+    const edgeP = document.getElementById("edgeP");
+    const edgeE = document.getElementById("edgeE");
+    const phasePill = document.getElementById("phasePill");
+    const judgeSeal = document.getElementById("judgeSeal");
+    const coachStrip = document.getElementById("coachStrip");
+    const stageOverlay = document.getElementById("stageOverlay");
+    const ovTitle = document.getElementById("ovTitle");
+    const ovStamp = document.getElementById("ovStamp");
+    const ovDesc = document.getElementById("ovDesc");
+    const ovRules = document.getElementById("ovRules");
+    const ovBtns = document.getElementById("ovBtns");
+    const btnStart = document.getElementById("btnStart");
+    const btnRetryTop = document.getElementById("btnRetryTop");
+    const btnNextTop = document.getElementById("btnNextTop");
+    const btnSfx = document.getElementById("btnSfx");
 
-    const bg = new Image();
-    bg.src = "assets/stage01/bg_summit.jpg";
+    // Bind audio button from common.js
+    if (window.HYJ && window.HYJ.bindAudioButtons) {
+      window.HYJ.bindAudioButtons(btnSfx, null);
+    }
 
-    /* 7 張趙健水墨動作圖。figH：站姿人物在圖中的相對高度；foot：腳底位置 */
-    const SPRITES = {
-      idle:    { src: "assets/stage02/zhaojian.webp",              figH: 0.965, foot: 0.985 },
-      clawL:   { src: "assets/stage02/zhaojian_claw_left.webp",    figH: 0.955, foot: 0.985 },
-      clawR:   { src: "assets/stage02/zhaojian_claw_right.webp",   figH: 0.955, foot: 0.985 },
-      heavy:   { src: "assets/stage02/zhaojian_heavy_punch.webp",  figH: 0.955, foot: 0.985 },
-      sweep:   { src: "assets/stage02/zhaojian_low_sweep.webp",    figH: 0.955, foot: 0.975 },
-      stagger: { src: "assets/stage02/zhaojian_stagger_open.webp", figH: 0.955, foot: 0.985 },
-      hit:     { src: "assets/stage02/zhaojian_hit.webp",          figH: 0.955, foot: 0.985 }
+    // Unlock next-stage button if Stage 02 already cleared
+    function refreshNextUnlock() {
+      if (window.HYJ && window.HYJ.loadProgress) {
+        const prog = window.HYJ.loadProgress();
+        if (prog.stages && prog.stages["02"]) {
+          btnNextTop.classList.remove("locked");
+        }
+      }
+    }
+    refreshNextUnlock();
+
+    // ----- Sprites -----
+    const SPRITE_URLS = {
+      bg: "assets/stage01/bg_summit.jpg",
+      idle: "assets/stage02/zhaojian.webp",
+      clawL: "assets/stage02/zhaojian_claw_left.webp",
+      clawR: "assets/stage02/zhaojian_claw_right.webp",
+      heavy: "assets/stage02/zhaojian_heavy_punch.webp",
+      sweep: "assets/stage02/zhaojian_low_sweep.webp",
+      open: "assets/stage02/zhaojian_stagger_open.webp",
+      hit: "assets/stage02/zhaojian_hit.webp",
+      fpFist: "assets/common/fp_fist.webp",
+      fpKick: "assets/common/fp_kick.webp",
+      fpGuard: "assets/common/fp_guard.webp"
     };
-    Object.keys(SPRITES).forEach(function (k) {
+
+    const imgs = {};
+    Object.keys(SPRITE_URLS).forEach(function (key) {
       const im = new Image();
-      im.src = SPRITES[k].src;
-      SPRITES[k].img = im;
+      im.src = SPRITE_URLS[key];
+      imgs[key] = im;
     });
 
-    const MOVES = {
-      leftClaw: {
-        id: "leftClaw", name: "左虎爪", side: "left", sprite: "clawL",
-        hint: "趙健從畫面左側探出虎爪！盾鍵亮起時按「左擋」，或向右閃。"
-      },
-      rightClaw: {
-        id: "rightClaw", name: "右虎爪", side: "right", sprite: "clawR",
-        hint: "趙健從畫面右側探出虎爪！盾鍵亮起時按「右擋」，或向左閃。"
-      },
-      heavy: {
-        id: "heavy", name: "狂虎重拳", side: "center", sprite: "heavy",
-        hint: "趙健雙拳高舉——重擊不可硬擋！向左／右閃（雙擊跳滾）或蹲低。"
-      },
-      doubleClaw: {
-        id: "doubleClaw", name: "橫掃雙爪", side: "high", sprite: "clawL",
-        hint: "趙健橫掃上段！按住「蹲」低頭躲過，露出下盤破綻後出拳或腳。"
-      },
-      sweep: {
-        id: "sweep", name: "鐵馬低掃腿", side: "low", sprite: "sweep",
-        hint: "趙健身形壓低掃腿！按「躍」跳過，空中按拳或腳可下劈破板。"
-      }
-    };
-
-    const PHASES = [
-      { name: "試探", windup: 1.02, gap: 0.95 },
-      { name: "猛攻", windup: 0.88, gap: 0.78 },
-      { name: "拼命", windup: 0.72, gap: 0.62 }
-    ];
-
-    const TAP_WAIT = 165;     // 單點等待第二擊
-    const DOUBLE_WIN = 185;   // 雙擊判定
-    const HOLD_ATK = 260;     // 拳腳長按
-    const HOLD_JUMP = 240;    // 躍起長按
+    // ----- Constants -----
+    const DOUBLE_TAP_MS = 165;
+    const HOLD_MS = 260;
     const HEAVY_WINDUP = 0.45;
+    const COUNTDOWN_STEP = 0.65; // 參, 貳, 壹 each 0.65s
+    const COUNTDOWN_GO = 0.35;   // 開戰！ 0.35s
+    const COUNTDOWN_TOTAL = COUNTDOWN_STEP * 3 + COUNTDOWN_GO; // 2.30s
 
+    // ----- Canvas responsive sizing -----
+    let viewW = 960;
+    let viewH = 540;
+    function resizeCanvas() {
+      const rect = arenaWrap.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = Math.round(rect.width);
+      viewH = Math.round(rect.height);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // ----- Game State -----
     const state = {
-      mode: "intro",
+      mode: "intro", // intro | countdown | fight | victory | defeat
       t: 0,
-      timeScale: 1,
-      slowLeft: 0,
-      hitstop: 0,
-      php: 100,
-      ehp: 100,
-      playerPos: 34,
-      enemyPos: 66,
-      phase: 0,
-      perfects: 0,
-      enemyState: "idle", // idle | telegraph | strike | recover | stagger | fall
-      move: null,
-      moveT: 0,
-      windup: 1.0,
-      gapT: 0.8,
-      resolved: false,
-      lastMove: "",
-      doubleSide: "clawL",
-      foeHitT: 0,
-      foeHitMax: 0.3,
-      crouchHeld: false,
-      crouch: 0,
-      air: 0,
-      airDur: 0.5,
-      airHigh: false,
-      airAim: 0,
-      jumpHolding: false,
-      jumpHeldMs: 0,
-      jumpAim: 0,
-      blockSide: null,
-      blockT: 0,
-      blockPerfect: false,
-      dodgeDir: 0,
-      dodgeT: 0,
-      roll: false,
-      hurtT: 0,
-      invuln: 0,
-      counterWindow: 0,
-      counterMax: 1,
-      counterKind: null,
-      heavyWind: null,   // { kind, t }
-      chargeKind: null,
-      chargeT: 0,
-      triple: null,
-      camX: 0,
-      camY: 0,
-      camTilt: 0,
-      camZoom: 1,
+      slowMo: 0,
+      hitStop: 0,
       shake: 0,
-      flash: 0,
-      cracks: [],
-      particles: [],
-      rings: [],
-      arcs: [],
-      callout: null,
-      foeLean: 0,
-      foeLunge: 0,
-      foeKnock: 0,
-      foeFall: 0,
-      foeRot: 0,
-      endKind: null,
-      rank: null,
-      saved: false,
-      lastAttack: "",
-      spriteKey: "idle"
+      flash: null, // { color, a }
+
+      // Countdown
+      cdTimer: 0,
+      cdStepPlayed: -1,
+
+      // Fighters
+      pHp: 100,
+      eHp: 100,
+      pPos: 36, // 0 = left cliff, 100 = right cliff
+      ePos: 64,
+      perfects: 0,
+      counters: 0,
+      combo: 0,
+
+      // Player posture & parallax
+      airZ: 0,
+      airV: 0,
+      airDir: 0, // -1 left, 0 neutral, +1 right
+      airDive: 0,
+      crouchTimer: 0,
+      crouchAmount: 0, // smooth 0..1
+      roll: null, // { dir: -1|1, t, dur, continuous: bool }
+      contRollDir: 0, // -1 or 1 when holding crouch
+      camOffsetX: 0,
+      camRollAngle: 0,
+
+      // Heavy windup & triple kick
+      heavyWind: null, // { kind: "punch"|"kick", side: "left"|"right", t: 0, btnId }
+      triple: null, // { side: "left"|"right", t: 0, i: 0 }
+
+      // First-person foreground limb animation
+      // { kind: "fist"|"kick"|"guard", side: "left"|"right", tier: "light"|"heavy"|"super"|"dive"|"parry"|"block", t: 0, dur: 0.3, angle: 0 }
+      fpAnim: null,
+
+      // Enemy AI & attack state
+      phase: 1, // 1: 試探, 2: 猛攻, 3: 拼命
+      enemyPose: "idle",
+      enemyHitTimer: 0,
+      enemyRecoil: 0,
+      openTimer: 0,
+      openReason: "",
+      nextAtkTimer: 1.1,
+      atkSeqIdx: 0,
+      atk: null, // { type, label, telegraph, t, resolved, hitDone, side }
+      fallAnim: null, // { who: "enemy"|"player", t: 0, dir: 1|-1 }
+
+      // Visual FX
+      cracks: [], // wooden plank cracks { xRatio, yRatio, a }
+      sparks: [], // { x, y, vx, vy, r, color, a, life, maxLife }
+      callouts: [] // { text, color, t, dur, yOff }
     };
 
-    const els = {
-      phpText: document.getElementById("phpText"),
-      ehpText: document.getElementById("ehpText"),
-      phpBar: document.getElementById("phpBar"),
-      ehpBar: document.getElementById("ehpBar"),
-      markMe: document.getElementById("markMe"),
-      markFoe: document.getElementById("markFoe"),
-      judge: document.getElementById("judgeBadge"),
-      phaseText: document.getElementById("phaseText"),
-      perfectText: document.getElementById("perfectText"),
-      hint: document.getElementById("hintLine"),
-      intro: document.getElementById("introOverlay"),
-      end: document.getElementById("endOverlay"),
-      endTitle: document.getElementById("endTitle"),
-      endText: document.getElementById("endText"),
-      endSeal: document.getElementById("endSeal"),
-      nextEnd: document.getElementById("nextEnd"),
-      nextBtn: document.getElementById("nextBtn"),
-      shieldL: document.querySelector('.shield.l'),
-      shieldR: document.querySelector('.shield.r')
-    };
+    // ----- Helpers -----
+    function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
-    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-    function lerp(a, b, t) { return a + (b - a) * t; }
-    function setJudge(text, kind) { els.judge.textContent = text; els.judge.className = "judge" + (kind ? " " + kind : ""); }
-    function setHint(text) { els.hint.textContent = text; }
+    function playGong() {
+      if (!window.hyjAudio || !window.hyjAudio.sfxOn) return;
+      try {
+        window.hyjAudio.ensure();
+        const ac = window.hyjAudio.ctx;
+        if (!ac) { window.hyjAudio.perfect(); return; }
+        const now = ac.currentTime;
+        [196, 294, 442, 610].forEach(function (freq, idx) {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = idx % 2 === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.94, now + 0.85);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.14 / (idx + 1), now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.88);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.9);
+        });
+      } catch (e) {
+        if (window.hyjAudio.perfect) window.hyjAudio.perfect();
+      }
+    }
 
-    function updatePhase() {
-      if (state.ehp <= 34 || state.enemyPos >= 84) state.phase = 2;
-      else if (state.ehp <= 68 || state.enemyPos >= 76) state.phase = 1;
-      else state.phase = 0;
-      els.phaseText.textContent = "局勢：" + PHASES[state.phase].name;
+    function setJudge(text, kind) {
+      judgeSeal.textContent = text;
+      judgeSeal.className = "judge-seal" + (kind ? " " + kind : "");
+    }
+
+    function setCoach(text, kind) {
+      coachStrip.textContent = text;
+      coachStrip.className = "coach-strip" + (kind ? " " + kind : "");
+    }
+
+    function addCallout(text, color) {
+      state.callouts.push({ text: text, color: color || "#a82921", t: 0, dur: 0.95, yOff: 0 });
+    }
+
+    function spawnSparks(x, y, color, count) {
+      for (let i = 0; i < (count || 14); i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 240;
+        state.sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 35,
+          r: 2 + Math.random() * 4.5,
+          color: color || "#a82921",
+          a: 1,
+          life: 0,
+          maxLife: 0.25 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function triggerFP(kind, side, tier, dur, angle) {
+      state.fpAnim = {
+        kind: kind,
+        side: side || "right",
+        tier: tier || "light",
+        t: 0,
+        dur: dur || 0.28,
+        angle: angle || 0
+      };
     }
 
     function syncHud() {
-      els.phpText.textContent = String(Math.max(0, Math.round(state.php)));
-      els.ehpText.textContent = String(Math.max(0, Math.round(state.ehp)));
-      els.phpBar.style.transform = "scaleX(" + clamp(state.php / 100, 0, 1) + ")";
-      els.ehpBar.style.transform = "scaleX(" + clamp(state.ehp / 100, 0, 1) + ")";
-      els.markMe.style.left = state.playerPos + "%";
-      els.markFoe.style.left = state.enemyPos + "%";
-      els.perfectText.textContent = "完美應對 " + state.perfects;
-      updatePhase();
-      const tele = state.mode === "fight" && state.enemyState === "telegraph" && state.move;
-      els.shieldL.classList.toggle("incoming", !!(tele && state.move.id === "leftClaw"));
-      els.shieldR.classList.toggle("incoming", !!(tele && state.move.id === "rightClaw"));
-    }
+      const p = Math.max(0, Math.round(state.pHp));
+      const e = Math.max(0, Math.round(state.eHp));
+      pHpNum.textContent = String(p);
+      eHpNum.textContent = String(e);
+      pHpFill.style.width = p + "%";
+      eHpFill.style.width = e + "%";
+      edgeP.style.left = clamp(state.pPos, 4, 96) + "%";
+      edgeE.style.left = clamp(state.ePos, 4, 96) + "%";
 
-    function burst(x, y, color, n, speed) {
-      for (let i = 0; i < n; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const s = (0.4 + Math.random()) * (speed || 180);
-        state.particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: 0.35 + Math.random() * 0.35, r: 2 + Math.random() * 5, color: color });
-      }
-    }
-    function ring(x, y, color, maxR) { state.rings.push({ x: x, y: y, life: 0.38, max: 0.38, color: color, maxR: maxR || 90 }); }
-    function addArc(kind, side) { state.arcs.push({ kind: kind, side: side || "right", life: 0.28, max: 0.28 }); }
-    function callout(text, color) { state.callout = { text: text, life: 0.9, max: 0.9, color: color || "#a82921" }; }
-    function slowMo(dur) { state.slowLeft = Math.max(state.slowLeft, dur || 0.45); state.camZoom = 1.06; }
-    function notePerfect() { state.perfects += 1; }
-
-    function pushPlayer(amount) {
-      state.playerPos = clamp(state.playerPos - amount, 0, 100);
-      if (state.playerPos <= 8) setJudge("險墜高台", "warn");
-    }
-    function pushEnemy(amount) {
-      state.enemyPos = clamp(state.enemyPos + amount, 0, 100);
-      state.foeKnock = Math.min(60, state.foeKnock + amount * 2.4);
-    }
-
-    function foePoint() {
-      return { x: W / 2 + state.foeLean * 40 + state.foeKnock * 0.6, y: 290 };
-    }
-
-    /* 玩家發力／蓄力被打斷 */
-    function interruptPlayerOffense() {
-      let broke = false;
-      if (state.heavyWind) {
-        state.heavyWind = null;
-        broke = true;
-        callout("「發力破防！」", "#a82921");
-        setJudge("發力破防！", "warn");
-        setHint("重攻發力到一半被打中，發力破防！等對手收招後再出重擊。");
-      }
-      if (state.chargeKind) {
-        const k = state.chargeKind;
-        state.chargeKind = null;
-        state.chargeT = 0;
-        if (holds[k]) holds[k].broken = true;
-        broke = true;
-        callout("「蓄力被破！」", "#a82921");
-        setJudge("蓄力被破！", "warn");
-      }
-      document.querySelectorAll(".btn-ctl.windup, .btn-ctl.charge").forEach(function (b) { b.classList.remove("windup", "charge"); });
-      return broke;
-    }
-
-    function damagePlayer(dmg, push) {
-      if (state.invuln > 0 || state.mode !== "fight") return false;
-      const broke = interruptPlayerOffense();
-      if (broke) { dmg += 4; push = (push || 0) + 4; }
-      state.php = clamp(state.php - dmg, 0, 100);
-      if (push) pushPlayer(push);
-      state.hurtT = 0.35;
-      state.shake = 10;
-      state.flash = 0.25;
-      hyjAudio.thud();
-      hyjAudio.gasp();
-      burst(480, 300, "rgba(120,30,24,.75)", 10, 160);
-      checkEnd();
-      return true;
-    }
-
-    function foeHitReact(weight) {
-      // weight: light | heavy | finisher
-      const dur = weight === "finisher" ? 0.45 : weight === "heavy" ? 0.4 : 0.3;
-      state.foeHitT = Math.max(state.foeHitT, dur);
-      state.foeHitMax = dur;
-      if (weight === "heavy") state.hitstop = Math.max(state.hitstop, 0.08);
-      if (weight === "finisher") state.hitstop = Math.max(state.hitstop, 0.105);
-      const p = foePoint();
-      ring(p.x, p.y, weight === "light" ? "rgba(28,26,23,.75)" : "rgba(168,41,33,.85)", weight === "light" ? 70 : 120);
-      if (weight !== "light") ring(p.x, p.y, "rgba(28,26,23,.6)", 80);
-    }
-
-    function damageEnemy(dmg, push, weight) {
-      if (state.mode !== "fight") return;
-      state.ehp = clamp(state.ehp - dmg, 0, 100);
-      if (push) pushEnemy(push);
-      state.shake = Math.max(state.shake, weight === "light" ? 6 : 11);
-      const p = foePoint();
-      burst(p.x, p.y, "rgba(28,26,23,.7)", weight === "light" ? 10 : 18, 200);
-      foeHitReact(weight || "light");
-      checkEnd();
-    }
-
-    function checkEnd() {
-      if (state.mode !== "fight") return;
-      if (state.ehp <= 0 || state.enemyPos >= 96) {
-        beginVictory(state.enemyPos >= 96 ? "edge" : "hp");
-      } else if (state.php <= 0 || state.playerPos <= 4) {
-        beginDefeat(state.playerPos <= 4 ? "fall" : "hp");
+      const nextPhase = state.eHp <= 36 ? 3 : (state.eHp <= 70 ? 2 : 1);
+      if (nextPhase !== state.phase) {
+        state.phase = nextPhase;
+        phasePill.textContent = nextPhase === 3 ? "拼命" : (nextPhase === 2 ? "猛攻" : "試探");
+        if (state.mode === "fight") {
+          addCallout(nextPhase === 3 ? "趙健拼命反撲！" : "趙健攻勢轉猛！", "#a82921");
+        }
       }
     }
 
-    function beginVictory(kind) {
-      state.mode = "ending";
-      state.endKind = kind;
-      state.enemyState = "fall";
-      state.foeFall = 0;
-      state.heavyWind = null;
-      slowMo(0.7);
-      callout(kind === "edge" ? "「墜台！」" : "「制勝！」", "#a82921");
-      setJudge("制勝高台", "good");
-      hyjAudio.gong();
-      hyjAudio.cheer();
-      setHint("趙健已落下高台。");
-    }
-
-    function finishVictory() {
-      state.mode = "win";
-      const rank = (state.perfects >= 3 && state.php >= 50) ? "宗師" : "高手";
-      state.rank = rank;
-      if (!state.saved) { saveStageClear("02", rank); state.saved = true; }
-      els.endTitle.textContent = "制勝高台";
-      els.endSeal.hidden = false;
-      els.endSeal.textContent = rank;
-      els.endText.textContent = "趙健被逼落高台。完美應對 " + state.perfects + " 次，餘下氣血 " + Math.round(state.php) + "。";
-      els.nextEnd.hidden = false;
-      els.end.classList.add("show");
-      els.nextBtn.classList.remove("is-locked");
-      els.nextBtn.classList.add("ready");
-      setJudge("制勝高台", "good");
-    }
-
-    function beginDefeat(kind) {
-      state.mode = "lose";
-      state.endKind = kind;
-      state.heavyWind = null;
-      els.endTitle.textContent = kind === "fall" ? "墜落高台" : "落敗高台";
-      els.endSeal.hidden = true;
-      els.endText.textContent = kind === "fall" ? "腳下已無木板，身形墜下高台。再戰趙健。" : "氣血已盡，未能守住高台。再戰趙健。";
-      els.nextEnd.hidden = true;
-      els.end.classList.add("show");
-      setJudge(kind === "fall" ? "墜落高台" : "落敗高台", "warn");
-      hyjAudio.boo();
-      setHint("本關落敗。按 R 或「再戰趙健」重新開始。");
-    }
-
-    function clearInputTimers() {
-      Object.keys(tapTimers).forEach(function (k) { clearTimeout(tapTimers[k]); delete tapTimers[k]; });
-      Object.keys(holds).forEach(function (k) { delete holds[k]; });
-      Object.keys(lastTap).forEach(function (k) { delete lastTap[k]; });
-    }
-
-    function resetFight(startNow) {
-      clearInputTimers();
-      Object.assign(state, {
-        mode: startNow ? "fight" : "intro", t: 0, timeScale: 1, slowLeft: 0, hitstop: 0,
-        php: 100, ehp: 100, playerPos: 34, enemyPos: 66, phase: 0, perfects: 0,
-        enemyState: "idle", move: null, moveT: 0, gapT: 0.9, resolved: false, lastMove: "",
-        foeHitT: 0, crouchHeld: false, crouch: 0, air: 0, airHigh: false, airAim: 0,
-        jumpHolding: false, jumpHeldMs: 0, jumpAim: 0,
-        blockSide: null, blockT: 0, blockPerfect: false, dodgeDir: 0, dodgeT: 0, roll: false,
-        hurtT: 0, invuln: 0, counterWindow: 0, counterKind: null,
-        heavyWind: null, chargeKind: null, chargeT: 0, triple: null,
-        camX: 0, camY: 0, camTilt: 0, camZoom: 1, shake: 0, flash: 0,
-        foeLean: 0, foeLunge: 0, foeKnock: 0, foeFall: 0, foeRot: 0,
-        endKind: null, rank: null, saved: false, lastAttack: ""
+    function clearButtonHighlights() {
+      document.querySelectorAll(".btn-ctl").forEach(function (b) {
+        b.classList.remove("prompt-parry", "windup", "charging");
+        const bar = b.querySelector(".charge-bar");
+        if (bar) bar.style.width = "0%";
       });
-      state.cracks = []; state.particles = []; state.rings = []; state.arcs = []; state.callout = null;
-      document.querySelectorAll(".btn-ctl").forEach(function (b) { b.classList.remove("active", "charge", "windup"); });
-      els.end.classList.remove("show");
-      els.intro.classList.toggle("show", !startNow);
-      els.nextBtn.classList.add("is-locked");
-      els.nextBtn.classList.remove("ready");
-      setJudge("對峙中");
-      setHint("看趙健姿勢出招：左虎爪→左擋，右虎爪→右擋；雙拳高舉的重拳不可硬擋，要閃或蹲；橫掃上段要蹲低；壓低掃腿要躍起。");
+    }
+
+    function updateParryPrompt() {
+      const lp = document.querySelector('[data-btn="lpunch"]');
+      const rp = document.querySelector('[data-btn="rpunch"]');
+      if (lp) lp.classList.remove("prompt-parry");
+      if (rp) rp.classList.remove("prompt-parry");
+      if (state.mode !== "fight" || !state.atk || state.atk.resolved) return;
+      if (state.atk.type === "clawL" && lp) lp.classList.add("prompt-parry");
+      if (state.atk.type === "clawR" && rp) rp.classList.add("prompt-parry");
+    }
+
+    // ----- Match Lifecycle & Countdown -----
+    function startCountdown() {
+      if (window.hyjAudio) window.hyjAudio.ensure();
+      stageOverlay.classList.add("hidden");
+      clearButtonHighlights();
+      Object.assign(state, {
+        mode: "countdown",
+        slowMo: 0,
+        hitStop: 0,
+        shake: 0,
+        flash: null,
+        cdTimer: 0,
+        cdStepPlayed: -1,
+        pHp: 100,
+        eHp: 100,
+        pPos: 36,
+        ePos: 64,
+        perfects: 0,
+        counters: 0,
+        combo: 0,
+        airZ: 0,
+        airV: 0,
+        airDir: 0,
+        airDive: 0,
+        crouchTimer: 0,
+        crouchAmount: 0,
+        roll: null,
+        contRollDir: 0,
+        camOffsetX: 0,
+        camRollAngle: 0,
+        heavyWind: null,
+        triple: null,
+        fpAnim: null,
+        phase: 1,
+        enemyPose: "idle",
+        enemyHitTimer: 0,
+        enemyRecoil: 0,
+        openTimer: 0,
+        openReason: "",
+        nextAtkTimer: 0.85,
+        atkSeqIdx: 0,
+        atk: null,
+        fallAnim: null,
+        cracks: [],
+        sparks: [],
+        callouts: []
+      });
+      phasePill.textContent = "試探";
+      setJudge("備戰中", "");
+      setCoach("雙手就位，聽鼓聲倒數開戰！", "");
       syncHud();
     }
 
-    function pickMove() {
-      const pool = state.phase === 0
-        ? ["leftClaw", "rightClaw", "leftClaw", "rightClaw", "heavy", "doubleClaw", "sweep"]
-        : state.phase === 1
-          ? ["leftClaw", "rightClaw", "heavy", "doubleClaw", "sweep", "heavy", "doubleClaw"]
-          : ["leftClaw", "rightClaw", "heavy", "doubleClaw", "sweep", "heavy", "sweep", "doubleClaw"];
-      let choice = pool[Math.floor(Math.random() * pool.length)];
-      if (choice === state.lastMove) choice = pool[(pool.indexOf(choice) + 1 + Math.floor(Math.random() * 3)) % pool.length];
-      return MOVES[choice];
-    }
+    function finishMatch(victory, reason) {
+      state.mode = victory ? "victory" : "defeat";
+      state.atk = null;
+      state.heavyWind = null;
+      state.triple = null;
+      state.contRollDir = 0;
+      clearButtonHighlights();
 
-    function startTelegraph(forced) {
-      state.move = forced ? MOVES[forced] : pickMove();
-      state.lastMove = state.move.id;
-      if (state.move.id === "doubleClaw") state.doubleSide = Math.random() < 0.5 ? "clawL" : "clawR";
-      state.enemyState = "telegraph";
-      state.moveT = 0;
-      state.windup = PHASES[state.phase].windup;
-      state.resolved = false;
-      state.counterWindow = 0;
-      state.foeHitT = 0;
-      setJudge(state.move.name, state.move.id === "heavy" ? "warn" : "");
-      setHint(state.move.hint);
-      hyjAudio.whoosh();
-    }
-
-    function telegraphProgress() {
-      if (state.enemyState !== "telegraph") return 0;
-      return clamp(state.moveT / state.windup, 0, 1);
-    }
-
-    function inPerfectWindow() {
-      const p = telegraphProgress();
-      return state.enemyState === "telegraph" && p >= 0.62 && p <= 1.0;
-    }
-
-    function openCounter(kind, seconds) {
-      state.counterWindow = seconds;
-      state.counterMax = seconds;
-      state.counterKind = kind;
-      state.enemyState = "stagger";
-      state.moveT = 0;
-    }
-
-    function foeRecover() {
-      if (state.enemyState !== "stagger") { state.enemyState = "recover"; state.moveT = 0; }
-    }
-
-    function resolveStrike() {
-      if (state.resolved || !state.move) return;
-      state.resolved = true;
-      const m = state.move;
-
-      if (m.id === "leftClaw" || m.id === "rightClaw") {
-        const side = m.id === "leftClaw" ? "left" : "right";
-        const away = side === "left" ? 1 : -1;
-        if (state.blockSide === side && state.blockT > 0) {
-          if (state.blockPerfect) successParry(); else normalBlock();
-          return;
+      if (victory) {
+        const rank = (state.perfects >= 2 || state.pHp >= 65) ? "宗師" : "高手";
+        if (window.HYJ && window.HYJ.saveStageClear) {
+          window.HYJ.saveStageClear("02", rank);
         }
-        if (state.dodgeDir === away && state.dodgeT > 0) { successDodge(); return; }
-        if (state.dodgeT > 0 && state.roll) { successDodge(); return; }
-        if (state.invuln > 0) { successDodge(); return; }
-        damagePlayer(8, 7);
-        if (state.mode === "fight") setJudge("中爪", "warn");
-        foeRecover();
-        return;
-      }
-      if (m.id === "heavy") {
-        if (state.dodgeT > 0 || state.invuln > 0) { successDodge(true); return; }
-        if (state.crouchHeld) {
-          state.invuln = 0.2;
-          openCounter("crouch", 1.3);
-          setJudge("蹲低卸力", "good");
-          callout("「卸力！」", "#9a7332");
-          setHint("重拳從頭上掠過。趁趙健門戶大開，出拳或腳追擊。");
-          hyjAudio.whoosh();
-          return;
-        }
-        if (state.blockT > 0) {
-          damagePlayer(6, 14);
-          if (state.mode === "fight") { setJudge("震飛！", "warn"); callout("「震飛！」", "#8a5a22"); }
-          setHint("重擊不可硬擋，已被震飛推向崖邊。下次改用閃避或蹲低。");
-          foeRecover();
-          return;
-        }
-        damagePlayer(14, 12);
-        if (state.mode === "fight") setJudge("重拳命中", "warn");
-        foeRecover();
-        return;
-      }
-      if (m.id === "doubleClaw") {
-        if (state.crouchHeld) {
-          notePerfect();
-          openCounter("crouch", 1.4);
-          slowMo(0.42);
-          callout("「下盤破綻！」", "#9a7332");
-          setJudge("下盤破綻！", "good");
-          setHint("雙爪從頭上掃空！蹲低中按拳或腳，破綻反擊下盤。");
-          hyjAudio.perfect();
-          burst(480, 360, "rgba(196,164,106,.9)", 16, 140);
-          return;
-        }
-        if ((state.dodgeT > 0 && state.roll) || state.invuln > 0) { successDodge(); return; }
-        damagePlayer(12, 8);
-        if (state.mode === "fight") setJudge("雙爪命中", "warn");
-        foeRecover();
-        return;
-      }
-      if (m.id === "sweep") {
-        if (state.air > 0) {
-          openCounter("air", 1.3);
-          setJudge("躍過低掃", "good");
-          callout("「躍起！」", "#9a7332");
-          setHint("已躍過低掃！空中按拳或腳，下劈破板或凌空飛踢。");
-          hyjAudio.whoosh();
-          return;
-        }
-        damagePlayer(10, 9);
-        if (state.mode === "fight") setJudge("低掃命中", "warn");
-        foeRecover();
-      }
-    }
-
-    function successParry() {
-      notePerfect();
-      openCounter("stagger", 1.4);
-      slowMo(0.5);
-      callout("「化勁！」", "#a82921");
-      setJudge("完美化勁", "good");
-      setHint("完美化勁！趙健門戶大開，立刻出拳或腳反擊。");
-      hyjAudio.perfect();
-      addArc("block", state.blockSide || "left");
-      pushEnemy(3);
-      state.invuln = 0.25;
-    }
-
-    function normalBlock() {
-      openCounter("stagger", 1.1);
-      setJudge("架住虎爪", "good");
-      callout("「架住」", "#5c5346");
-      setHint("擋住了，但不是光圈正中。仍可趁隙補上一擊。");
-      hyjAudio.thud();
-      addArc("block", state.blockSide || "left");
-      state.invuln = 0.15;
-    }
-
-    function successDodge(big) {
-      openCounter("stagger", big || state.roll ? 1.35 : 1.15);
-      setJudge(state.roll ? "跳滾閃" : "側身閃過", "good");
-      setHint("閃過了！趙健揮空、門戶大開，把握反擊。");
-      hyjAudio.whoosh();
-      if (big || state.roll) { notePerfect(); slowMo(0.3); callout("「閃過！」", "#9a7332"); }
-    }
-
-    function busyOffense() { return !!state.heavyWind || !!state.triple; }
-
-    function strikeEnemy(kind) {
-      if (state.mode !== "fight") return;
-      const airborne = state.air > 0;
-      const crouched = state.crouchHeld;
-      const windowOpen = state.counterWindow > 0 && state.enemyState === "stagger";
-      state.lastAttack = kind;
-
-      if (airborne) {
-        const isKick = kind.indexOf("kick") >= 0 || kind === "airKick";
-        notePerfect();
-        slowMo(0.48);
-        callout(isKick ? "「凌空飛踢！」" : "「下劈破板！」", "#a82921");
-        setJudge(isKick ? "凌空飛踢" : "下劈破板", "good");
-        addArc(isKick ? "kick" : "chop", "center");
-        state.cracks.push({ x: 470 + Math.random() * 40, y: 455, life: 2.4 });
-        state.counterWindow = 0;
-        state.air = Math.min(state.air, 0.2);
-        hyjAudio.thud();
-        hyjAudio.drum();
-        damageEnemy(isKick ? 16 : 18, 11, "finisher");
-        setHint("空中壓制得手，木板迸裂。繼續看趙健下一招。");
-        return;
-      }
-
-      if (crouched && windowOpen) {
-        notePerfect();
-        slowMo(0.46);
-        const isKick = kind.indexOf("kick") >= 0;
-        callout(isKick ? "「掃腿破下盤！」" : "「破綻反擊！」", "#a82921");
-        setJudge("破綻反擊", "good");
-        addArc(isKick ? "kick" : "punch", "center");
-        state.counterWindow = 0;
-        hyjAudio.perfect();
-        damageEnemy(18, 9, "heavy");
-        setHint("下盤破綻反擊得手。");
-        return;
-      }
-
-      if (kind === "kickTriple") { startTriple(); return; }
-
-      let dmg = 4, push = 2.2, name = "輕拳", weight = "light";
-      if (kind === "punchHeavy") { dmg = 10; push = 6; name = "重拳"; weight = "heavy"; }
-      if (kind === "kick") { dmg = 5; push = 2.6; name = "快踢"; }
-      if (kind === "kickHeavy") { dmg = 12; push = 7.5; name = "重踹"; weight = "heavy"; }
-      if (kind === "punchFinish") { dmg = 22; push = 13; name = "絕殺拳"; weight = "finisher"; }
-
-      if (windowOpen) { dmg = Math.round(dmg * 1.45); push += 2.5; if (weight === "light") weight = "heavy"; }
-
-      addArc(kind.indexOf("kick") >= 0 ? "kick" : "punch", kind === "punchFinish" ? "center" : "right");
-      if (kind === "punchFinish") {
-        slowMo(0.5);
-        callout("「絕殺拳！」", "#a82921");
-        setJudge(name, "good");
-        hyjAudio.perfect();
+        refreshNextUnlock();
+        playGong();
+        ovTitle.textContent = "勝出・制伏趙健";
+        ovStamp.style.display = "inline-block";
+        ovStamp.textContent = rank;
+        ovDesc.textContent = reason + "（剩餘氣血 " + Math.round(state.pHp) + "、完美化勁 " + state.perfects + " 次、破綻反擊 " + state.counters + " 次）";
+        ovRules.style.display = "none";
+        ovBtns.innerHTML =
+          '<button class="overlay-btn" id="btnAgain" type="button">再戰趙健</button>' +
+          '<a class="overlay-btn primary" href="stage03.html">下一關：03 雨中擂台</a>' +
+          '<a class="overlay-btn" href="index.html">回首頁</a>';
+        document.getElementById("btnAgain").addEventListener("click", startCountdown);
+        setJudge("通關・" + rank, "good");
+        setCoach("已擊敗趙健並寫入通關印記！", "good");
       } else {
-        setJudge(name, weight === "heavy" ? "good" : "");
-        hyjAudio.thud();
-      }
-      if (windowOpen) state.counterWindow = Math.max(0, state.counterWindow - 0.3);
-      damageEnemy(dmg, push, weight);
-    }
-
-    function startTriple() {
-      state.triple = { i: 0, t: 0 };
-      slowMo(0.35);
-      callout("「三連踢！」", "#a82921");
-      setJudge("三連踢", "good");
-      hyjAudio.perfect();
-    }
-
-    function updateTriple(dt) {
-      if (!state.triple) return;
-      const tr = state.triple;
-      tr.t += dt;
-      const labels = ["上", "中", "下"];
-      while (tr.i < 3 && tr.t >= tr.i * 0.15) {
-        const i = tr.i++;
-        addArc("kick", i === 1 ? "left" : "right");
-        setJudge("三連踢・" + labels[i], "good");
-        if (i === 0) callout("「上・中・下 三連踢！」", "#a82921");
-        hyjAudio.thud();
-        damageEnemy(i === 2 ? 7 : 5, i === 2 ? 5 : 2.8, "finisher");
-        if (state.mode !== "fight") { state.triple = null; return; }
-      }
-      if (tr.i >= 3 && tr.t > 0.5) state.triple = null;
-    }
-
-    function startHeavyWindup(kind) {
-      if (state.mode !== "fight") return;
-      state.heavyWind = { kind: kind, t: 0 };
-      const btn = document.querySelector('[data-act="' + (kind === "kick" ? "kick" : "punch") + '"]');
-      if (btn) btn.classList.add("windup");
-      setJudge("重擊發力中…", "warn");
-      hyjAudio.whoosh();
-    }
-
-    function updateHeavyWindup(dt) {
-      if (!state.heavyWind) return;
-      state.heavyWind.t += dt;
-      if (state.heavyWind.t >= HEAVY_WINDUP) {
-        const kind = state.heavyWind.kind;
-        state.heavyWind = null;
-        document.querySelectorAll(".btn-ctl.windup").forEach(function (b) { b.classList.remove("windup"); });
-        strikeEnemy(kind === "kick" ? "kickHeavy" : "punchHeavy");
-      }
-    }
-
-    function doBlock(side) {
-      if (state.mode === "intro") startMatch();
-      if (state.mode !== "fight") return;
-      state.blockSide = side;
-      state.blockT = 0.5;
-      state.blockPerfect = inPerfectWindow() && state.move && (
-        (side === "left" && state.move.id === "leftClaw") ||
-        (side === "right" && state.move.id === "rightClaw")
-      );
-      addArc("block", side);
-      hyjAudio.whoosh();
-      if (state.enemyState === "strike" && !state.resolved) resolveStrike();
-    }
-
-    function crouchDown() {
-      if (state.mode === "intro") startMatch();
-      if (state.mode !== "fight") return;
-      state.crouchHeld = true;
-      state.air = 0;
-      if (state.enemyState === "strike" && !state.resolved) resolveStrike();
-    }
-    function crouchUp() { state.crouchHeld = false; }
-
-    function doDodge(dir, roll) {
-      if (state.mode === "intro") startMatch();
-      if (state.mode !== "fight") return;
-      state.dodgeDir = dir;
-      state.dodgeT = roll ? 0.72 : 0.5;
-      state.roll = !!roll;
-      state.invuln = Math.max(state.invuln, roll ? 0.55 : 0.3);
-      state.camTilt = dir * (roll ? 0.09 : 0.045);
-      if (roll) setJudge("跳滾閃");
-      hyjAudio.whoosh();
-      if (state.enemyState === "strike" && !state.resolved) resolveStrike();
-    }
-
-    function startJump(high, aim) {
-      if (state.mode === "intro") startMatch();
-      if (state.mode !== "fight") return;
-      state.airDur = high ? 1.05 : 0.56;
-      state.air = state.airDur;
-      state.airHigh = !!high;
-      state.airAim = high ? (aim || 0) : 0;
-      state.crouchHeld = false;
-      if (high) {
-        setJudge(aim < 0 ? "向左上躍" : aim > 0 ? "向右上躍" : "蓄力高跳");
-        if (aim) { state.invuln = Math.max(state.invuln, 0.45); state.dodgeDir = aim; state.dodgeT = 0.45; state.roll = true; }
-      }
-      hyjAudio.whoosh();
-      if (state.enemyState === "strike" && !state.resolved) resolveStrike();
-    }
-
-    function startMatch() {
-      if (state.mode !== "intro") return;
-      state.mode = "fight";
-      els.intro.classList.remove("show");
-      state.gapT = 0.7;
-      hyjAudio.drum();
-      setHint("趙健扎穩鐵馬。看他換成什麼姿勢起手，光圈收攏時再應對。");
-    }
-
-    /* ---------- input state machines ---------- */
-    const holds = {};
-    const lastTap = {};     // 上一次「短按放開」時間
-    const tapTimers = {};   // 等待第二擊的單點計時器
-
-    function btnOf(act) { return document.querySelector('[data-act="' + act + '"]'); }
-
-    function fireSingle(act) {
-      delete tapTimers[act];
-      if (act === "punch" || act === "kick") {
-        if (busyOffense()) return;
-        strikeEnemy(act === "kick" ? "kick" : "punch");
-      } else if (act === "dodgeL" || act === "dodgeR") {
-        // 側身閃已在按下瞬間發動
-      }
-    }
-
-    function press(act) {
-      if (holds[act]) return;
-      const now = performance.now();
-      holds[act] = { t: now, charged: false };
-
-      if (act === "blockL") { doBlock("left"); return; }
-      if (act === "blockR") { doBlock("right"); return; }
-      if (act === "crouch") { crouchDown(); return; }
-
-      if (act === "jump") {
-        if (state.mode === "intro") startMatch();
-        state.jumpHolding = true;
-        state.jumpHeldMs = 0;
-        state.jumpAim = 0;
-        return;
+        if (window.hyjAudio && window.hyjAudio.fail) window.hyjAudio.fail();
+        ovTitle.textContent = "落敗・暫退高台";
+        ovStamp.style.display = "none";
+        ovDesc.textContent = reason + "。記住：虎爪看側點同側拳即刻格擋、重拳連點蹲滾閃、低掃跳起下劈！";
+        ovRules.style.display = "none";
+        ovBtns.innerHTML =
+          '<button class="overlay-btn primary" id="btnAgain" type="button">再戰趙健</button>' +
+          '<a class="overlay-btn" href="index.html">回首頁</a>';
+        document.getElementById("btnAgain").addEventListener("click", startCountdown);
+        setJudge("敗陣", "");
+        setCoach("點擊「再戰趙健」或按 R 立即重試。", "alert");
       }
 
-      if (act === "dodgeL" || act === "dodgeR") {
-        const dir = act === "dodgeL" ? -1 : 1;
-        if (state.jumpHolding) { state.jumpAim = dir; holds[act].aimed = true; setJudge(dir < 0 ? "向左上躍" : "向右上躍"); return; }
-        const dbl = lastTap[act] && (now - lastTap[act] < DOUBLE_WIN);
-        if (dbl) { delete lastTap[act]; holds[act].doubled = true; doDodge(dir, true); }
-        else { doDodge(dir, false); }
-        return;
-      }
-
-      if (act === "punch" || act === "kick") {
-        if (state.mode === "intro") startMatch();
-        if (state.mode !== "fight") return;
-        // 空中：立即下劈／飛踢
-        if (state.air > 0) { holds[act].firedAir = true; strikeEnemy(act === "kick" ? "airKick" : "airPunch"); return; }
-        // 蹲低且破綻開啟：立即破綻反擊
-        if (state.crouchHeld && state.counterWindow > 0 && state.enemyState === "stagger") {
-          holds[act].firedAir = true;
-          strikeEnemy(act === "kick" ? "kick" : "punch");
-          return;
+      setTimeout(function () {
+        if (state.mode === "victory" || state.mode === "defeat") {
+          stageOverlay.classList.remove("hidden");
         }
-        const dbl = (lastTap[act] && (now - lastTap[act] < DOUBLE_WIN)) || tapTimers[act];
-        if (dbl && (now - (lastTap[act] || 0) < DOUBLE_WIN + 40)) {
-          if (tapTimers[act]) { clearTimeout(tapTimers[act]); delete tapTimers[act]; }
-          delete lastTap[act];
-          holds[act].doubled = true;
-          if (!busyOffense()) startHeavyWindup(act);
-          return;
+      }, state.fallAnim ? 650 : 280);
+    }
+
+    // ----- Enemy Attacks -----
+    const ATTACK_DEFS = {
+      clawL: {
+        type: "clawL",
+        side: "left",
+        label: "左虎爪",
+        pose: "clawL",
+        telegraph: 0.86,
+        dmg: 12,
+        push: 7,
+        coach: "趙健左虎爪襲來！速點【左拳 Q】零延遲化勁格擋！"
+      },
+      clawR: {
+        type: "clawR",
+        side: "right",
+        label: "右虎爪",
+        pose: "clawR",
+        telegraph: 0.86,
+        dmg: 12,
+        push: 7,
+        coach: "趙健右虎爪襲來！速點【右拳 I】零延遲化勁格擋！"
+      },
+      heavy: {
+        type: "heavy",
+        side: "center",
+        label: "狂虎重拳",
+        pose: "heavy",
+        telegraph: 1.02,
+        dmg: 20,
+        push: 15,
+        coach: "趙健雙拳高舉【狂虎重拳】！硬擋會震飛，連點【左蹲/右蹲】滾閃或大躍！"
+      },
+      doubleClaw: {
+        type: "doubleClaw",
+        side: "center",
+        label: "橫掃雙爪",
+        pose: "clawR",
+        telegraph: 0.92,
+        dmg: 14,
+        push: 9,
+        coach: "趙健上段【橫掃雙爪】！點【左蹲 S / 右蹲 K】蹲低躲過並反攻下盤！"
+      },
+      sweep: {
+        type: "sweep",
+        side: "center",
+        label: "鐵馬低掃腿",
+        pose: "sweep",
+        telegraph: 0.92,
+        dmg: 13,
+        push: 8,
+        coach: "趙健壓低身形【鐵馬低掃腿】！點【左躍 A / 右躍 J】騰空並空中下劈！"
+      }
+    };
+
+    const SEQ_ORDER = ["clawL", "clawR", "sweep", "doubleClaw", "heavy"];
+
+    function startEnemyAttack(forcedType) {
+      if (state.mode !== "fight") return;
+      let key = forcedType;
+      if (!key) {
+        if (state.atkSeqIdx < SEQ_ORDER.length) {
+          key = SEQ_ORDER[state.atkSeqIdx++];
+        } else {
+          const pool = state.phase === 3
+            ? ["clawL", "clawR", "heavy", "sweep", "doubleClaw", "heavy"]
+            : ["clawL", "clawR", "sweep", "doubleClaw", "heavy"];
+          key = pool[Math.floor(Math.random() * pool.length)];
         }
       }
-    }
-
-    function release(act) {
-      const h = holds[act];
-      if (!h) return;
-      const now = performance.now();
-      const held = now - h.t;
-      delete holds[act];
-      const btn = btnOf(act);
-      if (btn) btn.classList.remove("active", "charge");
-
-      if (act === "crouch") { crouchUp(); return; }
-      if (act === "blockL" || act === "blockR") return;
-
-      if (act === "jump") {
-        state.jumpHolding = false;
-        if (state.mode === "fight") startJump(held >= HOLD_JUMP, state.jumpAim);
-        state.jumpHeldMs = 0;
-        return;
-      }
-
-      if (act === "dodgeL" || act === "dodgeR") {
-        if (!h.aimed && !h.doubled) lastTap[act] = now;
-        return;
-      }
-
-      if (act === "punch" || act === "kick") {
-        if (h.firedAir || h.doubled || h.broken) { state.chargeKind = null; return; }
-        if (held > HOLD_ATK || h.charged) {
-          state.chargeKind = null;
-          state.chargeT = 0;
-          if (state.mode === "fight" && !busyOffense()) {
-            if (state.air > 0) strikeEnemy(act === "kick" ? "airKick" : "airPunch");
-            else strikeEnemy(act === "kick" ? "kickTriple" : "punchFinish");
-          }
-          return;
-        }
-        // 短按：記錄並等待是否有第二擊
-        lastTap[act] = now;
-        if (tapTimers[act]) clearTimeout(tapTimers[act]);
-        tapTimers[act] = setTimeout(function () { fireSingle(act); }, TAP_WAIT);
-      }
-    }
-
-    function bindControls() {
-      document.querySelectorAll("[data-act]").forEach(function (btn) {
-        const act = btn.getAttribute("data-act");
-        btn.addEventListener("pointerdown", function (e) {
-          e.preventDefault();
-          btn.classList.add("active");
-          try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-          press(act);
-        });
-        btn.addEventListener("pointerup", function (e) { e.preventDefault(); release(act); });
-        btn.addEventListener("pointercancel", function () { release(act); });
-        btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-      });
-
-      const keyMap = {
-        KeyA: "dodgeL", ArrowLeft: "dodgeL",
-        KeyD: "dodgeR", ArrowRight: "dodgeR",
-        KeyW: "jump", ArrowUp: "jump", Space: "jump",
-        KeyS: "crouch", ArrowDown: "crouch",
-        KeyQ: "blockL", KeyU: "blockL",
-        KeyE: "blockR", KeyO: "blockR",
-        KeyJ: "punch",
-        KeyK: "kick"
+      const def = ATTACK_DEFS[key] || ATTACK_DEFS.clawL;
+      const speedMult = state.phase === 3 ? 0.86 : (state.phase === 2 ? 0.93 : 1.0);
+      state.atk = {
+        type: def.type,
+        side: def.side,
+        label: def.label,
+        pose: def.pose,
+        telegraph: def.telegraph * speedMult,
+        dmg: def.dmg,
+        push: def.push,
+        t: 0,
+        resolved: false
       };
-      window.addEventListener("keydown", function (e) {
-        if (e.repeat) return;
-        if (e.code === "KeyR") { e.preventDefault(); resetFight(true); return; }
-        const act = keyMap[e.code];
-        if (!act) return;
-        e.preventDefault();
-        const btn = btnOf(act);
-        if (btn) btn.classList.add("active");
-        press(act);
-      });
-      window.addEventListener("keyup", function (e) {
-        const act = keyMap[e.code];
-        if (!act) return;
-        e.preventDefault();
-        release(act);
-      });
-      window.addEventListener("blur", function () {
-        Object.keys(holds).forEach(function (a) { release(a); });
-      });
+      state.enemyPose = def.pose;
+      setCoach(def.coach, "alert");
+      updateParryPrompt();
+      if (window.hyjAudio && window.hyjAudio.whoosh) window.hyjAudio.whoosh();
     }
 
-    function updateHolds() {
-      const now = performance.now();
-      ["punch", "kick"].forEach(function (act) {
-        const h = holds[act];
-        if (!h || h.firedAir || h.doubled || h.broken) return;
-        if (now - h.t > HOLD_ATK && state.mode === "fight" && state.air <= 0) {
-          h.charged = true;
-          if (tapTimers[act]) { clearTimeout(tapTimers[act]); delete tapTimers[act]; }
-          state.chargeKind = act;
-          state.chargeT = (now - h.t) / 1000;
-          const btn = btnOf(act);
-          if (btn) btn.classList.add("charge");
+    function exposeEnemy(duration, reason) {
+      state.openTimer = Math.max(state.openTimer, duration);
+      state.openReason = reason || "破綻大開";
+      state.enemyPose = "open";
+      setCoach(reason + "！趁機出拳腳連擊或重擊！", "good");
+    }
+
+    // ----- Damage & Resolution -----
+    function damageEnemy(dmg, push, style) {
+      if (state.mode !== "fight") return;
+      const bonus = state.openTimer > 0 ? 1.35 : 1.0;
+      const finalDmg = Math.round(dmg * bonus);
+      state.eHp = clamp(state.eHp - finalDmg, 0, 100);
+      state.ePos = clamp(state.ePos + push, 16, 98);
+      state.pPos = clamp(state.pPos + push * 0.28, 8, state.ePos - 14);
+      state.enemyHitTimer = style === "super" ? 0.42 : (style === "heavy" ? 0.34 : 0.24);
+      state.enemyRecoil = style === "super" ? 36 : (style === "heavy" ? 26 : 16);
+      state.enemyPose = "hit";
+      state.hitStop = style === "super" ? 0.085 : (style === "heavy" ? 0.055 : 0.025);
+      state.shake = style === "super" ? 16 : (style === "heavy" ? 11 : 6);
+      state.combo += 1;
+
+      spawnSparks(viewW * 0.5, viewH * 0.46, style === "super" ? "#d93829" : "#2b2621", style === "super" ? 24 : 14);
+      syncHud();
+
+      if (state.ePos >= 95) {
+        state.fallAnim = { who: "enemy", t: 0, dir: 1 };
+        addCallout("逼出高台！", "#a82921");
+        finishMatch(true, "一記猛勢將趙健逼落高台！");
+      } else if (state.eHp <= 0) {
+        addCallout("擊倒趙健！", "#a82921");
+        finishMatch(true, "力克宿敵趙健，氣血歸零！");
+      }
+    }
+
+    function damagePlayer(dmg, push, msg) {
+      if (state.mode !== "fight") return;
+      // Interrupt heavy windup if player was charging a heavy strike!
+      let extraMsg = "";
+      if (state.heavyWind) {
+        state.heavyWind = null;
+        clearButtonHighlights();
+        dmg = Math.round(dmg * 1.35);
+        push = Math.round(push * 1.25);
+        extraMsg = "發力破防！";
+        setJudge("發力破防！", "");
+        addCallout("發力破防！", "#a82921");
+      }
+      state.pHp = clamp(state.pHp - dmg, 0, 100);
+      state.pPos = clamp(state.pPos - push, 2, 86);
+      state.ePos = clamp(state.ePos - push * 0.25, state.pPos + 14, 94);
+      state.combo = 0;
+      state.shake = 13;
+      state.flash = { color: "rgba(168,41,33,0.38)", a: 1 };
+      if (window.hyjAudio && window.hyjAudio.fail) window.hyjAudio.fail();
+      if (!extraMsg && msg) {
+        setJudge(msg, "");
+        addCallout(msg, "#a82921");
+      }
+      syncHud();
+
+      if (state.pPos <= 5) {
+        state.fallAnim = { who: "player", t: 0, dir: -1 };
+        finishMatch(false, "被震退失足跌落高台");
+      } else if (state.pHp <= 0) {
+        finishMatch(false, "氣血耗盡不敵趙健");
+      }
+    }
+
+    function resolveEnemyStrike(atk) {
+      atk.resolved = true;
+      updateParryPrompt();
+
+      const isRolling = !!(state.roll || state.contRollDir !== 0);
+      const isCrouching = state.crouchTimer > 0 || state.crouchAmount > 0.55;
+      const isAirborne = state.airZ > 26;
+
+      if (atk.type === "sweep") {
+        if (isAirborne) {
+          setJudge("凌空避掃！", "good");
+          exposeEnemy(1.1, "趙健掃空露出破綻");
+          if (window.hyjAudio && window.hyjAudio.jump) window.hyjAudio.jump();
+          return;
+        }
+        damagePlayer(atk.dmg, atk.push, "中低掃腿！");
+        return;
+      }
+
+      if (atk.type === "doubleClaw") {
+        if (isCrouching || isRolling) {
+          state.counters += 1;
+          setJudge("下盤破綻！", "good");
+          addCallout("蹲閃雙爪・下盤破綻！", "#a87523");
+          exposeEnemy(1.35, "下盤破綻大開");
+          if (window.hyjAudio && window.hyjAudio.perfect) window.hyjAudio.perfect();
+          return;
+        }
+        damagePlayer(atk.dmg, atk.push, "中橫掃雙爪！");
+        return;
+      }
+
+      if (atk.type === "heavy") {
+        if (isRolling || (isAirborne && state.airDir !== 0)) {
+          state.perfects += 1;
+          setJudge("滾閃破重拳！", "good");
+          addCallout("滾閃避開狂虎重拳！", "#a87523");
+          exposeEnemy(1.4, "趙健重拳揮空");
+          if (window.hyjAudio && window.hyjAudio.perfect) window.hyjAudio.perfect();
+          return;
+        }
+        damagePlayer(atk.dmg, atk.push, "重拳正面命中！");
+        return;
+      }
+
+      // clawL / clawR
+      if (isRolling) {
+        setJudge("滾閃避爪", "good");
+        exposeEnemy(0.85, "閃過虎爪");
+        return;
+      }
+      damagePlayer(atk.dmg, atk.push, "中虎爪！");
+    }
+
+    // ----- Player Combat Actions -----
+    function doContextBlock(side, viaKick) {
+      const atk = state.atk;
+      if (!atk || atk.resolved) return false;
+
+      // Heavy punch: blocking gets knocked back!
+      if (atk.type === "heavy") {
+        atk.resolved = true;
+        updateParryPrompt();
+        triggerFP("guard", side, "block", 0.34, 0);
+        setJudge("震飛！", "");
+        addCallout("重拳硬擋被震飛！", "#a82921");
+        damagePlayer(10, 14, "震飛！");
+        return true;
+      }
+
+      // Matching clawL / clawR
+      const matches = (atk.type === "clawL" && side === "left") || (atk.type === "clawR" && side === "right");
+      if (matches) {
+        atk.resolved = true;
+        updateParryPrompt();
+        const inSweet = atk.t >= atk.telegraph - 0.36 && atk.t <= atk.telegraph + 0.14;
+        triggerFP(viaKick ? "kick" : "guard", side, inSweet ? "parry" : "block", 0.34, 0);
+        const sx = side === "left" ? viewW * 0.34 : viewW * 0.66;
+        spawnSparks(sx, viewH * 0.48, inSweet ? "#d93829" : "#2b2621", inSweet ? 22 : 12);
+
+        if (inSweet) {
+          state.perfects += 1;
+          state.slowMo = 0.32;
+          state.shake = 9;
+          state.flash = { color: "rgba(255,248,232,0.5)", a: 1 };
+          setJudge("完美化勁", "good");
+          addCallout("完美化勁！", "#a82921");
+          exposeEnemy(1.45, "完美化勁破招");
+          if (window.hyjAudio && window.hyjAudio.perfect) window.hyjAudio.perfect();
+        } else {
+          setJudge("架住虎爪", "warn");
+          addCallout("架住虎爪", "#4a433b");
+          exposeEnemy(0.85, "架招震開");
+          if (window.hyjAudio && window.hyjAudio.thud) window.hyjAudio.thud();
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function executeStrike(kind, side, tier) {
+      if (state.mode !== "fight") return;
+      const crouchedCounter = (state.crouchTimer > 0 || state.crouchAmount > 0.45) && state.openTimer > 0;
+
+      if (kind === "punch") {
+        if (tier === "dive") {
+          state.airDive = 1;
+          state.airV = -900;
+          triggerFP("fist", side, "dive", 0.34, 0);
+          state.cracks.push({ xRatio: 0.44 + Math.random() * 0.12, yRatio: 0.72 + Math.random() * 0.08, a: 0.9 });
+          if (state.cracks.length > 6) state.cracks.shift();
+          setJudge("下劈破板！", "good");
+          addCallout("下劈破板！", "#a82921");
+          if (window.hyjAudio && window.hyjAudio.thud) window.hyjAudio.thud();
+          damageEnemy(14, 8, "heavy");
+          return;
+        }
+        if (tier === "super") {
+          state.slowMo = 0.28;
+          triggerFP("fist", side, "super", 0.44, 0);
+          setJudge("絕殺拳！", "good");
+          addCallout("「絕殺拳！」", "#a82921");
+          playGong();
+          damageEnemy(22, 13, "super");
+          return;
+        }
+        if (tier === "heavy") {
+          triggerFP("fist", side, "heavy", 0.34, 0);
+          setJudge("重拳命中", "good");
+          addCallout("重拳！", "#a82921");
+          if (window.hyjAudio && window.hyjAudio.thud) window.hyjAudio.thud();
+          damageEnemy(14, 8.5, "heavy");
+          return;
+        }
+        // light punch
+        triggerFP("fist", side, "light", 0.24, 0);
+        if (crouchedCounter) {
+          state.counters += 1;
+          setJudge("破綻反擊", "good");
+          addCallout("蹲身破綻反擊！", "#a87523");
+          if (window.hyjAudio && window.hyjAudio.perfect) window.hyjAudio.perfect();
+          damageEnemy(11, 6, "heavy");
+        } else {
+          setJudge(side === "left" ? "左輕拳" : "右輕拳", "");
+          if (window.hyjAudio && window.hyjAudio.whoosh) window.hyjAudio.whoosh();
+          damageEnemy(5, 2.6, "light");
+        }
+      } else {
+        // kick
+        if (tier === "dive") {
+          state.airDive = 1;
+          state.airV = -860;
+          triggerFP("kick", side, "dive", 0.34, -0.15);
+          setJudge("凌空飛踢！", "good");
+          addCallout("凌空飛踢！", "#a82921");
+          if (window.hyjAudio && window.hyjAudio.thud) window.hyjAudio.thud();
+          damageEnemy(13, 10, "heavy");
+          return;
+        }
+        if (tier === "triple") {
+          state.triple = { side: side, t: 0, i: 0 };
+          setJudge("三連踢！", "good");
+          addCallout("「下・中・上 三連踢！」", "#a82921");
+          return;
+        }
+        if (tier === "heavy") {
+          triggerFP("kick", side, "heavy", 0.34, 0.05);
+          setJudge("重踹擊退", "good");
+          addCallout("重踹！", "#a82921");
+          if (window.hyjAudio && window.hyjAudio.thud) window.hyjAudio.thud();
+          damageEnemy(13, 11, "heavy");
+          return;
+        }
+        // light kick
+        triggerFP("kick", side, "light", 0.25, 0);
+        if (crouchedCounter) {
+          state.counters += 1;
+          setJudge("下盤反擊", "good");
+          addCallout("破綻掃踢！", "#a87523");
+          if (window.hyjAudio && window.hyjAudio.perfect) window.hyjAudio.perfect();
+          damageEnemy(11, 7, "heavy");
+        } else {
+          setJudge(side === "left" ? "左快踢" : "右快踢", "");
+          if (window.hyjAudio && window.hyjAudio.whoosh) window.hyjAudio.whoosh();
+          damageEnemy(5, 3.4, "light");
+        }
+      }
+    }
+
+    function startHeavyWindup(kind, side, btnId) {
+      if (state.mode !== "fight") return;
+      state.heavyWind = { kind: kind, side: side, t: 0, btnId: btnId };
+      const el = document.querySelector('[data-btn="' + btnId + '"]');
+      if (el) el.classList.add("windup");
+      setJudge("重擊發力中…", "warn");
+      setCoach("重擊蓄力發力中（中途被擊中會破防受傷）！", "alert");
+      if (window.hyjAudio && window.hyjAudio.whoosh) window.hyjAudio.whoosh();
+    }
+
+    function doJump(side, tier) {
+      if (state.mode !== "fight") return;
+      if (state.airZ > 6) return;
+      state.crouchTimer = 0;
+      state.roll = null;
+      if (tier === "leap") {
+        state.airV = 640;
+        state.airDir = side === "left" ? -1 : 1;
+        state.pPos = clamp(state.pPos + state.airDir * 9, 8, state.ePos - 10);
+        setJudge(side === "left" ? "向左空中大躍" : "向右空中大躍", "good");
+        addCallout(side === "left" ? "向左蓄力大躍！" : "向右蓄力大躍！", "#4a433b");
+      } else if (tier === "high") {
+        state.airV = 590;
+        state.airDir = 0;
+        setJudge("騰空跳高", "good");
+      } else {
+        state.airV = 440;
+        state.airDir = 0;
+        setJudge("小跳躍", "");
+      }
+      if (window.hyjAudio && window.hyjAudio.jump) window.hyjAudio.jump();
+      syncHud();
+    }
+
+    function doCrouch(side, tier) {
+      if (state.mode !== "fight") return;
+      if (state.airZ > 10) return;
+      const dir = side === "left" ? -1 : 1;
+      if (tier === "roll") {
+        state.roll = { dir: dir, t: 0, dur: 0.36, continuous: false };
+        state.crouchTimer = 0.28;
+        state.pPos = clamp(state.pPos + dir * 8, 8, state.ePos - 10);
+        setJudge(dir < 0 ? "向左滾閃" : "向右滾閃", "good");
+        addCallout(dir < 0 ? "向左滾閃！" : "向右滾閃！", "#4a433b");
+        if (window.hyjAudio && window.hyjAudio.whoosh) window.hyjAudio.whoosh();
+        syncHud();
+      } else {
+        state.crouchTimer = 0.68;
+        setJudge("下潛蹲低", "");
+      }
+    }
+
+    // ----- 3-Tier Input State Machine (Pointer + Keyboard unified) -----
+    const BUTTON_META = {
+      lpunch:  { kind: "punch",  side: "left",  key: "q" },
+      lkick:   { kind: "kick",   side: "left",  key: "w" },
+      ljump:   { kind: "jump",   side: "left",  key: "a" },
+      lcrouch: { kind: "crouch", side: "left",  key: "s" },
+      rpunch:  { kind: "punch",  side: "right", key: "i" },
+      rkick:   { kind: "kick",   side: "right", key: "o" },
+      rjump:   { kind: "jump",   side: "right", key: "j" },
+      rcrouch: { kind: "crouch", side: "right", key: "k" }
+    };
+
+    const btnStates = {};
+    Object.keys(BUTTON_META).forEach(function (id) {
+      btnStates[id] = {
+        down: false,
+        downAt: 0,
+        holdFired: false,
+        holdTimer: null,
+        tapTimer: null,
+        pendingSingle: false,
+        consumedOnDown: false
+      };
+    });
+
+    function onBtnDown(id) {
+      const meta = BUTTON_META[id];
+      const st = btnStates[id];
+      if (!meta || st.down) return;
+      if (state.mode === "intro") { startCountdown(); return; }
+      if (state.mode !== "fight") return;
+
+      st.down = true;
+      st.downAt = performance.now();
+      st.holdFired = false;
+      st.consumedOnDown = false;
+
+      const el = document.querySelector('[data-btn="' + id + '"]');
+      if (el) el.classList.add("active");
+
+      // 1) Airborne instant aerial strike!
+      if ((meta.kind === "punch" || meta.kind === "kick") && state.airZ > 6) {
+        st.consumedOnDown = true;
+        clearTimeout(st.tapTimer);
+        st.pendingSingle = false;
+        executeStrike(meta.kind, meta.side, "dive");
+        return;
+      }
+
+      // 2) Context-Smart Zero-Delay Block when enemy attack is active!
+      if ((meta.kind === "punch" || meta.kind === "kick") && state.atk && !state.atk.resolved && state.atk.t >= 0.06) {
+        const blocked = doContextBlock(meta.side, meta.kind === "kick");
+        if (blocked) {
+          st.consumedOnDown = true;
+          clearTimeout(st.tapTimer);
+          st.pendingSingle = false;
+          return;
+        }
+      }
+
+      // 3) Double-tap detection
+      if (st.pendingSingle) {
+        clearTimeout(st.tapTimer);
+        st.pendingSingle = false;
+        st.consumedOnDown = true;
+        if (meta.kind === "punch" || meta.kind === "kick") {
+          startHeavyWindup(meta.kind, meta.side, id);
+        } else if (meta.kind === "jump") {
+          doJump(meta.side, "high");
+        } else if (meta.kind === "crouch") {
+          doCrouch(meta.side, "roll");
+        }
+        return;
+      }
+
+      // 4) Start Hold timer (>260ms)
+      clearTimeout(st.holdTimer);
+      st.holdTimer = setTimeout(function () {
+        if (!st.down || state.mode !== "fight") return;
+        st.holdFired = true;
+        if (el) el.classList.add("charging");
+        if (meta.kind === "crouch") {
+          // Continuous roll while held!
+          state.contRollDir = meta.side === "left" ? -1 : 1;
+          setJudge(state.contRollDir < 0 ? "向左連續翻滾" : "向右連續翻滾", "good");
+          addCallout("連續翻滾拉開距離！", "#4a433b");
+          if (window.hyjAudio && window.hyjAudio.whoosh) window.hyjAudio.whoosh();
+        } else if (meta.kind === "punch") {
+          setJudge("蓄力絕殺拳…", "warn");
+        } else if (meta.kind === "kick") {
+          setJudge("蓄力三連踢…", "warn");
+        } else if (meta.kind === "jump") {
+          setJudge("蓄力大躍…", "warn");
+        }
+      }, HOLD_MS);
+    }
+
+    function onBtnUp(id) {
+      const meta = BUTTON_META[id];
+      const st = btnStates[id];
+      if (!meta || !st.down) return;
+      st.down = false;
+      clearTimeout(st.holdTimer);
+
+      const el = document.querySelector('[data-btn="' + id + '"]');
+      if (el) {
+        el.classList.remove("active", "charging");
+        const bar = el.querySelector(".charge-bar");
+        if (bar) bar.style.width = "0%";
+      }
+
+      if (st.consumedOnDown || state.mode !== "fight") return;
+
+      if (st.holdFired) {
+        st.holdFired = false;
+        if (meta.kind === "crouch") {
+          state.contRollDir = 0;
+          return;
+        }
+        if (meta.kind === "punch") {
+          executeStrike("punch", meta.side, "super");
+        } else if (meta.kind === "kick") {
+          executeStrike("kick", meta.side, "triple");
+        } else if (meta.kind === "jump") {
+          doJump(meta.side, "leap");
+        }
+        return;
+      }
+
+      // Schedule single-tap after DOUBLE_TAP_MS window
+      st.pendingSingle = true;
+      clearTimeout(st.tapTimer);
+      st.tapTimer = setTimeout(function () {
+        st.pendingSingle = false;
+        if (state.mode !== "fight") return;
+        if (meta.kind === "punch") {
+          executeStrike("punch", meta.side, "light");
+        } else if (meta.kind === "kick") {
+          executeStrike("kick", meta.side, "light");
+        } else if (meta.kind === "jump") {
+          doJump(meta.side, "small");
+        } else if (meta.kind === "crouch") {
+          doCrouch(meta.side, "normal");
+        }
+      }, DOUBLE_TAP_MS);
+    }
+
+    // Bind pointer events on all 8 buttons
+    document.querySelectorAll(".btn-ctl").forEach(function (el) {
+      const id = el.getAttribute("data-btn");
+      el.addEventListener("pointerdown", function (ev) {
+        ev.preventDefault();
+        onBtnDown(id);
+      });
+      el.addEventListener("pointerup", function (ev) {
+        ev.preventDefault();
+        onBtnUp(id);
+      });
+      el.addEventListener("pointercancel", function () { onBtnUp(id); });
+      el.addEventListener("pointerleave", function () {
+        if (btnStates[id] && btnStates[id].down && BUTTON_META[id].kind !== "crouch") {
+          // keep hold smooth only if pointer captured; otherwise release
+          onBtnUp(id);
         }
       });
-      if (state.jumpHolding && holds.jump) state.jumpHeldMs = now - holds.jump.t;
-    }
+    });
 
-    /* ---------- simulation ---------- */
-    function update(dtReal) {
-      updateHolds();
-      if (state.hitstop > 0) {
-        state.hitstop -= dtReal;
-        syncHud();
-        return; // 頓幀
+    // Keyboard mapping: Q W A S (left) / I O J K (right) + R retry
+    const KEY_TO_BTN = {};
+    Object.keys(BUTTON_META).forEach(function (id) {
+      KEY_TO_BTN[BUTTON_META[id].key] = id;
+    });
+
+    window.addEventListener("keydown", function (ev) {
+      if (ev.repeat) return;
+      const k = ev.key.toLowerCase();
+      if (k === "r") {
+        startCountdown();
+        return;
       }
-      if (state.slowLeft > 0) {
-        state.slowLeft -= dtReal;
-        state.timeScale = 0.28;
-        if (state.slowLeft <= 0) state.timeScale = 1;
-      } else {
-        state.timeScale = lerp(state.timeScale, 1, 0.2);
+      if (KEY_TO_BTN[k]) {
+        ev.preventDefault();
+        onBtnDown(KEY_TO_BTN[k]);
       }
-      const dt = dtReal * state.timeScale;
+    });
+
+    window.addEventListener("keyup", function (ev) {
+      const k = ev.key.toLowerCase();
+      if (KEY_TO_BTN[k]) {
+        ev.preventDefault();
+        onBtnUp(KEY_TO_BTN[k]);
+      }
+    });
+
+    btnStart.addEventListener("click", startCountdown);
+    btnRetryTop.addEventListener("click", startCountdown);
+
+    // ----- Main Loop -----
+    function update(rawDt) {
+      const dt = Math.min(rawDt, 0.05);
       state.t += dt;
 
-      state.blockT = Math.max(0, state.blockT - dtReal);
-      if (state.blockT <= 0) state.blockSide = null;
-      state.dodgeT = Math.max(0, state.dodgeT - dtReal);
-      if (state.dodgeT <= 0 && state.air <= 0) { state.dodgeDir = 0; state.roll = false; }
-      state.crouch = lerp(state.crouch, state.crouchHeld ? 1 : 0, 1 - Math.pow(0.0005, dtReal));
-      state.air = Math.max(0, state.air - dtReal);
-      state.hurtT = Math.max(0, state.hurtT - dtReal);
-      state.invuln = Math.max(0, state.invuln - dtReal);
-      state.foeHitT = Math.max(0, state.foeHitT - dtReal);
-      state.flash = Math.max(0, state.flash - dtReal);
-      state.shake = Math.max(0, state.shake - dtReal * 18);
-      state.foeKnock = lerp(state.foeKnock, 0, 1 - Math.pow(0.12, dtReal));
-      if (state.counterWindow > 0) {
-        state.counterWindow = Math.max(0, state.counterWindow - dt);
+      // Update charge progress bars on held buttons
+      const now = performance.now();
+      Object.keys(BUTTON_META).forEach(function (id) {
+        const st = btnStates[id];
+        if (st.down && !st.consumedOnDown) {
+          const el = document.querySelector('[data-btn="' + id + '"]');
+          const bar = el ? el.querySelector(".charge-bar") : null;
+          if (bar) {
+            const pct = clamp(((now - st.downAt) / HOLD_MS) * 100, 0, 100);
+            bar.style.width = pct + "%";
+          }
+        }
+      });
+
+      if (state.mode === "countdown") {
+        state.cdTimer += dt;
+        const stepIdx = state.cdTimer < COUNTDOWN_STEP ? 0
+          : (state.cdTimer < COUNTDOWN_STEP * 2 ? 1
+          : (state.cdTimer < COUNTDOWN_STEP * 3 ? 2 : 3));
+        if (stepIdx !== state.cdStepPlayed) {
+          state.cdStepPlayed = stepIdx;
+          if (stepIdx < 3) {
+            if (window.hyjAudio && window.hyjAudio.drum) window.hyjAudio.drum();
+            setJudge(["參", "貳", "壹"][stepIdx], "warn");
+          } else {
+            playGong();
+            setJudge("開戰！", "good");
+            setCoach("開戰！看清趙健姿態，以左／右半身見招拆招！", "");
+          }
+        }
+        if (state.cdTimer >= COUNTDOWN_TOTAL) {
+          state.mode = "fight";
+          state.nextAtkTimer = 0.72;
+        }
+        return;
       }
 
-      updateHeavyWindup(dtReal);
-      updateTriple(dtReal);
-
-      if (state.callout) { state.callout.life -= dtReal; if (state.callout.life <= 0) state.callout = null; }
-      state.arcs.forEach(function (a) { a.life -= dtReal; });
-      state.arcs = state.arcs.filter(function (a) { return a.life > 0; });
-      state.rings.forEach(function (r) { r.life -= dtReal; });
-      state.rings = state.rings.filter(function (r) { return r.life > 0; });
-      state.particles.forEach(function (p) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 280 * dt; });
-      state.particles = state.particles.filter(function (p) { return p.life > 0; });
-      state.cracks.forEach(function (c) { c.life -= dtReal; });
-      state.cracks = state.cracks.filter(function (c) { return c.life > 0; });
-
-      const targetTilt = state.dodgeT > 0 ? state.dodgeDir * (state.roll ? 0.07 : 0.045) : 0;
-      state.camTilt = lerp(state.camTilt, targetTilt, 0.18);
-      let targetY = state.crouch * 52;
-      if (state.air > 0) {
-        const prog = 1 - state.air / state.airDur;
-        targetY = -Math.sin(prog * Math.PI) * (state.airHigh ? 70 : 42);
+      if (state.hitStop > 0) {
+        state.hitStop -= dt;
+        return;
       }
-      state.camY = lerp(state.camY, targetY, 0.2);
-      let targetX = state.dodgeT > 0 ? -state.dodgeDir * (state.roll ? 40 : 26) : 0;
-      if (state.air > 0 && state.airAim) targetX = -state.airAim * 46;
-      state.camX = lerp(state.camX, targetX, 0.16);
-      state.camZoom = lerp(state.camZoom, state.slowLeft > 0 ? 1.055 : 1, 0.12);
 
-      if (state.mode === "fight") {
-        if (state.enemyState === "idle") {
-          state.gapT -= dt;
-          if (state.gapT <= 0) startTelegraph();
-        } else if (state.enemyState === "telegraph") {
-          state.moveT += dt;
-          if (state.moveT >= state.windup) {
-            state.enemyState = "strike";
-            state.moveT = 0;
-            resolveStrike();
-          }
-        } else if (state.enemyState === "strike") {
-          state.moveT += dt;
-          if (state.moveT >= 0.24 && state.enemyState === "strike") { state.enemyState = "recover"; state.moveT = 0; }
-        } else if (state.enemyState === "recover" || state.enemyState === "stagger") {
-          state.moveT += dt;
-          if (state.enemyState === "stagger") {
-            if (state.counterWindow <= 0 && state.foeHitT <= 0) {
-              state.enemyState = "idle"; state.gapT = 0.3; state.move = null; state.counterKind = null;
-              setJudge("對峙中");
-            }
-          } else if (state.moveT >= PHASES[state.phase].gap && state.foeHitT <= 0) {
-            state.enemyState = "idle"; state.gapT = 0.25; state.move = null;
-            setJudge("對峙中");
-          }
+      const simDt = state.slowMo > 0 ? dt * 0.34 : dt;
+      if (state.slowMo > 0) state.slowMo = Math.max(0, state.slowMo - dt);
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 36);
+      if (state.flash) {
+        state.flash.a -= dt * 2.8;
+        if (state.flash.a <= 0) state.flash = null;
+      }
+
+      // Sparks & callouts
+      for (let i = state.sparks.length - 1; i >= 0; i--) {
+        const sp = state.sparks[i];
+        sp.life += simDt;
+        sp.x += sp.vx * simDt;
+        sp.y += sp.vy * simDt;
+        sp.vy += 420 * simDt;
+        sp.a = Math.max(0, 1 - sp.life / sp.maxLife);
+        if (sp.life >= sp.maxLife) state.sparks.splice(i, 1);
+      }
+      for (let i = state.callouts.length - 1; i >= 0; i--) {
+        const c = state.callouts[i];
+        c.t += dt;
+        c.yOff = -c.t * 28;
+        if (c.t >= c.dur) state.callouts.splice(i, 1);
+      }
+
+      // Foreground limb animation
+      if (state.fpAnim) {
+        state.fpAnim.t += simDt;
+        if (state.fpAnim.t >= state.fpAnim.dur) state.fpAnim = null;
+      }
+
+      // Fall animation
+      if (state.fallAnim) {
+        state.fallAnim.t += dt;
+      }
+
+      if (state.mode !== "fight") return;
+
+      // Player jump physics (top-down aerial parallax)
+      if (state.airZ > 0 || state.airV > 0) {
+        state.airZ += state.airV * simDt;
+        state.airV -= 1420 * simDt;
+        if (state.airZ <= 0) {
+          state.airZ = 0;
+          state.airV = 0;
+          state.airDir = 0;
+          state.airDive = 0;
         }
       }
 
-      if (state.mode === "ending") {
-        state.foeFall += dtReal;
-        state.foeRot += dtReal * 1.8;
-        if (state.foeFall > 1.35) finishVictory();
+      // Player crouch smooth interpolation (looking-up parallax)
+      if (state.crouchTimer > 0) {
+        state.crouchTimer = Math.max(0, state.crouchTimer - simDt);
+      }
+      const targetCrouch = (state.crouchTimer > 0 || state.roll || state.contRollDir !== 0) ? 1 : 0;
+      state.crouchAmount += (targetCrouch - state.crouchAmount) * Math.min(1, simDt * 13);
+
+      // Single roll dodge & continuous roll
+      if (state.roll) {
+        state.roll.t += simDt;
+        const p = state.roll.t / state.roll.dur;
+        state.camOffsetX = Math.sin(p * Math.PI) * state.roll.dir * -46;
+        state.camRollAngle = Math.sin(p * Math.PI) * state.roll.dir * 0.085;
+        if (state.roll.t >= state.roll.dur) {
+          state.roll = null;
+        }
+      } else if (state.contRollDir !== 0) {
+        const dir = state.contRollDir;
+        state.pPos = clamp(state.pPos + dir * 24 * simDt, 8, state.ePos - 10);
+        state.camOffsetX = Math.sin(state.t * 14) * dir * -34;
+        state.camRollAngle = Math.sin(state.t * 14) * dir * 0.095;
+        syncHud();
+      } else {
+        state.camOffsetX += (0 - state.camOffsetX) * Math.min(1, simDt * 10);
+        state.camRollAngle += (0 - state.camRollAngle) * Math.min(1, simDt * 10);
       }
 
-      let leanTarget = 0, lungeTarget = 0;
-      if (state.move && (state.enemyState === "telegraph" || state.enemyState === "strike")) {
-        const p = state.enemyState === "strike" ? 1 : telegraphProgress();
-        if (state.move.id === "leftClaw") leanTarget = -0.8;
-        if (state.move.id === "rightClaw") leanTarget = 0.8;
-        lungeTarget = 0.04 + p * 0.16;
-        if (state.enemyState === "strike") lungeTarget = 0.26;
+      // Heavy windup progress
+      if (state.heavyWind) {
+        state.heavyWind.t += simDt;
+        if (state.heavyWind.t >= HEAVY_WINDUP) {
+          const hw = state.heavyWind;
+          state.heavyWind = null;
+          const el = document.querySelector('[data-btn="' + hw.btnId + '"]');
+          if (el) el.classList.remove("windup");
+          executeStrike(hw.kind, hw.side, "heavy");
+        }
       }
-      if (state.enemyState === "stagger") lungeTarget = -0.05;
-      if (state.foeHitT > 0) lungeTarget = -0.08;
-      state.foeLean = lerp(state.foeLean, leanTarget, 0.12);
-      state.foeLunge = lerp(state.foeLunge, lungeTarget, 0.16);
 
-      syncHud();
+      // Triple kick sequence (low -> mid -> high angles)
+      if (state.triple) {
+        const tr = state.triple;
+        tr.t += simDt;
+        const labels = ["下", "中", "上"];
+        const angles = [0.22, 0.0, -0.22];
+        while (tr.i < 3 && tr.t >= tr.i * 0.14) {
+          const idx = tr.i++;
+          const kickSide = idx === 1 ? (tr.side === "left" ? "right" : "left") : tr.side;
+          triggerFP("kick", kickSide, "heavy", 0.22, angles[idx]);
+          setJudge("三連踢・" + labels[idx], "good");
+          if (window.hyjAudio && window.hyjAudio.thud) window.hyjAudio.thud();
+          damageEnemy(idx === 2 ? 7 : 5, idx === 2 ? 5.5 : 3, idx === 2 ? "super" : "heavy");
+          if (state.mode !== "fight") { state.triple = null; return; }
+        }
+        if (tr.i >= 3 && tr.t > 0.48) state.triple = null;
+      }
+
+      // Enemy recoil & hit recovery
+      if (state.enemyHitTimer > 0) {
+        state.enemyHitTimer = Math.max(0, state.enemyHitTimer - simDt);
+        state.enemyRecoil *= Math.pow(0.05, simDt);
+        if (state.enemyHitTimer === 0 && !state.atk) {
+          state.enemyPose = state.openTimer > 0 ? "open" : "idle";
+        }
+      }
+
+      if (state.openTimer > 0) {
+        state.openTimer = Math.max(0, state.openTimer - simDt);
+        if (state.openTimer === 0 && !state.atk && state.enemyHitTimer === 0) {
+          state.enemyPose = "idle";
+        }
+      }
+
+      // Enemy AI attack timer
+      if (state.atk) {
+        state.atk.t += simDt;
+        if (!state.atk.resolved && state.atk.t >= state.atk.telegraph) {
+          resolveEnemyStrike(state.atk);
+        }
+        if (state.atk && state.atk.t >= state.atk.telegraph + 0.36) {
+          state.atk = null;
+          updateParryPrompt();
+          if (state.enemyHitTimer === 0 && state.openTimer === 0) state.enemyPose = "idle";
+          state.nextAtkTimer = state.phase === 3 ? 0.62 : (state.phase === 2 ? 0.8 : 1.0);
+        }
+      } else if (state.openTimer <= 0) {
+        state.nextAtkTimer -= simDt;
+        if (state.nextAtkTimer <= 0) {
+          startEnemyAttack();
+        }
+      }
     }
 
-    /* ---------- drawing ---------- */
-    function applyCamera() {
-      const sx = state.shake ? (Math.random() - 0.5) * state.shake : 0;
-      const sy = state.shake ? (Math.random() - 0.5) * state.shake : 0;
-      ctx.translate(W / 2 + state.camX + sx, H / 2 + state.camY + sy);
-      ctx.rotate(state.camTilt);
-      ctx.scale(state.camZoom, state.camZoom);
-      ctx.translate(-W / 2, -H / 2);
+    // ----- Rendering -----
+    function drawCoverImage(img, dx, dy, dw, dh) {
+      if (!img || !img.complete || !img.naturalWidth) return;
+      const ir = img.naturalWidth / img.naturalHeight;
+      const dr = dw / dh;
+      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+      if (ir > dr) {
+        sw = img.naturalHeight * dr;
+        sx = (img.naturalWidth - sw) * 0.5;
+      } else {
+        sh = img.naturalWidth / dr;
+        sy = (img.naturalHeight - sh) * 0.5;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
     }
 
-    function drawBackground() {
+    function drawForegroundLimb(img, side, x, y, w, h, rot, alpha) {
+      if (!img || !img.complete || !img.naturalWidth) return;
       ctx.save();
-      applyCamera();
-      if (bg.complete && bg.naturalWidth) ctx.drawImage(bg, -40, -30, W + 80, H + 60);
-      else { ctx.fillStyle = "#e7dfcf"; ctx.fillRect(-40, -30, W + 80, H + 60); }
-      ctx.fillStyle = "rgba(244,239,228,0.16)";
-      ctx.fillRect(-40, -30, W + 80, H + 60);
-      state.cracks.forEach(function (c) {
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      if (side === "left") {
+        ctx.scale(-1, 1);
+      }
+      if (rot) ctx.rotate(rot);
+      ctx.drawImage(img, -w, -h, w, h);
+      ctx.restore();
+    }
+
+    function render() {
+      const W = viewW;
+      const H = viewH;
+      ctx.clearRect(0, 0, W, H);
+
+      // Camera shake + parallax transforms
+      const shakeX = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+      const shakeY = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+
+      // Jump top-down parallax vs Crouch looking-up parallax
+      const jumpShiftBg = state.airZ * 0.65;
+      const crouchShiftBg = -state.crouchAmount * 48;
+      const bgScale = 1.12 + state.airZ * 0.00085 + state.crouchAmount * 0.06;
+
+      ctx.save();
+      ctx.translate(W * 0.5 + shakeX + state.camOffsetX * 0.5, H * 0.5 + shakeY);
+      if (state.camRollAngle) ctx.rotate(state.camRollAngle);
+      ctx.scale(bgScale, bgScale);
+      drawCoverImage(imgs.bg, -W * 0.5, -H * 0.5 + jumpShiftBg + crouchShiftBg, W, H);
+      ctx.restore();
+
+      // Wooden plank cracks (from aerial dive strikes)
+      state.cracks.forEach(function (cr) {
+        const cx = cr.xRatio * W + state.camOffsetX * 0.4;
+        const cy = cr.yRatio * H + jumpShiftBg * 0.8 + crouchShiftBg * 0.7;
         ctx.save();
-        ctx.globalAlpha = clamp(c.life / 1.2, 0, 1);
-        ctx.strokeStyle = "rgba(28,26,23,0.78)";
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(26, 22, 18, " + cr.a + ")";
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(c.x, c.y); ctx.lineTo(c.x - 28, c.y + 18); ctx.lineTo(c.x - 8, c.y + 34);
-        ctx.moveTo(c.x - 28, c.y + 18); ctx.lineTo(c.x - 52, c.y + 12);
-        ctx.moveTo(c.x, c.y); ctx.lineTo(c.x + 36, c.y + 16); ctx.lineTo(c.x + 18, c.y + 40);
+        ctx.moveTo(cx - 28, cy - 6);
+        ctx.lineTo(cx, cy + 2);
+        ctx.lineTo(cx + 32, cy - 8);
+        ctx.moveTo(cx, cy + 2);
+        ctx.lineTo(cx - 12, cy + 16);
+        ctx.moveTo(cx, cy + 2);
+        ctx.lineTo(cx + 18, cy + 14);
         ctx.stroke();
         ctx.restore();
       });
-      ctx.restore();
-    }
 
-    function currentSpriteKey() {
-      if (state.mode === "ending" || state.mode === "win") return "hit";
-      if (state.foeHitT > 0) return "hit";
-      if (state.enemyState === "stagger") return "stagger";
-      if (state.move && (state.enemyState === "telegraph" || state.enemyState === "strike")) {
-        if (state.move.id === "doubleClaw") return state.doubleSide;
-        return state.move.sprite;
-      }
-      return "idle";
-    }
+      // ----- Enemy Sprite (Zhao Jian) -----
+      const poseImg = imgs[state.enemyPose] || imgs.idle;
+      if (poseImg && poseImg.complete && poseImg.naturalWidth) {
+        const baseH = Math.min(H * 0.72, W * 0.68);
+        const ratio = poseImg.naturalWidth / poseImg.naturalHeight;
 
-    const FIG_PX = 420;   // 站姿人物目標高度
-    const FOOT_Y = 512;
+        // Lunge scale during attack
+        let atkZoom = 1.0;
+        let atkShiftX = 0;
+        if (state.atk) {
+          const p = clamp(state.atk.t / state.atk.telegraph, 0, 1.2);
+          atkZoom = 1.0 + Math.min(p, 1) * 0.14;
+          if (state.atk.type === "clawL") atkShiftX = -W * 0.04 * Math.min(p, 1);
+          if (state.atk.type === "clawR") atkShiftX = W * 0.04 * Math.min(p, 1);
+        }
 
-    function drawFoe() {
-      const key = currentSpriteKey();
-      state.spriteKey = key;
-      const sp = SPRITES[key];
-      const img = sp.img;
-      if (!img.complete || !img.naturalWidth) return;
-      const breath = key === "idle" ? Math.sin(state.t * 2.2) * 3 : 0;
-      let figScale = FIG_PX / sp.figH;
-      let scale = 1 + state.foeLunge;
-      let x = W / 2 + state.foeLean * 46 + state.foeKnock;
-      let y = FOOT_Y + breath;
-      let rot = state.foeLean * 0.05;
-      let alpha = 1;
+        // Parallax scale & position:
+        // Jump -> Zhao shifts DOWN & slightly smaller; shadow separates!
+        // Crouch -> Zhao scales LARGER (+18%) & shifts UP (-26px), towering!
+        const jumpScale = 1 - state.airZ * 0.0018;
+        const crouchScale = 1 + state.crouchAmount * 0.18;
+        const recoilScale = 1 - state.enemyRecoil * 0.003;
+        const finalH = baseH * atkZoom * jumpScale * crouchScale * recoilScale;
+        const finalW = finalH * ratio;
 
-      if (key === "hit") {
-        const k = clamp(state.foeHitT / Math.max(0.01, state.foeHitMax), 0, 1);
-        x += 10 * k;
-        rot += 0.04 * k;
-      }
-      if (key === "sweep") figScale *= 0.98;
+        const breath = Math.sin(state.t * 3.2) * 3;
+        const hudSafeTop = W <= 640 ? 78 : 64;
+        const groundY = Math.max(hudSafeTop + finalH * 0.88, H * 0.90);
 
-      if (state.enemyState === "fall" || state.mode === "win") {
-        const f = state.mode === "win" ? 1.6 : state.foeFall;
-        y += f * f * 300;
-        x += f * 170;
-        rot += state.foeRot;
-        scale *= Math.max(0.35, 1 - f * 0.35);
-        alpha = clamp(1.15 - f * 0.55, 0, 1);
-      }
+        let ex = W * 0.5 + atkShiftX + state.camOffsetX + shakeX * 0.7;
+        let ey = groundY + state.airZ * 0.72 - state.crouchAmount * 26 - state.enemyRecoil * 0.55 + breath + shakeY * 0.7;
+        let eRot = 0;
 
-      const dh = figScale * scale;
-      const dw = dh * (img.naturalWidth / img.naturalHeight);
-      ctx.save();
-      ctx.translate(x + state.camX * 0.3, y);
-      ctx.rotate(rot);
-      ctx.globalAlpha = alpha;
-      // 地面墨影
-      ctx.save();
-      ctx.globalAlpha = alpha * 0.22;
-      ctx.fillStyle = "#1c1a17";
-      ctx.beginPath();
-      ctx.ellipse(0, 2, dw * 0.32, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      if (key === "hit" && state.hitstop > 0) ctx.filter = "brightness(1.35) contrast(1.1)";
-      ctx.drawImage(img, -dw / 2, -dh * sp.foot, dw, dh);
-      ctx.filter = "none";
-      ctx.restore();
+        if (state.fallAnim && state.fallAnim.who === "enemy") {
+          const ft = state.fallAnim.t;
+          ex += ft * 260;
+          ey += ft * ft * 480;
+          eRot = ft * 1.4;
+        }
 
-      drawTelegraphFx(key);
-    }
+        // Ground shadow (separates cleanly when player jumps!)
+        ctx.save();
+        ctx.fillStyle = "rgba(20, 17, 14, 0.34)";
+        ctx.beginPath();
+        ctx.ellipse(ex, ey + 6 + state.airZ * 0.18, finalW * 0.32, Math.max(6, finalH * 0.036), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
 
-    function drawTelegraphFx() {
-      if (state.mode !== "fight" || !state.move) return;
-      if (state.enemyState !== "telegraph" && state.enemyState !== "strike") return;
-      const p = state.enemyState === "strike" ? 1 : telegraphProgress();
-      const id = state.move.id;
-      const cx = W / 2 + state.foeLean * 46;
-      ctx.save();
-      ctx.lineCap = "round";
-      // 方向墨痕
-      ctx.strokeStyle = "rgba(28,26,23," + (0.18 + p * 0.3) + ")";
-      ctx.lineWidth = 3;
-      for (let i = 0; i < 5; i++) {
-        const yy = 150 + i * 62;
-        const len = 30 + p * 70 + i * 6;
-        if (id === "leftClaw") { ctx.beginPath(); ctx.moveTo(cx + 190 + i * 8, yy); ctx.lineTo(cx + 190 + i * 8 - len, yy + 14); ctx.stroke(); }
-        else if (id === "rightClaw") { ctx.beginPath(); ctx.moveTo(cx - 190 - i * 8, yy); ctx.lineTo(cx - 190 - i * 8 + len, yy + 14); ctx.stroke(); }
-        else { ctx.beginPath(); ctx.moveTo(cx - 200 - i * 10, yy + 30); ctx.lineTo(cx - 200 - i * 10 + len * 0.5, yy + 40); ctx.stroke();
-               ctx.beginPath(); ctx.moveTo(cx + 200 + i * 10, yy + 30); ctx.lineTo(cx + 200 + i * 10 - len * 0.5, yy + 40); ctx.stroke(); }
-      }
-      if (id === "leftClaw" || id === "rightClaw") {
-        const left = id === "leftClaw";
-        ctx.strokeStyle = "rgba(168,41,33," + (0.3 + p * 0.5) + ")";
-        ctx.lineWidth = 6;
-        for (let j = 0; j < 3; j++) {
+        ctx.save();
+        ctx.translate(ex, ey - finalH * 0.5);
+        if (eRot) ctx.rotate(eRot);
+        if (state.enemyHitTimer > 0) {
+          ctx.filter = "contrast(1.18) brightness(1.06)";
+        }
+        ctx.drawImage(poseImg, -finalW * 0.5, -finalH * 0.5, finalW, finalH);
+        ctx.restore();
+
+        // Telegraph QTE Ring on enemy attack
+        if (state.atk && !state.atk.resolved) {
+          const p = clamp(state.atk.t / state.atk.telegraph, 0, 1);
+          const rx = state.atk.type === "clawL" ? W * 0.34
+            : (state.atk.type === "clawR" ? W * 0.66 : W * 0.5);
+          const ry = state.atk.type === "sweep" ? H * 0.70
+            : (state.atk.type === "doubleClaw" ? H * 0.36 : H * 0.48);
+          const maxR = Math.min(W, H) * 0.17;
+          const curR = maxR * (1 - p * 0.72);
+          const isSweet = state.atk.t >= state.atk.telegraph - 0.36;
+
+          ctx.save();
+          ctx.strokeStyle = state.atk.type === "heavy"
+            ? "rgba(200, 120, 16, 0.92)"
+            : (isSweet ? "rgba(168, 41, 33, 0.96)" : "rgba(30, 27, 24, 0.65)");
+          ctx.lineWidth = isSweet ? 4.5 : 2.5;
           ctx.beginPath();
-          const bx = left ? 300 : 660;
-          ctx.moveTo(bx + (left ? 60 : -60) + j * (left ? -22 : 22), 150 + j * 6);
-          ctx.quadraticCurveTo(bx + (left ? -20 : 20), 230, bx + (left ? -70 : 70) - j * (left ? -18 : 18), 330 + j * 8);
+          ctx.arc(rx, ry, curR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Inner sweet-spot target ring
+          ctx.strokeStyle = "rgba(168, 41, 33, 0.42)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(rx, ry, maxR * 0.32, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Attack name calligraphy tag
+          ctx.font = "900 14px serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "rgba(244, 239, 228, 0.92)";
+          ctx.fillRect(rx - 44, ry - curR - 24, 88, 20);
+          ctx.strokeStyle = "#a82921";
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(rx - 44, ry - curR - 24, 88, 20);
+          ctx.fillStyle = "#a82921";
+          ctx.fillText(state.atk.label, rx, ry - curR - 9);
+          ctx.restore();
+        }
+      }
+
+      // ----- Aerial Vertical Ink Rush Lines (Jump) -----
+      if (state.airZ > 18) {
+        const a = clamp((state.airZ - 18) / 120, 0, 0.42);
+        ctx.save();
+        ctx.strokeStyle = "rgba(30, 27, 24, " + a + ")";
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 10; i++) {
+          const lx = (i < 5 ? (0.04 + i * 0.035) : (0.80 + (i - 5) * 0.038)) * W;
+          const ly = ((state.t * 520 + i * 97) % H);
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx, ly + 42);
           ctx.stroke();
         }
-      } else if (id === "doubleClaw") {
-        ctx.strokeStyle = "rgba(168,41,33," + (0.35 + p * 0.55) + ")";
-        ctx.lineWidth = 9;
-        ctx.beginPath();
-        ctx.moveTo(140, 170);
-        ctx.quadraticCurveTo(480, 60 + p * 30, 820, 170);
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(28,26,23,0.45)";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(170, 196);
-        ctx.quadraticCurveTo(480, 96 + p * 30, 790, 196);
-        ctx.stroke();
-      } else if (id === "sweep") {
-        ctx.strokeStyle = "rgba(28,26,23," + (0.35 + p * 0.45) + ")";
-        ctx.lineWidth = 10;
-        ctx.beginPath();
-        ctx.moveTo(200, 470);
-        ctx.quadraticCurveTo(480, 520, 770, 462);
-        ctx.stroke();
-      } else if (id === "heavy") {
-        const g = ctx.createRadialGradient(cx, 270, 60, cx, 270, 250 + p * 40);
-        g.addColorStop(0, "rgba(168,41,33,0)");
-        g.addColorStop(1, "rgba(168,41,33," + (0.22 + p * 0.2 + Math.sin(state.t * 14) * 0.05) + ")");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, 270, 260 + p * 40, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.restore();
       }
-      ctx.restore();
-    }
 
-    function drawQTE() {
-      if (state.mode !== "fight" || !state.move) return;
-      if (state.enemyState !== "telegraph" && state.enemyState !== "strike") return;
-      const p = state.enemyState === "strike" ? 1 : telegraphProgress();
-      let x = 480, y = 92;
-      if (state.move.side === "left") { x = 150; y = 150; }
-      if (state.move.side === "right") { x = 810; y = 150; }
-      if (state.move.side === "high") { x = 812; y = 118; }
-      if (state.move.side === "center") { x = 812; y = 150; }
-      if (state.move.side === "low") { x = 812; y = 150; }
-
-      const outer = 74 - p * 38;
-      const perfect = p >= 0.62;
-      ctx.save();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "rgba(28,26,23,0.55)";
-      ctx.beginPath(); ctx.arc(x, y, 36, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = state.move.id === "heavy" ? "#a82921" : "#9a7332";
-      ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.arc(x, y, outer, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p * 0.1)); ctx.stroke();
-      ctx.strokeStyle = perfect ? "#a82921" : "rgba(168,41,33,0.35)";
-      ctx.lineWidth = perfect ? 6 : 3;
-      ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2); ctx.stroke();
-
-      const label = state.move.name;
-      ctx.font = "700 22px 'Noto Serif TC', serif";
-      const tw = ctx.measureText(label).width;
-      const ly = y + 46;
-      ctx.fillStyle = "rgba(247,243,234,0.88)";
-      ctx.fillRect(x - tw / 2 - 10, ly, tw + 20, 32);
-      ctx.fillStyle = state.move.id === "heavy" ? "#a82921" : "#1c1a17";
-      ctx.textAlign = "center";
-      ctx.fillText(label, x, ly + 23);
-
-      if (state.move.id === "heavy") {
-        ctx.font = "700 28px 'Noto Serif TC', serif";
-        ctx.fillStyle = "#a82921";
-        ctx.fillText("！重擊不可硬擋", 480, 528);
-      }
-      ctx.restore();
-    }
-
-    function drawCounterMark() {
-      if (state.mode !== "fight" || state.enemyState !== "stagger" || state.counterWindow <= 0 || state.foeHitT > 0) return;
-      const x = W / 2 + state.foeKnock * 0.6;
-      const y = state.counterKind === "crouch" ? 350 : 290;
-      const pulse = 1 + Math.sin(state.t * 9) * 0.06;
-      ctx.save();
-      ctx.strokeStyle = "rgba(196,164,106,0.95)";
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.arc(x, y, 62 * pulse, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "rgba(168,41,33,0.9)";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([10, 7]);
-      ctx.beginPath(); ctx.arc(x, y, 76 * pulse, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      // 剩餘時間弧
-      ctx.strokeStyle = "rgba(168,41,33,0.75)";
-      ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.arc(x, y, 88, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(state.counterWindow / state.counterMax, 0, 1)); ctx.stroke();
-      const label = state.counterKind === "crouch" ? "下盤破綻！" : "破綻！";
-      ctx.font = "400 46px 'Ma Shan Zheng', 'Noto Serif TC', serif";
-      ctx.textAlign = "center";
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "rgba(247,243,234,0.9)";
-      ctx.strokeText(label, x, y - 104);
-      ctx.fillStyle = "#a82921";
-      ctx.fillText(label, x, y - 104);
-      ctx.restore();
-    }
-
-    function drawFirstPerson() {
-      if (state.crouch > 0.02) {
-        const g = ctx.createLinearGradient(0, 0, 0, 200);
-        g.addColorStop(0, "rgba(20,16,12," + (0.46 * state.crouch) + ")");
-        g.addColorStop(1, "rgba(20,16,12,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, 210);
-      }
-      if (state.hurtT > 0) { ctx.fillStyle = "rgba(168,41,33," + (state.hurtT * 0.45) + ")"; ctx.fillRect(0, 0, W, H); }
-
-      // 第一人稱雙手：蹲低時下沉
-      const handDrop = state.crouch * 40;
-      state.arcs.forEach(function (a) {
-        const k = a.life / a.max;
+      // ----- Crouch Looking-Up Top Vignette -----
+      if (state.crouchAmount > 0.05) {
         ctx.save();
-        ctx.globalAlpha = k;
-        ctx.lineCap = "round";
-        if (a.kind === "punch") {
-          ctx.fillStyle = "rgba(28,26,23,0.72)";
-          const x = a.side === "left" ? 250 : 700;
-          ctx.beginPath(); ctx.ellipse(x, 500 + handDrop - (1 - k) * 80, 46, 28, -0.4, 0, Math.PI * 2); ctx.fill();
-        } else if (a.kind === "kick") {
-          ctx.strokeStyle = "rgba(28,26,23,0.78)";
-          ctx.lineWidth = 16;
-          ctx.beginPath(); ctx.moveTo(760, 540); ctx.quadraticCurveTo(640, 430 - (1 - k) * 40, 540, 340); ctx.stroke();
-        } else if (a.kind === "chop") {
-          ctx.strokeStyle = "rgba(28,26,23,0.8)"; ctx.lineWidth = 14;
-          ctx.beginPath(); ctx.moveTo(500, 80); ctx.quadraticCurveTo(470, 250, 455, 430); ctx.stroke();
-          ctx.strokeStyle = "rgba(168,41,33,0.7)"; ctx.lineWidth = 4; ctx.stroke();
-        } else if (a.kind === "block") {
-          ctx.strokeStyle = "rgba(168,41,33,0.75)"; ctx.lineWidth = 10;
-          const left = a.side === "left";
-          ctx.beginPath(); ctx.arc(left ? 180 : 780, 430, 90, left ? -1.2 : Math.PI + 0.2, left ? 0.8 : Math.PI - 0.4); ctx.stroke();
+        const grad = ctx.createLinearGradient(0, 0, 0, H * 0.36);
+        grad.addColorStop(0, "rgba(20, 17, 14, " + (state.crouchAmount * 0.36) + ")");
+        grad.addColorStop(1, "rgba(20, 17, 14, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H * 0.36);
+        ctx.restore();
+      }
+
+      // ----- First-Person Foreground Limbs (Idle + Active Attack/Guard) -----
+      const limbBase = Math.min(W * 0.46, H * 0.62);
+      const breathBob = Math.sin(state.t * 3.0) * 5;
+      const idleAlpha = state.mode === "fight" || state.mode === "countdown" ? 0.58 : 0.35;
+
+      // Subtle idle guard corners (left & right mirrored) when that side isn't animating
+      const animSide = state.fpAnim ? state.fpAnim.side : null;
+      if (animSide !== "left") {
+        const iw = limbBase * 0.54;
+        const ih = iw * (520 / 404);
+        drawForegroundLimb(imgs.fpGuard, "left", -iw * 0.14, H + ih * 0.34 + breathBob, iw, ih, -0.08, idleAlpha);
+      }
+      if (animSide !== "right") {
+        const iw = limbBase * 0.54;
+        const ih = iw * (520 / 404);
+        drawForegroundLimb(imgs.fpGuard, "right", W + iw * 0.14, H + ih * 0.34 + breathBob, iw, ih, -0.08, idleAlpha);
+      }
+
+      // Active First-Person Limb Animation
+      if (state.fpAnim) {
+        const fa = state.fpAnim;
+        const p = clamp(fa.t / fa.dur, 0, 1);
+        const thrust = Math.sin(p * Math.PI); // 0 -> 1 -> 0 snap!
+        const isLeft = fa.side === "left";
+
+        if (fa.kind === "fist") {
+          const scaleMult = fa.tier === "super" ? 1.18 : (fa.tier === "heavy" || fa.tier === "dive" ? 1.05 : 0.90);
+          const fw = limbBase * 0.85 * scaleMult * (0.85 + thrust * 0.28);
+          const fh = fw * (520 / 439);
+          const startX = isLeft ? -fw * 0.08 : W + fw * 0.08;
+          const targetX = isLeft ? W * 0.36 : W * 0.64;
+          const curX = startX + (targetX - startX) * thrust;
+          const curY = H + fh * 0.26 - thrust * H * 0.22;
+
+          // Crimson windup / super aura speed lines
+          if (fa.tier === "super" || fa.tier === "heavy") {
+            ctx.save();
+            ctx.strokeStyle = fa.tier === "super" ? "rgba(186, 40, 28, 0.72)" : "rgba(168, 41, 33, 0.45)";
+            ctx.lineWidth = fa.tier === "super" ? 3.5 : 2.2;
+            const cx = W * 0.5, cy = H * 0.48;
+            for (let i = 0; i < (fa.tier === "super" ? 12 : 6); i++) {
+              const ang = (i / 12) * Math.PI * 2 + state.t * 4;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(ang) * 40, cy + Math.sin(ang) * 40);
+              ctx.lineTo(cx + Math.cos(ang) * (130 + thrust * 60), cy + Math.sin(ang) * (130 + thrust * 60));
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          drawForegroundLimb(imgs.fpFist, fa.side, curX, curY, fw, fh, (fa.tier === "dive" ? -0.25 : 0) * thrust, 0.98);
+        } else if (fa.kind === "kick") {
+          const kw = limbBase * 0.96 * (0.86 + thrust * 0.24);
+          const kh = kw * (520 / 485);
+          const startX = isLeft ? -kw * 0.12 : W + kw * 0.12;
+          const targetX = isLeft ? W * 0.42 : W * 0.58;
+          const curX = startX + (targetX - startX) * thrust;
+          const curY = H + kh * 0.24 - thrust * H * 0.16;
+          drawForegroundLimb(imgs.fpKick, fa.side, curX, curY, kw, kh, fa.angle || 0, 0.98);
+        } else if (fa.kind === "guard") {
+          const gw = limbBase * 0.84 * (0.9 + thrust * 0.18);
+          const gh = gw * (520 / 404);
+          const curX = isLeft ? W * 0.30 * thrust : W - W * 0.30 * thrust;
+          const curY = H + gh * 0.18 - thrust * H * 0.14;
+          drawForegroundLimb(imgs.fpGuard, fa.side, curX, curY, gw, gh, 0.12 * thrust, 0.98);
+
+          if (fa.tier === "parry") {
+            ctx.save();
+            ctx.strokeStyle = "rgba(168, 41, 33, " + (1 - p) + ")";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(isLeft ? W * 0.34 : W * 0.66, H * 0.48, 24 + p * 84, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
         }
-        ctx.restore();
-      });
-
-      // 格擋中：前臂架起
-      if (state.blockT > 0 && state.blockSide) {
-        const left = state.blockSide === "left";
-        ctx.save();
-        ctx.strokeStyle = "rgba(28,26,23,0.7)";
-        ctx.lineWidth = 26;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(left ? 120 : 840, 560);
-        ctx.lineTo(left ? 300 : 660, 400);
-        ctx.stroke();
-        ctx.restore();
       }
 
-      state.rings.forEach(function (r) {
-        const k = 1 - r.life / r.max;
-        ctx.save();
-        ctx.globalAlpha = (1 - k) * 0.9;
-        ctx.strokeStyle = r.color;
-        ctx.lineWidth = 10 * (1 - k) + 2;
-        ctx.beginPath(); ctx.arc(r.x, r.y, 18 + k * r.maxR, 0, Math.PI * 2); ctx.stroke();
-        ctx.lineWidth = 3;
-        for (let i = 0; i < 8; i++) {
-          const a = i * Math.PI / 4 + 0.3;
-          const r0 = 24 + k * r.maxR * 0.7, r1 = r0 + 26 * (1 - k) + 10;
-          ctx.beginPath(); ctx.moveTo(r.x + Math.cos(a) * r0, r.y + Math.sin(a) * r0); ctx.lineTo(r.x + Math.cos(a) * r1, r.y + Math.sin(a) * r1); ctx.stroke();
-        }
-        ctx.restore();
-      });
-
-      // 重擊發力前搖
+      // ----- Heavy Windup Bar on Canvas -----
       if (state.heavyWind) {
         const pct = clamp(state.heavyWind.t / HEAVY_WINDUP, 0, 1);
+        const bw = 150, bh = 10;
+        const bx = W * 0.5 - bw * 0.5, by = H - 30;
         ctx.save();
-        ctx.strokeStyle = "rgba(120,20,16,0.35)";
-        ctx.lineWidth = 12;
-        ctx.beginPath(); ctx.arc(480, 500, 58, Math.PI * 0.85, Math.PI * 2.15); ctx.stroke();
-        ctx.strokeStyle = "rgba(168,41,33,0.95)";
-        ctx.lineWidth = 12;
-        ctx.beginPath(); ctx.arc(480, 500, 58, Math.PI * 0.85, Math.PI * 0.85 + Math.PI * 1.3 * pct); ctx.stroke();
-        ctx.fillStyle = "#8e2019";
-        ctx.font = "700 24px 'Noto Serif TC', serif";
-        ctx.textAlign = "center";
-        ctx.fillText("重擊發力中…", 480, 508);
-        ctx.restore();
-      }
-
-      if (state.chargeKind) {
-        const pct = clamp((state.chargeT - HOLD_ATK / 1000) / 0.8, 0, 1);
-        ctx.save();
-        ctx.strokeStyle = "rgba(168,41,33,0.85)";
-        ctx.lineWidth = 9;
-        ctx.beginPath(); ctx.arc(480, 500, 56, Math.PI, Math.PI + Math.PI * pct); ctx.stroke();
+        ctx.fillStyle = "rgba(244, 239, 228, 0.9)";
+        ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+        ctx.strokeStyle = "#a82921";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx - 2, by - 2, bw + 4, bh + 4);
         ctx.fillStyle = "#a82921";
-        ctx.font = "700 22px 'Noto Serif TC', serif";
-        ctx.textAlign = "center";
-        ctx.fillText(state.chargeKind === "kick" ? "蓄力三連踢" : "蓄力絕殺拳", 480, 470);
+        ctx.fillRect(bx, by, bw * pct, bh);
         ctx.restore();
       }
 
-      if (state.jumpHolding && state.jumpHeldMs >= HOLD_JUMP) {
-        const pct = clamp((state.jumpHeldMs - HOLD_JUMP) / 700, 0, 1);
+      // ----- Sparks -----
+      state.sparks.forEach(function (sp) {
         ctx.save();
-        ctx.strokeStyle = "rgba(28,26,23,0.7)";
-        ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.arc(150, 470, 40, Math.PI, Math.PI + Math.PI * pct); ctx.stroke();
-        ctx.fillStyle = "#2e2a25";
-        ctx.font = "700 20px 'Noto Serif TC', serif";
-        ctx.textAlign = "center";
-        ctx.fillText(state.jumpAim < 0 ? "蓄力・向左上躍" : state.jumpAim > 0 ? "蓄力・向右上躍" : "蓄力高跳", 150, 450);
+        ctx.globalAlpha = sp.a;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
-      }
-
-      state.particles.forEach(function (p) {
-        ctx.globalAlpha = clamp(p.life / 0.4, 0, 1);
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
       });
-      ctx.globalAlpha = 1;
 
-      if (state.callout) {
-        const k = state.callout.life / state.callout.max;
+      // ----- Floating Callouts -----
+      state.callouts.forEach(function (c) {
+        const a = clamp(1 - c.t / c.dur, 0, 1);
         ctx.save();
-        ctx.globalAlpha = clamp(k * 1.4, 0, 1);
-        ctx.fillStyle = state.callout.color;
-        ctx.strokeStyle = "rgba(247,243,234,0.85)";
-        ctx.lineWidth = 8;
-        ctx.font = "400 76px 'Ma Shan Zheng', 'Noto Serif TC', serif";
+        ctx.globalAlpha = a;
+        ctx.font = "900 22px serif";
         ctx.textAlign = "center";
-        ctx.strokeText(state.callout.text, 480, 80);
-        ctx.fillText(state.callout.text, 480, 80);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(244, 239, 228, 0.94)";
+        ctx.strokeText(c.text, W * 0.5, H * 0.32 + c.yOff);
+        ctx.fillStyle = c.color;
+        ctx.fillText(c.text, W * 0.5, H * 0.32 + c.yOff);
+        ctx.restore();
+      });
+
+      // ----- Screen Flash -----
+      if (state.flash) {
+        ctx.save();
+        ctx.globalAlpha = clamp(state.flash.a, 0, 1);
+        ctx.fillStyle = state.flash.color;
+        ctx.fillRect(0, 0, W, H);
         ctx.restore();
       }
 
-      if (state.slowLeft > 0) {
-        ctx.strokeStyle = "rgba(168,41,33,0.35)";
-        ctx.lineWidth = 10;
-        ctx.strokeRect(8, 8, W - 16, H - 16);
-      }
-      if (state.hitstop > 0) {
-        ctx.fillStyle = "rgba(255,252,246,0.12)";
-        ctx.fillRect(0, 0, W, H);
+      // ----- Pre-Fight Calligraphy Countdown Stamp -----
+      if (state.mode === "countdown") {
+        const stepIdx = state.cdTimer < COUNTDOWN_STEP ? 0
+          : (state.cdTimer < COUNTDOWN_STEP * 2 ? 1
+          : (state.cdTimer < COUNTDOWN_STEP * 3 ? 2 : 3));
+        const localT = stepIdx < 3
+          ? (state.cdTimer - stepIdx * COUNTDOWN_STEP) / COUNTDOWN_STEP
+          : (state.cdTimer - COUNTDOWN_STEP * 3) / COUNTDOWN_GO;
+        const label = ["參", "貳", "壹", "開戰！"][stepIdx];
+        const popScale = 1.45 - Math.min(localT * 3.5, 1) * 0.45;
+        const alpha = localT > 0.78 ? (1 - (localT - 0.78) / 0.22) : 1;
+
+        ctx.save();
+        ctx.translate(W * 0.5, H * 0.52);
+        ctx.scale(popScale, popScale);
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+
+        // Ink seal backing box
+        const isGo = stepIdx === 3;
+        const boxW = isGo ? 196 : 112;
+        const boxH = 112;
+        ctx.fillStyle = "rgba(244, 239, 228, 0.92)";
+        ctx.fillRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH);
+        ctx.strokeStyle = isGo ? "#a82921" : "#1e1b18";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH);
+
+        ctx.font = isGo ? "900 54px serif" : "900 66px serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = isGo ? "#a82921" : "#1e1b18";
+        ctx.fillText(label, 0, 3);
+        ctx.restore();
       }
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      drawBackground();
-      ctx.save();
-      applyCamera();
-      drawFoe();
-      ctx.restore();
-      drawQTE();
-      drawCounterMark();
-      drawFirstPerson();
-    }
-
-    let last = performance.now();
-    function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
       update(dt);
-      draw();
-      requestAnimationFrame(frame);
+      render();
+      requestAnimationFrame(loop);
     }
+    requestAnimationFrame(loop);
 
-    document.getElementById("startBtn").addEventListener("click", function () { startMatch(); });
-    document.getElementById("retryTop").addEventListener("click", function () { resetFight(true); });
-    document.getElementById("retryBottom").addEventListener("click", function () { resetFight(true); });
-    document.getElementById("retryEnd").addEventListener("click", function () { resetFight(true); });
-    HYJ.bindAudioButtons(document.getElementById("sfxBtn"), null);
-    bindControls();
-    resetFight(false);
-    requestAnimationFrame(frame);
-
-    window.__stage02 = {
-      state: state,
-      sprites: SPRITES,
-      start: startMatch,
-      reset: function () { resetFight(true); },
-      forceMove: function (id) { if (state.mode === "intro") startMatch(); startTelegraph(id); },
-      setProgress: function (p) { if (state.enemyState === "telegraph") state.moveT = state.windup * p; },
-      calm: function () { state.enemyState = "idle"; state.gapT = 999; state.move = null; state.counterWindow = 0; state.foeHitT = 0; },
-      press: press,
-      release: release,
-      strikeNow: function () {
-        if (state.enemyState === "telegraph") { state.enemyState = "strike"; state.moveT = 0; }
-        resolveStrike();
-      },
-      hurtPlayer: function (n) { state.invuln = 0; return damagePlayer(n || 10, 4); },
-      snapshot: function () {
+    // Expose clean test hook for automated verification
+    window.__HYJ_STAGE02 = {
+      getState: function () {
         return {
-          mode: state.mode, php: state.php, ehp: state.ehp,
-          playerPos: state.playerPos, enemyPos: state.enemyPos,
-          enemyState: state.enemyState, move: state.move && state.move.id,
-          perfects: state.perfects, judge: els.judge.textContent, rank: state.rank,
-          counterKind: state.counterKind, counterWindow: state.counterWindow,
-          air: state.air, crouchHeld: state.crouchHeld,
-          callout: state.callout && state.callout.text,
-          sprite: state.spriteKey, lastAttack: state.lastAttack,
-          heavyWind: !!state.heavyWind, chargeKind: state.chargeKind,
-          hitstop: state.hitstop, foeHitT: state.foeHitT
+          mode: state.mode,
+          pHp: state.pHp,
+          eHp: state.eHp,
+          pPos: state.pPos,
+          ePos: state.ePos,
+          airZ: state.airZ,
+          airDir: state.airDir,
+          crouchAmount: state.crouchAmount,
+          crouchTimer: state.crouchTimer,
+          contRollDir: state.contRollDir,
+          roll: state.roll,
+          perfects: state.perfects,
+          counters: state.counters,
+          enemyPose: state.enemyPose,
+          fpAnim: state.fpAnim,
+          atk: state.atk ? { type: state.atk.type, t: state.atk.t, telegraph: state.atk.telegraph, resolved: state.atk.resolved } : null,
+          heavyWind: state.heavyWind ? { kind: state.heavyWind.kind, t: state.heavyWind.t } : null,
+          judge: judgeSeal.textContent
         };
+      },
+      startNow: startCountdown,
+      skipCountdown: function () {
+        if (state.mode === "countdown") {
+          state.cdTimer = COUNTDOWN_TOTAL;
+          state.mode = "fight";
+          state.nextAtkTimer = 9.0;
+        }
+      },
+      forceAttack: function (type, tOverride) {
+        startEnemyAttack(type);
+        if (state.atk && typeof tOverride === "number") {
+          state.atk.t = tOverride;
+        }
+      },
+      setEnemyHp: function (v) {
+        state.eHp = v;
+        syncHud();
+      },
+      triggerPose: function (pose) {
+        state.enemyPose = pose;
+        state.enemyHitTimer = 0.6;
       }
     };
   })();
