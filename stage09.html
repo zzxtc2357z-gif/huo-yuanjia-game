@@ -1115,22 +1115,112 @@
         }
       },
 
-      toggleBgm: function () {
-        this.bgmOn = !this.bgmOn;
-        if (this.bgmOn) {
-          this.ensureCtx();
-          this.startBgm();
-        } else {
-          this.stopBgm();
-        }
-        btnBgm.textContent = "音樂：" + (this.bgmOn ? "開" : "關");
-      },
+      toggleBgm: function () {},
 
       toggleSfx: function () {
         this.sfxOn = !this.sfxOn;
         btnSfx.textContent = "音效：" + (this.sfxOn ? "開" : "關");
       }
     };
+
+    // ----- Stage 09 recorded music: assets/audio/bgm_stage09.mp3 -----
+    // A single element is reused for every toggle, story scene and retry.
+    (function () {
+      const owner = s9Audio;
+      const button = document.getElementById("btnBgm");
+      let track = null;
+      let failed = false;
+      let activated = false;
+      let pending = false;
+      let generation = 0;
+
+      function sync() {
+        button.textContent = "音樂：" + (owner.bgmOn ? "開" : "關");
+        button.setAttribute("aria-pressed", owner.bgmOn ? "true" : "false");
+      }
+      function fallback() {
+        if (owner.bgmOn && activated && failed) owner.startBgm();
+      }
+      function fail() {
+        failed = true;
+        pending = false;
+        if (track) track.pause();
+        fallback();
+      }
+      function start() {
+        if (!owner.bgmOn || !activated) return;
+        if (failed) { fallback(); return; }
+        if (!track) {
+          track = new Audio();
+          track.preload = "auto";
+          track.loop = true;
+          track.volume = 0.38;
+          track.setAttribute("playsinline", "");
+          track.addEventListener("error", fail);
+          track.addEventListener("playing", function () {
+            if (!owner.bgmOn) { track.pause(); return; }
+            owner.stopBgm();
+          });
+          track.src = owner.bgmSlotUrl;
+          owner.bgmEl = track;
+        }
+        if (pending || !track.paused) return;
+        pending = true;
+        const my = generation;
+        function rejected(err) {
+          if (my !== generation) return;
+          pending = false;
+          if (!owner.bgmOn) return;
+          if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) return;
+          fail();
+        }
+        try {
+          const p = track.play(); // Called directly inside the user gesture.
+          if (p) p.then(function () {
+            if (my === generation) pending = false;
+            if (!owner.bgmOn) track.pause();
+          }, rejected);
+          else pending = false;
+        } catch (err) { rejected(err); }
+      }
+      function stop() {
+        generation++;
+        pending = false;
+        if (track) track.pause();
+        owner.stopBgm();
+      }
+      owner.toggleBgm = function () {
+        activated = true;
+        owner.bgmOn = !owner.bgmOn;
+        const on = owner.bgmOn;
+        if (window.hyjAudio) window.hyjAudio.bgmOn = on;
+        try {
+          localStorage.setItem("hyj_bgm_on", on ? "1" : "0");
+        } catch (e) {}
+        sync();
+        if (on) start(); else stop();
+      };
+
+      owner.bgmOn = !!(window.hyjAudio && window.hyjAudio.bgmOn);
+      sync();
+
+      function onGesture(e) {
+        if (!e.isTrusted) return;
+        if (e.type === "pointerdown" && e.pointerType && e.pointerType !== "mouse") return;
+        if (e.type === "keydown" && (e.repeat || ["Escape", "Shift", "Control", "Alt", "Meta"].indexOf(e.key) >= 0)) return;
+        activated = true;
+        if (e.target && button.contains(e.target) &&
+            (e.type !== "keydown" || e.key === "Enter" || e.key === " ")) return;
+        if (owner.bgmOn) start();
+      }
+      ["pointerdown", "pointerup", "click", "keydown"].forEach(function (type) {
+        window.addEventListener(type, onGesture, true);
+      });
+      window.addEventListener("pagehide", function () {
+        stop();
+        activated = false;
+      });
+    })();
 
     btnSfx.textContent = "音效：" + (s9Audio.sfxOn ? "開" : "關");
     btnBgm.addEventListener("click", function () { s9Audio.toggleBgm(); });
