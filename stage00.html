@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="common.css" />
+  <title>第零關・霍家練功房｜津門止戈</title>
+  <style>
+    :root {
+      --paper: #f4efe4;
+      --ink: #1e1b18;
+      --ink-mid: #4a433b;
+      --ink-line: rgba(30, 27, 24, 0.24);
+      --red: #a82921;
+      --gold: #a87523;
+    }
+    html, body {
+      height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; overflow: hidden;
+      background: var(--paper); color: var(--ink);
+      user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    }
+    .s0-shell {
+      height: 100dvh; max-height: 100dvh; max-width: 1060px; margin: 0 auto;
+      padding: 6px 10px 8px; box-sizing: border-box;
+      display: flex; flex-direction: column; gap: 5px; overflow: hidden;
+    }
+    .s0-topbar {
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 36px; padding: 4px 10px;
+      background: rgba(255, 252, 245, 0.82); border: 1px solid var(--ink-line); border-radius: 6px;
+    }
+    .s0-title-wrap { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    .s0-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .s0-sub { font-size: 11px; color: var(--ink-mid); white-space: nowrap; }
+    .s0-top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .s0-mini-btn {
+      appearance: none; border: 1px solid var(--ink-line); background: #faf6ec; color: var(--ink);
+      font-family: inherit; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 4px;
+      cursor: pointer; text-decoration: none; line-height: 1.2; white-space: nowrap;
+    }
+    .s0-mini-btn:hover { background: #efe7d6; border-color: rgba(30, 27, 24, 0.48); }
+    .s0-mini-btn.skip { border-color: rgba(168, 41, 33, 0.55); color: var(--red); }
+
+    .arena-wrap {
+      flex: 1 1 auto; min-height: 0; position: relative;
+      border: 1.5px solid rgba(30, 27, 24, 0.36); border-radius: 8px; overflow: hidden;
+      background: #e6decb; box-shadow: inset 0 0 24px rgba(30, 27, 24, 0.12);
+    }
+    #stageCanvas { display: block; width: 100%; height: 100%; }
+
+    .lesson-bar {
+      position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 4;
+      display: flex; align-items: center; gap: 6px; padding: 3px 10px;
+      background: rgba(244, 239, 228, 0.86); border: 1px solid var(--ink-line); border-radius: 99px;
+      font-size: 11.5px; font-weight: 800; white-space: nowrap; pointer-events: none;
+    }
+    .lesson-dots { display: inline-flex; gap: 4px; }
+    .lesson-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--red); display: inline-block; background: transparent; }
+    .lesson-dots i.done { background: var(--red); }
+    .lesson-dots i.cur { box-shadow: 0 0 0 2px rgba(168, 117, 35, 0.55); background: rgba(168, 117, 35, 0.35); }
+
+    .hp-demo {
+      position: absolute; top: 36px; left: 8px; right: 8px; z-index: 4; display: none;
+      grid-template-columns: 1fr 1fr; gap: 14px; pointer-events: none;
+    }
+    .hp-demo.show { display: grid; }
+    .hp-demo .nm { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
+    .hp-demo .tr { height: 8px; background: rgba(30,27,24,.14); border: 1px solid rgba(30,27,24,.28); border-radius: 99px; overflow: hidden; }
+    .hp-demo .fl { height: 100%; width: 100%; background: linear-gradient(90deg, #3d6b4f, #6f9d7c); }
+    .hp-demo .fl.enemy { background: linear-gradient(90deg, #a82921, #d0604f); width: 62%; }
+    .hp-demo .side.r .nm { flex-direction: row-reverse; }
+    .rank-demo { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 4; display: none; gap: 8px; pointer-events: none; }
+    .rank-demo.show { display: flex; }
+    @media (max-width: 640px) { .rank-demo { top: 70px; gap: 5px; } .rank-demo span { font-size: 11px; padding: 1px 5px; } .hp-demo { top: 58px; } }
+    .rank-demo span { white-space: nowrap; border: 2px solid var(--red); color: var(--red); background: rgba(255,250,240,.85); font-weight: 900; padding: 1px 8px; border-radius: 3px; font-size: 13px; transform: rotate(-4deg); letter-spacing: .1em; }
+    .rank-demo span.top { background: var(--red); color: #fff6e8; }
+
+    /* Dialogue */
+    .dlg {
+      position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+      width: min(94%, 820px); z-index: 8; display: flex; align-items: flex-end; gap: 8px;
+      cursor: pointer;
+    }
+    .dlg.hidden { display: none; }
+    .dlg-portrait {
+      flex: 0 0 auto; height: clamp(110px, 24vh, 220px); width: auto; max-width: 30%;
+      object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35));
+      align-self: flex-end;
+    }
+    .dlg-portrait.right { order: 3; }
+    .dlg-box {
+      position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden;
+      padding: 9px 14px 12px; background: rgba(18, 14, 11, 0.87);
+      border: 1px solid rgba(236, 206, 152, 0.54); border-radius: 6px; color: #faf4e6;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58); margin-bottom: 4px;
+    }
+    .dlg-speaker { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #f0c97a; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; }
+    .dlg-speaker small { color: rgba(250,244,230,.6); font-weight: 600; letter-spacing: .04em; }
+    .dlg-text { font-size: 14.5px; line-height: 1.6; font-weight: 700; letter-spacing: 0.03em; color: #fffaf0; }
+    .dlg-text b { color: #ffd98a; }
+    .dlg-auto-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(244, 234, 212, 0.16); }
+    .dlg-auto-fill { height: 100%; width: 0%; background: linear-gradient(90deg, rgba(236, 222, 192, 0.85) 0%, #d9ad55 70%, #f0cf86 100%); }
+
+    .task-chip {
+      position: absolute; top: 34px; left: 50%; transform: translateX(-50%); z-index: 5;
+      max-width: 92%; padding: 4px 12px; border-radius: 5px; text-align: center;
+      background: rgba(255, 249, 232, 0.94); border: 1.5px solid rgba(168, 41, 33, 0.6);
+      color: #5b1410; font-size: 13px; font-weight: 800; pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    }
+    .task-chip.hidden { display: none; }
+    .task-chip.good { border-color: #3d6b4f; color: #234a33; background: rgba(236, 248, 238, 0.95); }
+
+    .qte-ring { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 5; width: 92px; height: 92px; pointer-events: none; display: none; }
+    .qte-ring.show { display: block; }
+
+    .coach-strip {
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 24px; padding: 2px 10px; background: rgba(255, 251, 242, 0.88);
+      border: 1px solid var(--ink-line); border-radius: 5px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .coach-strip.alert { border-color: rgba(168, 41, 33, 0.55); background: rgba(255, 240, 236, 0.94); color: #7d1b15; }
+    .coach-strip.good { border-color: rgba(168, 117, 35, 0.55); background: rgba(255, 249, 232, 0.95); color: #5a3c0e; }
+
+    .ctl-deck { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; }
+    .ctl-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ctl-side { background: rgba(255, 252, 245, 0.86); border: 1px solid var(--ink-line); border-radius: 7px; padding: 5px 6px 6px; display: flex; flex-direction: column; gap: 4px; }
+    .ctl-side-head { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 800; color: var(--ink-mid); padding: 0 2px; letter-spacing: 0.06em; }
+    .ctl-grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .btn-ctl {
+      position: relative; appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      padding: 8px 10px; border-radius: 6px; font-family: inherit; cursor: pointer;
+      user-select: none; -webkit-user-select: none; touch-action: none; overflow: hidden;
+      transition: transform 0.07s, background 0.1s, border-color 0.1s, box-shadow 0.1s;
+    }
+    .btn-ctl.atk { background: linear-gradient(180deg, #fffaf4 0%, #f6e9e2 100%); border: 1.5px solid rgba(168, 41, 33, 0.56); color: #5b1410; }
+    .btn-ctl.move { background: linear-gradient(180deg, #fcfaf5 0%, #ede6d8 100%); border: 1.5px solid rgba(30, 27, 24, 0.42); color: var(--ink); }
+    .btn-ctl .b-main { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+    .btn-ctl .b-name { font-size: 15px; font-weight: 900; letter-spacing: 0.06em; }
+    .btn-ctl .b-hint { font-size: 10px; font-weight: 600; opacity: 0.72; }
+    .btn-ctl .b-key { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: rgba(30, 27, 24, 0.08); border: 1px solid rgba(30, 27, 24, 0.2); color: var(--ink); flex-shrink: 0; }
+    .btn-ctl.atk .b-key { background: rgba(168, 41, 33, 0.1); border-color: rgba(168, 41, 33, 0.3); color: var(--red); }
+    .btn-ctl.active { transform: scale(0.96); }
+    .btn-ctl.atk.active { background: #a82921; color: #fffaf2; border-color: #7d1b15; }
+    .btn-ctl.move.active { background: #2b2621; color: #faf5ea; border-color: #14120f; }
+    .btn-ctl.active .b-key { background: rgba(255, 255, 255, 0.22); color: #fffaf2; border-color: rgba(255, 255, 255, 0.4); }
+    .btn-ctl.hl { box-shadow: 0 0 0 3px #d9a12f, 0 0 16px rgba(217, 161, 47, 0.8); animation: hlPulse 0.6s infinite alternate; z-index: 2; }
+    .btn-ctl.done-mark::after { content: "✓"; position: absolute; right: 4px; top: 1px; color: #2f7a4a; font-weight: 900; font-size: 13px; }
+    .btn-ctl.charging { box-shadow: 0 0 0 2px #c88719, 0 0 10px rgba(200, 135, 25, 0.5); }
+    .btn-ctl .charge-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0%; background: var(--red); pointer-events: none; }
+    @keyframes hlPulse { from { transform: scale(1); } to { transform: scale(1.04); } }
+    .ctl-legend { text-align: center; font-size: 11px; color: var(--ink-mid); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+
+    .stage-overlay { position: absolute; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(28, 24, 20, 0.52); backdrop-filter: blur(3px); }
+    .stage-overlay.hidden { display: none; }
+    .overlay-card { width: min(460px, 94%); max-height: 96%; overflow: hidden; background: #f6f1e6; border: 2px solid #2b2621; border-radius: 8px; padding: 16px 18px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34); text-align: center; }
+    .overlay-card h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: 0.1em; }
+    .overlay-card p { margin: 0 0 10px; font-size: 13px; line-height: 1.55; color: var(--ink-mid); }
+    .overlay-stamp { display: inline-block; margin: 4px 0 8px; padding: 3px 14px; border: 2.5px solid var(--red); color: var(--red); font-size: 26px; font-weight: 900; letter-spacing: 0.18em; border-radius: 4px; transform: rotate(-4deg); }
+    .overlay-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+    .overlay-btn { appearance: none; border: 1.5px solid #2b2621; background: #faf6ec; color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 800; padding: 8px 18px; border-radius: 6px; cursor: pointer; text-decoration: none; letter-spacing: 0.06em; }
+    .overlay-btn.primary { background: var(--red); border-color: #7d1b15; color: #fffaf2; }
+    .checks-row { font-size: 18px; color: var(--red); letter-spacing: .3em; margin-bottom: 4px; }
+
+    @media (max-width: 640px) {
+      .s0-shell { padding: 4px 6px 6px; gap: 4px; }
+      .s0-topbar { min-height: 32px; padding: 3px 7px; }
+      .s0-title { font-size: 13.5px; }
+      .s0-sub { display: none; }
+      .s0-mini-btn { font-size: 11px; padding: 3px 6px; }
+      .coach-strip { font-size: 11px; min-height: 22px; padding: 2px 6px; }
+      .ctl-panels { gap: 5px; }
+      .ctl-side { padding: 4px 5px 5px; }
+      .btn-ctl { padding: 7px 6px; }
+      .btn-ctl .b-name { font-size: 13.5px; }
+      .btn-ctl .b-hint { font-size: 9px; }
+      .btn-ctl .b-key { display: inline-block; font-size: 10px; padding: 1px 4px; }
+      .ctl-legend { font-size: 9.5px; white-space: normal; }
+      .dlg { width: 97%; gap: 4px; bottom: 4px; }
+      .dlg-portrait { height: 120px; max-width: 28%; }
+      .s0-top-actions { gap: 3px; }
+      .s0-title { font-size: 12.5px; letter-spacing: 0.02em; }
+      .dlg-box { padding: 7px 10px 10px; }
+      .dlg-text { font-size: 12.5px; line-height: 1.5; }
+      .task-chip { font-size: 11.5px; top: 32px; }
+      .lesson-bar { font-size: 10.5px; }
+    }
+    @media (max-height: 790px) and (min-width: 641px) {
+      .s0-shell { padding: 4px 10px 6px; gap: 4px; }
+      .s0-topbar { min-height: 32px; padding: 3px 9px; }
+      .btn-ctl { padding: 6px 9px; }
+      .btn-ctl .b-name { font-size: 14px; }
+      .ctl-legend { font-size: 10.5px; }
+      .dlg-portrait { height: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="s0-shell">
+    <header class="s0-topbar">
+      <div class="s0-title-wrap">
+        <h1 class="s0-title">第零關・霍家練功房</h1>
+        <span class="s0-sub">新手教學・建議先修・可隨時跳過</span>
+      </div>
+      <div class="s0-top-actions">
+        <a class="s0-mini-btn" href="index.html">回首頁</a>
+        <button class="s0-mini-btn" id="btnBgm" type="button">音樂：關</button>
+        <button class="s0-mini-btn" id="btnSfx" type="button">音效：開</button>
+        <button class="s0-mini-btn skip" id="btnSkip" type="button">跳過教學</button>
+      </div>
+    </header>
+
+    <main class="arena-wrap" id="arenaWrap">
+      <canvas id="stageCanvas" width="960" height="540"></canvas>
+      <div class="lesson-bar" id="lessonBar"><span id="lessonLabel">第零關</span><span class="lesson-dots" id="lessonDots"></span></div>
+      <div class="hp-demo" id="hpDemo">
+        <div class="side"><div class="nm"><span>霍元甲</span><span>100</span></div><div class="tr"><div class="fl"></div></div></div>
+        <div class="side r"><div class="nm"><span>木人樁</span><span>—</span></div><div class="tr"><div class="fl enemy"></div></div></div>
+      </div>
+      <div class="rank-demo" id="rankDemo"><span>高手</span><span>宗師</span><span class="top">最高評價</span></div>
+      <div class="task-chip hidden" id="taskChip"></div>
+      <canvas class="qte-ring" id="qteRing" width="184" height="184"></canvas>
+
+      <div class="dlg hidden" id="dlg" role="button" aria-label="點一下跳到下一句">
+        <img class="dlg-portrait" id="dlgPortrait" src="assets/stage00/huo_father.webp" alt="" />
+        <div class="dlg-box">
+          <div class="dlg-speaker"><span id="dlgSpeaker">霍父</span><small>點一下繼續 ▸</small></div>
+          <div class="dlg-text" id="dlgText"></div>
+          <div class="dlg-auto-track"><div class="dlg-auto-fill" id="dlgAutoFill"></div></div>
+        </div>
+      </div>
+
+      <div class="stage-overlay hidden" id="stageOverlay">
+        <div class="overlay-card">
+          <div class="checks-row" id="ovChecks">✓ ✓ ✓ ✓ ✓ ✓ ✓</div>
+          <div class="overlay-stamp" id="ovStamp">出師</div>
+          <h2 id="ovTitle">霍家練功房・教學完成</h2>
+          <p id="ovDesc">「拳腳練熟了，心也要定。去吧，第一關在高台上等你。」——霍父</p>
+          <div class="overlay-btns">
+            <a class="overlay-btn primary" id="btnGo1" href="stage01.html">前往第一關</a>
+            <a class="overlay-btn" href="index.html">回首頁</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="coach-strip" id="coachStrip">霍家練功房：跟著霍父與農勁蓀，一步一步熟悉拳腳與身法。</div>
+
+    <section class="ctl-deck" aria-label="左右對稱操作區">
+      <div class="ctl-panels">
+        <div class="ctl-side">
+          <div class="ctl-side-head"><span>左半身</span><span>攻招 Q/W ・ 身法 A/S</span></div>
+          <div class="ctl-grid-2x2">
+            <button class="btn-ctl atk" data-btn="lpunch" type="button"><span class="b-main"><span class="b-name">左拳</span><span class="b-hint">輕/格・重・絕殺</span></span><span class="b-key">Q</span><span class="charge-bar"></span></button>
+            <button class="btn-ctl atk" data-btn="lkick" type="button"><span class="b-main"><span class="b-name">左腳</span><span class="b-hint">快・重踹・三連</span></span><span class="b-key">W</span><span class="charge-bar"></span></button>
+            <button class="btn-ctl move" data-btn="ljump" type="button"><span class="b-main"><span class="b-name">左躍</span><span class="b-hint">小跳・跳高・左大躍</span></span><span class="b-key">A</span><span class="charge-bar"></span></button>
+            <button class="btn-ctl move" data-btn="lcrouch" type="button"><span class="b-main"><span class="b-name">左蹲</span><span class="b-hint">蹲・左滾閃・連滾</span></span><span class="b-key">S</span><span class="charge-bar"></span></button>
+          </div>
+        </div>
+        <div class="ctl-side">
+          <div class="ctl-side-head"><span>右半身</span><span>攻招 I/O ・ 身法 J/K</span></div>
+          <div class="ctl-grid-2x2">
+            <button class="btn-ctl atk" data-btn="rpunch" type="button"><span class="b-main"><span class="b-name">右拳</span><span class="b-hint">輕/格・重・絕殺</span></span><span class="b-key">I</span><span class="charge-bar"></span></button>
+            <button class="btn-ctl atk" data-btn="rkick" type="button"><span class="b-main"><span class="b-name">右腳</span><span class="b-hint">快・重踹・三連</span></span><span class="b-key">O</span><span class="charge-bar"></span></button>
+            <button class="btn-ctl move" data-btn="rjump" type="button"><span class="b-main"><span class="b-name">右躍</span><span class="b-hint">小跳・跳高・右大躍</span></span><span class="b-key">J</span><span class="charge-bar"></span></button>
+            <button class="btn-ctl move" data-btn="rcrouch" type="button"><span class="b-main"><span class="b-name">右蹲</span><span class="b-hint">蹲・右滾閃・連滾</span></span><span class="b-key">K</span><span class="charge-bar"></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="ctl-legend">單點：輕攻／小跳／蹲　連點兩下：重攻／跳高／滾閃　長按：絕殺拳／三連踢／蓄力大躍／連滾拉距（依第二關操作）</div>
+    </section>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    const TUTORIAL_KEY = "hyj_tutorial_done";
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d");
+    const arenaWrap = document.getElementById("arenaWrap");
+    const dlg = document.getElementById("dlg");
+    const dlgPortrait = document.getElementById("dlgPortrait");
+    const dlgSpeaker = document.getElementById("dlgSpeaker");
+    const dlgText = document.getElementById("dlgText");
+    const dlgAutoFill = document.getElementById("dlgAutoFill");
+    const taskChip = document.getElementById("taskChip");
+    const coachStrip = document.getElementById("coachStrip");
+    const lessonDots = document.getElementById("lessonDots");
+    const lessonLabel = document.getElementById("lessonLabel");
+    const overlay = document.getElementById("stageOverlay");
+    const qteRing = document.getElementById("qteRing");
+    const hpDemo = document.getElementById("hpDemo");
+    const rankDemo = document.getElementById("rankDemo");
+
+    /* ===== Audio: reserved BGM slot, never probed on load (zero 404) =====
+       Reserved BGM file slot: assets/audio/bgm_stage00.mp3
+       Set STAGE00_BGM_ENABLED = true once the file is uploaded. */
+    const STAGE00_BGM_ENABLED = false;
+    const BGM_SLOT = "assets/audio/bgm_stage00.mp3";
+    const s0Audio = {
+      bgmOn: false, bgmTimer: null, step: 0, el: null,
+      sfxOn: (window.hyjAudio ? !!hyjAudio.sfxOn : true),
+      synth: function () {
+        const self = this;
+        if (this.bgmTimer) return;
+        this.bgmTimer = setInterval(function () {
+          if (!self.bgmOn || !window.hyjAudio) return;
+          const notes = [196, 220, 261.6, 293.7, 261.6, 220];
+          hyjAudio.tone(notes[self.step % notes.length], 0.8, "triangle", 0.035);
+          if (self.step % 4 === 0) hyjAudio.tone(70, 0.25, "sine", 0.06);
+          self.step++;
+        }, 760);
+      },
+      stopSynth: function () { if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; } },
+      toggleBgm: function () {
+        this.bgmOn = !this.bgmOn;
+        if (this.bgmOn) {
+          if (window.hyjAudio) hyjAudio.ensure();
+          if (STAGE00_BGM_ENABLED) {
+            const a = new Audio(BGM_SLOT); a.loop = true; a.volume = 0.36; this.el = a;
+            a.play().catch(() => this.synth());
+          } else this.synth();
+        } else {
+          this.stopSynth();
+          if (this.el) { try { this.el.pause(); } catch (e) {} }
+        }
+        document.getElementById("btnBgm").textContent = "音樂：" + (this.bgmOn ? "開" : "關");
+      },
+      toggleSfx: function () {
+        this.sfxOn = !this.sfxOn;
+        if (window.hyjAudio) hyjAudio.setSfx(this.sfxOn);
+        document.getElementById("btnSfx").textContent = "音效：" + (this.sfxOn ? "開" : "關");
+      },
+      play: function (name) { if (window.hyjAudio && hyjAudio[name]) hyjAudio[name](); }
+    };
+    document.getElementById("btnSfx").textContent = "音效：" + (s0Audio.sfxOn ? "開" : "關");
+    document.getElementById("btnBgm").addEventListener("click", () => s0Audio.toggleBgm());
+    document.getElementById("btnSfx").addEventListener("click", () => s0Audio.toggleSfx());
+
+    /* ===== Assets ===== */
+    const IMG = {};
+    const SRC = {
+      bg: "assets/stage00/bg_courtyard.webp",
+      dummy: "assets/stage00/dummy_idle.webp",
+      father: "assets/stage00/huo_father.webp",
+      nong: "assets/stage00/nong_jinsun.webp",
+      fist: "assets/common/fp_fist.webp",
+      kick: "assets/common/fp_kick.webp",
+      guard: "assets/common/fp_guard.webp"
+    };
+    Object.keys(SRC).forEach(function (k) { const im = new Image(); im.src = SRC[k]; IMG[k] = im; });
+    function ready(k) { const im = IMG[k]; return im && im.complete && im.naturalWidth > 0; }
+
+    /* ===== Buttons & input (Stage 02 timing) ===== */
+    const META = {
+      lpunch: { side: "left", kind: "punch", key: "q", name: "左拳" },
+      lkick: { side: "left", kind: "kick", key: "w", name: "左腳" },
+      ljump: { side: "left", kind: "jump", key: "a", name: "左躍" },
+      lcrouch: { side: "left", kind: "crouch", key: "s", name: "左蹲" },
+      rpunch: { side: "right", kind: "punch", key: "i", name: "右拳" },
+      rkick: { side: "right", kind: "kick", key: "o", name: "右腳" },
+      rjump: { side: "right", kind: "jump", key: "j", name: "右躍" },
+      rcrouch: { side: "right", kind: "crouch", key: "k", name: "右蹲" }
+    };
+    const ORDER = ["lpunch", "lkick", "ljump", "lcrouch", "rpunch", "rkick", "rjump", "rcrouch"];
+    const DOUBLE_TAP_MS = 165; // Stage 02
+    const HOLD_MS = 260;       // Stage 02
+    const btnEl = {};
+    const bst = {};
+    ORDER.forEach(function (id) {
+      btnEl[id] = document.querySelector('[data-btn="' + id + '"]');
+      bst[id] = { down: false, downAt: 0, holdFired: false, pendingSingle: false, tapTimer: null, holdTimer: null, sources: 0 };
+    });
+    const heldNow = {}; // id -> true while any pointer/key holds it
+
+    /* ===== State ===== */
+    const S = {
+      t: 0, lesson: 0, phase: "dialog", // dialog | practice | done
+      lines: [], lineIdx: 0, auto: { e: 0, d: 0 }, afterDialog: null,
+      checks: 0,
+      dummy: { pose: "idle", t: 0, shake: 0, flash: 0, tilt: 0, shift: 0, rope: false },
+      fp: { kind: null, side: "left", t: 0, guard: false },
+      cam: { jump: 0, crouch: 0 },
+      l1: { idx: 0, done: {} },
+      l2: { step: 0 },
+      atk: null, // dummy attack
+      l3: { step: 0 },
+      l4: { hits: 0, need: 2 },
+      l5: { step: 0, ok: 0 },
+      qte: null,
+      finished: false
+    };
+
+    function setCoach(t, tone) { coachStrip.textContent = t; coachStrip.className = "coach-strip" + (tone ? " " + tone : ""); }
+    function setTask(t, good) { if (!t) { taskChip.classList.add("hidden"); return; } taskChip.textContent = t; taskChip.classList.remove("hidden"); taskChip.classList.toggle("good", !!good); }
+    function highlight(ids) { ORDER.forEach(id => btnEl[id].classList.toggle("hl", ids.indexOf(id) >= 0)); }
+    function renderDots() {
+      lessonDots.innerHTML = "";
+      for (let i = 1; i <= 7; i++) {
+        const d = document.createElement("i");
+        if (i < S.lesson || S.finished) d.className = "done"; else if (i === S.lesson) d.className = "cur";
+        lessonDots.appendChild(d);
+      }
+      lessonLabel.textContent = S.lesson ? ("第 " + S.lesson + " 課／7") : "霍家練功房";
+    }
+
+    /* ===== Dialogue engine (auto-advance like Stage 09, tap to skip) ===== */
+    function say(lines, after) {
+      S.lines = lines; S.lineIdx = 0; S.afterDialog = after || null; S.phase = "dialog";
+      setTask(null);
+      showLine();
+    }
+    function showLine() {
+      const ln = S.lines[S.lineIdx];
+      dlg.classList.remove("hidden");
+      const who = ln.who;
+      dlgSpeaker.textContent = who === "nong" ? "農勁蓀" : "霍父";
+      dlgPortrait.src = who === "nong" ? SRC.nong : SRC.father;
+      dlgPortrait.classList.toggle("right", who === "nong");
+      dlgText.innerHTML = ln.text;
+      const plain = ln.text.replace(/<[^>]+>/g, "");
+      S.auto.e = 0;
+      S.auto.d = ln.dur || Math.min(9, 2.2 + plain.length * 0.13);
+      dlgAutoFill.style.width = "0%";
+      if (ln.onShow) ln.onShow();
+    }
+    function advanceLine() {
+      if (S.phase !== "dialog") return;
+      if (S.lineIdx + 1 < S.lines.length) { S.lineIdx++; showLine(); s0Audio.play("whoosh"); }
+      else {
+        dlg.classList.add("hidden");
+        S.auto.d = 0;
+        const cb = S.afterDialog; S.afterDialog = null;
+        S.phase = "practice";
+        if (cb) cb();
+      }
+    }
+    dlg.addEventListener("pointerdown", function (e) { e.preventDefault(); e.stopPropagation(); advanceLine(); });
+    function updateAuto(dt) {
+      if (S.phase !== "dialog" || !(S.auto.d > 0)) return;
+      S.auto.e += dt;
+      dlgAutoFill.style.width = Math.min(100, S.auto.e / S.auto.d * 100).toFixed(1) + "%";
+      if (S.auto.e >= S.auto.d) { S.auto.d = 0; advanceLine(); }
+    }
+
+    /* ===== Lessons ===== */
+    const LESSON_NAMES = ["", "左右八鍵", "三種按法", "躍與蹲閃避", "看懂預兆", "左右分邊格擋", "雙鍵同時按住", "血量與評價"];
+    function startLesson(n) {
+      S.lesson = n; renderDots();
+      highlight([]);
+      S.atk = null; S.dummy.rope = false; S.dummy.pose = "idle";
+      qteRing.classList.remove("show");
+      hpDemo.classList.remove("show"); rankDemo.classList.remove("show");
+      ({ 1: lesson1, 2: lesson2, 3: lesson3, 4: lesson4, 5: lesson5, 6: lesson6, 7: lesson7 })[n]();
+    }
+    function lessonDone() {
+      S.checks = Math.max(S.checks, S.lesson);
+      s0Audio.play("perfect");
+      if (S.lesson < 7) startLesson(S.lesson + 1); else finish(false);
+    }
+
+    function lesson1() {
+      S.l1 = { idx: 0, done: {} };
+      ORDER.forEach(id => btnEl[id].classList.remove("done-mark"));
+      say([
+        { who: "father", text: "元甲，上台之前，先回院子裡把基本功練一遍。這具木人樁陪你練，不會傷你，放心出手。" },
+        { who: "father", text: "你的左右手腳，分成兩邊八個鍵。<b>左半身</b>是左拳、左腳、左躍、左蹲；<b>右半身</b>是右拳、右腳、右躍、右蹲。" },
+        { who: "nong", text: "用鍵盤的話，左邊是 <b>Q W A S</b>，右邊是 <b>I O J K</b>。我在旁邊看著，順便幫你記帳……不，幫你記招。" }
+      ], function () { promptL1(); });
+    }
+    function promptL1() {
+      const id = ORDER[S.l1.idx];
+      highlight([id]);
+      const m = META[id];
+      setTask("第一課・左右八鍵：請按【" + m.name + " " + m.key.toUpperCase() + "】（" + (S.l1.idx + 1) + "／8）");
+      setCoach("霍父：「" + m.name + "。」——按下發亮的那一鍵。");
+    }
+
+    function lesson2() {
+      S.l2 = { step: 0 };
+      say([
+        { who: "father", text: "同一顆鍵，按法不同，出的招就不同。以第二關起的拳腳來說：<b>單點</b>是輕擊。" },
+        { who: "father", text: "<b>連點兩下</b>（兩下之間不超過一瞬）是重擊；<b>按住不放</b>再鬆手，是蓄力的絕殺拳或三連踢。" },
+        { who: "nong", text: "小提醒：單點會稍微等一下，確認你不是要連點，所以輕擊會晚一點點才出去。來，三種都打在木人樁上試試。" }
+      ], function () { promptL2(); });
+    }
+    const L2 = [
+      { tier: "light", task: "第二課・三種按法：對木人樁【單點】任一拳或腳（輕擊）", coach: "單點左拳(Q)、右拳(I)、左腳(W)或右腳(O)。" },
+      { tier: "double", task: "第二課・三種按法：【連點兩下】任一拳或腳（重擊）", coach: "快速連點兩下同一顆拳腳鍵。" },
+      { tier: "hold", task: "第二課・三種按法：【按住】任一拳或腳超過一瞬再放開（蓄力重擊）", coach: "按住拳腳鍵，看到蓄力光圈後再放開。" }
+    ];
+    function promptL2() {
+      const s = L2[S.l2.step];
+      highlight(["lpunch", "rpunch", "lkick", "rkick"]);
+      setTask(s.task); setCoach(s.coach);
+    }
+
+    function lesson3() {
+      S.l3 = { step: 0 };
+      say([
+        { who: "father", text: "木人樁的上臂會往高處橫掃。這時點<b>蹲</b>（左蹲 S／右蹲 K）沉身，鏡頭會往上仰望，從臂下躲過。" },
+        { who: "father", text: "它的下腿會掃你的腳。這時點<b>躍</b>（左躍 A／右躍 J）跳起，鏡頭會轉成俯視，從腿上越過。" },
+        { who: "nong", text: "看清楚再動：高的就蹲，低的就跳。躲慢了也沒關係，木人樁只會把你的衣角掃歪，再來一次就是。" }
+      ], function () { startDummyAttack(S.l3.step === 0 ? "high" : "low"); });
+    }
+
+    function lesson4() {
+      S.l4 = { hits: 0, need: 2 };
+      S.dummy.rope = true;
+      say([
+        { who: "nong", text: "這次換我來拉繩子！放心，我拉得很有分寸……大概。" },
+        { who: "father", text: "敵人出招前一定有<b>預兆</b>：身上會閃光、先往後蓄勢。看到預兆再出手或閃避，不要急著亂按。" },
+        { who: "nong", text: "預兆亮起之前就出手，等於打在空處。等它亮，再動。來兩次！" }
+      ], function () { startDummyAttack("telegraph"); });
+    }
+
+    function lesson5() {
+      S.l5 = { step: 0, ok: 0 };
+      say([
+        { who: "father", text: "敵人從哪一邊來，就用哪一邊擋。左邊來的，按<b>左拳 Q</b>；右邊來的，按<b>右拳 I</b>。" },
+        { who: "nong", text: "第九關和田中交手時最常用到。擋錯邊會被叫做「擋錯邊」，架勢一亂就守不住。這裡擋錯也不扣血，放心練。" }
+      ], function () { startDummyAttack(S.l5.step === 0 ? "left" : "right"); });
+    }
+
+    function lesson6() {
+      say([
+        { who: "father", text: "有些時候，救人比打倒人更要緊。第六關崖邊、第七關擂台上，都要你<b>同時按住兩顆鍵</b>。" },
+        { who: "nong", text: "同時按住<b>右拳 I</b>和<b>左腳 W</b>（右腳 O 也可以），在 2.5 秒內兩鍵一起按住一小會兒就算成功。這也順便試試你的手機能不能同時感應兩根手指。" }
+      ], function () { startQte(); });
+    }
+    function startQte() {
+      S.qte = { active: true, elapsed: 0, both: 0, tries: 0, success: false };
+      highlight(["rpunch", "lkick"]);
+      qteRing.classList.add("show");
+      setTask("第六課・雙鍵同時按住：同時按住【右拳 I】＋【左腳 W】");
+      setCoach("兩根手指同時按住右拳與左腳；鍵盤同時按住 I 和 W。");
+    }
+
+    function lesson7() {
+      say([
+        { who: "nong", text: "最後說點帳面上的事。上方兩條是<b>血量</b>：左邊是你，右邊是對手。被打中會扣血，血量歸零就敗了——練功房裡不會發生。", onShow: function () { hpDemo.classList.add("show"); } },
+        { who: "nong", text: "每關結束會蓋一枚<b>評價印章</b>，例如「高手」「宗師」。打得越漂亮，評價越高。", onShow: function () { rankDemo.classList.add("show"); } },
+        { who: "nong", text: "以該關<b>最高評價</b>通關，就能把那一關的<b>水墨畫卷</b>永久收藏到首頁圖鑑，還會加進首頁卷首畫幅。集滿九卷，另有隱藏的第十卷。" },
+        { who: "father", text: "招式是死的，人是活的。記住怎麼出拳，也記住什麼時候不出拳。去吧。" }
+      ], function () { finish(false); });
+    }
+
+    function markDone() {
+      try { localStorage.setItem(TUTORIAL_KEY, "1"); } catch (e) {}
+    }
+    function finish(skipped) {
+      S.finished = !skipped;
+      S.phase = "done";
+      if (!skipped) markDone();
+      highlight([]);
+      setTask(null);
+      dlg.classList.add("hidden");
+      qteRing.classList.remove("show");
+      renderDots();
+      document.getElementById("ovChecks").textContent = skipped ? "選修・已略過" : "✓ ✓ ✓ ✓ ✓ ✓ ✓";
+      document.getElementById("ovStamp").textContent = skipped ? "略過" : "出師";
+      document.getElementById("ovTitle").textContent = skipped ? "已跳過教學" : "霍家練功房・教學完成";
+      overlay.classList.remove("hidden");
+      setCoach(skipped ? "教學已跳過，隨時可以回來再練。" : "出師！前往第一關，或回首頁。", "good");
+      if (!skipped) s0Audio.play("gong");
+    }
+    document.getElementById("btnSkip").addEventListener("click", function () { if (S.phase !== "done") finish(true); });
+
+    /* ===== Dummy attacks ===== */
+    function startDummyAttack(type) {
+      const tele = type === "telegraph" ? 1.1 : 0.95;
+      S.atk = { type: type, t: 0, tele: tele, strike: tele + 0.55, resolved: false, result: null, endAt: tele + 1.25 };
+      S.dummy.pose = "windup";
+      const side = type === "left" ? "左邊" : "右邊";
+      if (type === "high") { setTask("第三課・躍與蹲：木人樁【高處橫掃】→ 點【蹲 S/K】"); highlight(["lcrouch", "rcrouch"]); }
+      if (type === "low") { setTask("第三課・躍與蹲：木人樁【下盤掃腿】→ 點【躍 A/J】"); highlight(["ljump", "rjump"]); }
+      if (type === "telegraph") { setTask("第四課・看懂預兆：等木人樁閃光蓄勢後，再出拳或閃避（" + (S.l4.hits + 1) + "／" + S.l4.need + "）"); highlight([]); }
+      if (type === "left" || type === "right") { setTask("第五課・分邊格擋：木人樁從【" + side + "】攻來 → 按【" + (type === "left" ? "左拳 Q" : "右拳 I") + "】"); highlight(type === "left" ? ["lpunch"] : ["rpunch"]); }
+      setCoach("看準木人樁的動作……", "");
+    }
+    function retryAttack(msg) {
+      setCoach(msg, "alert");
+      const type = S.atk.type;
+      S.atk = null;
+      setTimeout(function () { if (S.phase === "practice" && !S.atk) startDummyAttack(type); }, 900);
+    }
+    function succeedAttack(msg) {
+      setTask(msg, true);
+      setCoach(msg, "good");
+      s0Audio.play("thud");
+      const type = S.atk.type;
+      S.atk = null;
+      S.dummy.pose = "idle";
+      setTimeout(function () {
+        if (S.phase !== "practice") return;
+        if (type === "high") { S.l3.step = 1; startDummyAttack("low"); }
+        else if (type === "low") lessonDone();
+        else if (type === "telegraph") { S.l4.hits++; if (S.l4.hits >= S.l4.need) lessonDone(); else startDummyAttack("telegraph"); }
+        else if (type === "left") { S.l5.step = 1; startDummyAttack("right"); }
+        else if (type === "right") lessonDone();
+      }, 1000);
+    }
+
+    function inReactWindow() {
+      const a = S.atk;
+      return a && !a.resolved && a.t >= a.tele * 0.45 && a.t <= a.strike + 0.05;
+    }
+
+    /* Called when a gesture resolves: tier = press|light|double|hold|down */
+    function onGesture(id, tier) {
+      if (S.phase !== "practice" || S.finished) return;
+      const m = META[id];
+      animateFP(m, tier);
+
+      if (S.lesson === 1) {
+        const want = ORDER[S.l1.idx];
+        if (id === want) {
+          btnEl[id].classList.add("done-mark");
+          s0Audio.play("drum");
+          S.l1.idx++;
+          if (S.l1.idx >= ORDER.length) { highlight([]); setTask("八鍵都認得了！", true); setTimeout(lessonDone, 700); }
+          else promptL1();
+        } else {
+          setCoach("先按發亮的【" + META[want].name + "】。", "alert");
+        }
+        return;
+      }
+
+      if (S.lesson === 2) {
+        if (S.l2.step >= 3) return;
+        if (m.kind !== "punch" && m.kind !== "kick") { setCoach("這一課請用拳或腳打木人樁。", "alert"); return; }
+        if (tier === "down") return;
+        const want = L2[S.l2.step].tier;
+        if (tier === want) {
+          hitDummy(tier);
+          S.l2.step++;
+          if (S.l2.step >= 3) { setTask("三種按法都打出來了！", true); highlight([]); setTimeout(lessonDone, 800); }
+          else setTimeout(promptL2, 650);
+        } else {
+          const got = tier === "light" ? "單點輕擊" : (tier === "double" ? "連點重擊" : "蓄力重擊");
+          hitDummy(tier, true);
+          setCoach("剛才是「" + got + "」，" + L2[S.l2.step].coach, "alert");
+        }
+        return;
+      }
+
+      const a = S.atk;
+      if (S.lesson === 3 && a) {
+        if (a.t > a.strike + 0.05) return;
+        if (a.type === "high" && m.kind === "crouch") { a.resolved = true; S.cam.crouch = 1; succeedAttack("蹲低仰望，躲過高處橫掃！"); }
+        else if (a.type === "low" && m.kind === "jump") { a.resolved = true; S.cam.jump = 1; succeedAttack("躍起俯視，越過下盤掃腿！"); }
+        else if (a.t >= a.tele * 0.3) { a.resolved = true; retryAttack(a.type === "high" ? "高處橫掃要蹲低，不是這樣。再試一次！" : "下盤掃腿要躍起，不是這樣。再試一次！"); }
+        return;
+      }
+      if (S.lesson === 4 && a) {
+        if (a.resolved) return;
+        if (a.t < a.tele * 0.45) { a.resolved = true; retryAttack("太早了！等木人樁閃光蓄勢再動。"); return; }
+        if (a.t <= a.strike + 0.05) { a.resolved = true; hitDummy("light", true); succeedAttack("看準預兆，反應得好！"); }
+        return;
+      }
+      if (S.lesson === 5 && a) {
+        if (a.resolved || a.t > a.strike + 0.05) return;
+        if (m.kind !== "punch") { setCoach("用拳來格擋：左邊【左拳 Q】，右邊【右拳 I】。", "alert"); return; }
+        if (a.t < a.tele * 0.3) return;
+        a.resolved = true;
+        if (m.side === a.type) { S.fp.guard = true; succeedAttack("同側格擋，化勁成功！"); }
+        else { retryAttack("擋錯邊！左邊來就擋左，右邊來就擋右。再試一次！"); }
+        return;
+      }
+    }
+
+    function hitDummy(tier, soft) {
+      S.dummy.shake = tier === "hold" ? 1 : (tier === "double" ? 0.75 : 0.45);
+      S.dummy.flash = 1;
+      S.dummy.hitTier = tier;
+      s0Audio.play(tier === "light" ? "thud" : "drum");
+      if (!soft) {
+        const word = tier === "light" ? "輕擊！" : (tier === "double" ? "連點重擊！" : "蓄力重擊！");
+        setTask(word, true);
+      }
+    }
+    function animateFP(m, tier) {
+      S.fp = { kind: m.kind, side: m.side, t: 0.32, guard: false, tier: tier };
+      if (m.kind === "jump") S.cam.jump = 1;
+      if (m.kind === "crouch") S.cam.crouch = 1;
+    }
+
+    /* ===== Button press handling (Stage 02 semantics) ===== */
+    function onBtnDown(id) {
+      const st = bst[id], m = META[id];
+      if (st.down) return;
+      st.down = true; st.downAt = performance.now(); st.holdFired = false;
+      btnEl[id].classList.add("active");
+      heldNow[id] = true;
+      if (window.hyjAudio) hyjAudio.ensure();
+
+      if (S.lesson === 1 && S.phase === "practice") { st.consumed = true; onGesture(id, "press"); return; }
+      st.consumed = false;
+
+      if (st.pendingSingle) {
+        clearTimeout(st.tapTimer); st.pendingSingle = false; st.consumedOnDown = true;
+        onGesture(id, "double");
+        return;
+      }
+      st.consumedOnDown = false;
+      clearTimeout(st.holdTimer);
+      st.holdTimer = setTimeout(function () {
+        if (!st.down) return;
+        st.holdFired = true;
+        btnEl[id].classList.add("charging");
+      }, HOLD_MS);
+    }
+    function onBtnUp(id) {
+      const st = bst[id], m = META[id];
+      if (!st.down) return;
+      st.down = false; heldNow[id] = false;
+      clearTimeout(st.holdTimer);
+      btnEl[id].classList.remove("active", "charging");
+      btnEl[id].querySelector(".charge-bar").style.width = "0%";
+      if (st.consumed) return;
+      if (st.consumedOnDown) { st.consumedOnDown = false; return; }
+      if (st.holdFired) { st.holdFired = false; onGesture(id, "hold"); return; }
+      st.pendingSingle = true;
+      clearTimeout(st.tapTimer);
+      st.tapTimer = setTimeout(function () { st.pendingSingle = false; onGesture(id, "light"); }, DOUBLE_TAP_MS);
+    }
+
+    const ptrMap = new Map();
+    ORDER.forEach(function (id) {
+      const el = btnEl[id];
+      el.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        ptrMap.set(e.pointerId, id);
+        onBtnDown(id);
+      });
+      const rel = function (e) {
+        if (!ptrMap.has(e.pointerId)) return;
+        const pid = ptrMap.get(e.pointerId); ptrMap.delete(e.pointerId);
+        let still = false; ptrMap.forEach(v => { if (v === pid) still = true; });
+        if (!still && !keysHeldBtn[pid]) onBtnUp(pid);
+      };
+      el.addEventListener("pointerup", rel);
+      el.addEventListener("pointercancel", rel);
+      el.addEventListener("contextmenu", e => e.preventDefault());
+    });
+    const KEY = { q: "lpunch", w: "lkick", a: "ljump", s: "lcrouch", i: "rpunch", o: "rkick", j: "rjump", k: "rcrouch" };
+    const keysHeldBtn = {};
+    window.addEventListener("keydown", function (e) {
+      if (e.repeat) return;
+      if ((e.code === "Space" || e.code === "Enter") && S.phase === "dialog") { e.preventDefault(); advanceLine(); return; }
+      const id = KEY[(e.key || "").toLowerCase()];
+      if (!id) return;
+      e.preventDefault();
+      keysHeldBtn[id] = true;
+      onBtnDown(id);
+    });
+    window.addEventListener("keyup", function (e) {
+      const id = KEY[(e.key || "").toLowerCase()];
+      if (!id) return;
+      keysHeldBtn[id] = false;
+      let still = false; ptrMap.forEach(v => { if (v === id) still = true; });
+      if (!still) onBtnUp(id);
+    });
+
+    /* ===== QTE update (Stage 06/07: both held ~0.12s within 2.5s) ===== */
+    function isHeld(id) { return !!heldNow[id] || !!bst[id].down; }
+    function updateQte(dt) {
+      const q = S.qte;
+      if (!q || !q.active || S.phase !== "practice") return;
+      q.elapsed += dt;
+      const hand = isHeld("rpunch");
+      const foot = isHeld("lkick") || isHeld("rkick");
+      if (hand && foot) {
+        q.both += dt;
+        if (q.both >= 0.12) {
+          q.active = false; q.success = true;
+          qteRing.classList.remove("show"); highlight([]);
+          setTask("雙鍵同時按住成功！你的裝置支援同時按兩鍵。", true);
+          setCoach("好！之後救人時就這樣同時按住。", "good");
+          setTimeout(lessonDone, 1100);
+          return;
+        }
+      } else q.both = Math.max(0, q.both - dt * 0.5);
+      if (q.elapsed >= 2.5) {
+        q.tries++;
+        q.elapsed = 0; q.both = 0;
+        if (q.tries >= 1) {
+          setCoach("還沒同時按住。若手機無法同時感應兩指，請改用鍵盤同時按住 I 和 W。再試一次！", "alert");
+        }
+      }
+      drawRing(q);
+    }
+    function drawRing(q) {
+      const c = qteRing.getContext("2d");
+      c.clearRect(0, 0, 184, 184);
+      c.lineWidth = 12;
+      c.strokeStyle = "rgba(30,27,24,.25)";
+      c.beginPath(); c.arc(92, 92, 74, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = "#a82921";
+      c.beginPath(); c.arc(92, 92, 74, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, q.elapsed / 2.5)); c.stroke();
+      c.strokeStyle = "#d9a12f";
+      c.beginPath(); c.arc(92, 92, 56, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, q.both / 0.12)); c.stroke();
+      c.fillStyle = "#fff8ea"; c.font = "900 26px serif"; c.textAlign = "center";
+      c.fillText(Math.max(0, 2.5 - q.elapsed).toFixed(1), 92, 100);
+    }
+
+    /* ===== Update & draw ===== */
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      S.t += dt;
+      updateAuto(dt);
+      updateQte(dt);
+      // charge bars
+      ORDER.forEach(function (id) {
+        const st = bst[id];
+        if (st.down && !st.consumed) {
+          const pct = Math.min(100, (performance.now() - st.downAt) / HOLD_MS * 100);
+          btnEl[id].querySelector(".charge-bar").style.width = pct + "%";
+        }
+      });
+      if (S.fp.t > 0) S.fp.t -= dt;
+      S.cam.jump = Math.max(0, S.cam.jump - dt * 1.3);
+      S.cam.crouch = Math.max(0, S.cam.crouch - dt * 1.3);
+      S.dummy.shake = Math.max(0, S.dummy.shake - dt * 2.2);
+      S.dummy.flash = Math.max(0, S.dummy.flash - dt * 3);
+      updateAttack(dt);
+      draw();
+      requestAnimationFrame(frame);
+    }
+    function updateAttack(dt) {
+      const a = S.atk;
+      if (!a) { S.dummy.pose = "idle"; return; }
+      a.t += dt;
+      if (a.t < a.tele) S.dummy.pose = "windup";
+      else if (a.t < a.strike + 0.25) S.dummy.pose = a.type === "telegraph" ? "windup" : a.type;
+      else S.dummy.pose = "idle";
+      if (!a.resolved && a.t > a.strike + 0.05) {
+        a.resolved = true;
+        retryAttack(a.type === "telegraph" ? "預兆過了。看到閃光再動，再試一次！" : "沒躲開／沒擋住，沒關係，再試一次！");
+      }
+    }
+
+    function resize() {
+      const r = arenaWrap.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.max(1, Math.round(r.width * dpr));
+      canvas.height = Math.max(1, Math.round(r.height * dpr));
+    }
+    window.addEventListener("resize", resize);
+
+    function drawCover(im, W, H) {
+      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+      const w = im.naturalWidth * s, h = im.naturalHeight * s;
+      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+    }
+
+    function draw() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = canvas.width / dpr, H = canvas.height / dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const portrait = H > W * 1.05;
+      ctx.save();
+      // camera: jump = slight zoom-in & downward shift (俯視); crouch handled by vignette
+      const jz = 1 + S.cam.jump * 0.08;
+      ctx.translate(W / 2, H / 2 + S.cam.jump * H * 0.05 - S.cam.crouch * H * 0.04);
+      ctx.scale(jz, jz);
+      ctx.translate(-W / 2, -H / 2);
+      if (ready("bg")) drawCover(IMG.bg, W, H); else { ctx.fillStyle = "#e6decb"; ctx.fillRect(0, 0, W, H); }
+
+      const a = S.atk;
+      const groundY = portrait ? H * 0.66 : H * 0.84;
+      const dh = Math.min(H * (portrait ? 0.42 : 0.62), W * 0.62);
+      const dw = ready("dummy") ? dh * IMG.dummy.naturalWidth / IMG.dummy.naturalHeight : dh * 0.66;
+      let cx = W / 2;
+      let rot = 0;
+      const pose = S.dummy.pose;
+      if (pose === "windup") rot = -0.05;
+      if (pose === "high") rot = 0.16;
+      if (pose === "low") rot = -0.12;
+      if (pose === "left") { rot = -0.2; cx -= W * 0.03; }
+      if (pose === "right") { rot = 0.2; cx += W * 0.03; }
+      const shakeX = S.dummy.shake > 0 ? Math.sin(S.t * 60) * 10 * S.dummy.shake : 0;
+
+      // telegraph glow
+      if (a && a.t < a.strike) {
+        const pulse = 0.45 + 0.35 * Math.sin(S.t * 14);
+        ctx.save();
+        ctx.globalAlpha = a.t >= a.tele * 0.45 ? pulse : pulse * 0.35;
+        const g = ctx.createRadialGradient(cx, groundY - dh * 0.55, dh * 0.1, cx, groundY - dh * 0.55, dh * 0.62);
+        g.addColorStop(0, "rgba(255, 214, 110, 0.85)");
+        g.addColorStop(1, "rgba(255, 214, 110, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - dh, groundY - dh * 1.3, dh * 2, dh * 1.5);
+        ctx.restore();
+      }
+
+      // ropes from 農勁蓀 (lesson 4)
+      if (S.dummy.rope) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(60, 45, 30, 0.75)"; ctx.lineWidth = 2;
+        const pull = a ? Math.sin(Math.min(1, a.t / (a.tele || 1)) * Math.PI) * 6 : 0;
+        ctx.beginPath(); ctx.moveTo(W * 0.97, H * 0.2); ctx.quadraticCurveTo(W * 0.75, H * 0.25 + pull, cx + dw * 0.25, groundY - dh * 0.72); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W * 0.97, H * 0.24); ctx.quadraticCurveTo(W * 0.78, H * 0.42 - pull, cx + dw * 0.2, groundY - dh * 0.45); ctx.stroke();
+        ctx.restore();
+        if (ready("nong")) {
+          const nh = Math.min(H * 0.5, W * 0.34);
+          const nw = nh * IMG.nong.naturalWidth / IMG.nong.naturalHeight;
+          ctx.globalAlpha = 0.95;
+          ctx.drawImage(IMG.nong, W - nw * (portrait ? 1.02 : 1.25), groundY - nh * 1.02, nw, nh);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // shadow
+      ctx.fillStyle = "rgba(30,27,24,.22)";
+      ctx.beginPath(); ctx.ellipse(cx, groundY + 2, dw * 0.55, dh * 0.035, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.translate(cx + shakeX, groundY);
+      ctx.rotate(rot);
+      if (ready("dummy")) ctx.drawImage(IMG.dummy, -dw / 2, -dh, dw, dh);
+      else { ctx.fillStyle = "#7a5632"; ctx.fillRect(-dw * 0.12, -dh, dw * 0.24, dh); }
+      if (S.dummy.flash > 0) {
+        ctx.globalCompositeOperation = "source-atop";
+      }
+      ctx.restore();
+
+      // attack visuals
+      if (a && a.t >= a.tele * 0.45) {
+        ctx.save();
+        ctx.lineWidth = Math.max(4, dh * 0.035);
+        ctx.lineCap = "round";
+        const striking = a.t >= a.tele;
+        ctx.strokeStyle = striking ? "rgba(122, 86, 50, 0.95)" : "rgba(122, 86, 50, 0.55)";
+        if (pose === "high" || (a.type === "high")) {
+          const y = groundY - dh * 0.8;
+          ctx.beginPath(); ctx.moveTo(cx - dw * 0.1, y); ctx.lineTo(cx + (striking ? dw * 0.95 : dw * 0.45), y - dh * 0.04); ctx.stroke();
+          label("高處橫掃・蹲！", cx, y - dh * 0.1);
+        } else if (a.type === "low") {
+          const y = groundY - dh * 0.1;
+          ctx.beginPath(); ctx.moveTo(cx, y - dh * 0.08); ctx.lineTo(cx - (striking ? dw * 0.95 : dw * 0.45), y); ctx.stroke();
+          label("下盤掃腿・躍！", cx, y + dh * 0.08);
+        } else if (a.type === "left" || a.type === "right") {
+          const dir = a.type === "left" ? -1 : 1;
+          const y = groundY - dh * 0.62;
+          ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + dir * (striking ? dw * 0.9 : dw * 0.45), y + dh * 0.05); ctx.stroke();
+          label(a.type === "left" ? "← 左邊來招・左拳擋" : "右邊來招・右拳擋 →", cx + dir * dw * 0.5, y - dh * 0.08);
+        } else if (a.type === "telegraph") {
+          label(a.t >= a.tele * 0.45 ? "預兆！準備" : "", cx, groundY - dh * 1.04);
+        }
+        ctx.restore();
+      }
+
+      // cinnabar checks for completed lessons
+      ctx.save();
+      for (let i = 0; i < S.checks; i++) {
+        const x = cx - dw * 0.05, y = groundY - dh * (0.86 - i * 0.085);
+        ctx.strokeStyle = "rgba(168,41,33,.9)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x - 1, y + 6); ctx.lineTo(x + 9, y - 7); ctx.stroke();
+      }
+      ctx.restore();
+
+      // jump speed lines (俯視)
+      if (S.cam.jump > 0.05) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(30,27,24," + (S.cam.jump * 0.42) + ")"; ctx.lineWidth = 1.6;
+        for (let i = 0; i < 10; i++) {
+          const lx = (i < 5 ? (0.04 + i * 0.035) : (0.80 + (i - 5) * 0.038)) * W;
+          const ly = ((S.t * 520 + i * 97) % H);
+          ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 42); ctx.stroke();
+        }
+        ctx.restore();
+        label("俯視", W * 0.12, H * 0.2);
+      }
+      ctx.restore();
+
+      // crouch looking-up vignette
+      if (S.cam.crouch > 0.05) {
+        const grad = ctx.createLinearGradient(0, 0, 0, H * 0.36);
+        grad.addColorStop(0, "rgba(20, 17, 14, " + (S.cam.crouch * 0.36) + ")");
+        grad.addColorStop(1, "rgba(20, 17, 14, 0)");
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H * 0.36);
+        label("仰望", W * 0.12, H * 0.2);
+      }
+
+      if (S.phase !== "dialog") drawFP(W, H, portrait);
+    }
+    function label(text, x, y) {
+      if (!text) return;
+      ctx.save();
+      ctx.font = "900 " + Math.max(13, Math.round(canvas.clientWidth / 38)) + "px serif";
+      ctx.textAlign = "center";
+      const w = ctx.measureText(text).width + 18;
+      ctx.fillStyle = "rgba(244, 239, 228, 0.92)"; ctx.fillRect(x - w / 2, y - 18, w, 24);
+      ctx.strokeStyle = "#a82921"; ctx.lineWidth = 1.2; ctx.strokeRect(x - w / 2, y - 18, w, 24);
+      ctx.fillStyle = "#a82921"; ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+    function drawFP(W, H, portrait) {
+      const base = Math.min(W * (portrait ? 0.5 : 0.36), H * 0.52);
+      const bob = Math.sin(S.t * 3) * 4;
+      const crouchOff = S.cam.crouch * H * 0.08;
+      ["left", "right"].forEach(function (side) {
+        let key = "fist";
+        const active = S.fp.t > 0 && S.fp.side === side;
+        if (active && S.fp.kind === "kick") key = "kick";
+        if (active && S.fp.guard) key = "guard";
+        if (!active && S.lesson === 5) key = "guard";
+        if (!ready(key)) key = "fist";
+        if (!ready(key)) return;
+        const im = IMG[key];
+        const h = base, w = h * im.naturalWidth / im.naturalHeight;
+        const thrust = active ? Math.sin(Math.min(1, (0.32 - S.fp.t) / 0.32) * Math.PI) : 0;
+        ctx.save();
+        ctx.globalAlpha = active ? 0.98 : 0.62;
+        if (side === "left") {
+          ctx.translate(-w * 0.18 + thrust * W * 0.08, H + h * 0.22 + bob - thrust * H * 0.12 + crouchOff);
+          ctx.drawImage(im, 0, -h, w, h);
+        } else {
+          ctx.translate(W + w * 0.18 - thrust * W * 0.08, H + h * 0.22 + bob - thrust * H * 0.12 + crouchOff);
+          ctx.scale(-1, 1);
+          ctx.drawImage(im, 0, -h, w, h);
+        }
+        ctx.restore();
+      });
+    }
+
+    /* ===== Boot ===== */
+    resize();
+    renderDots();
+    requestAnimationFrame(frame);
+    say([
+      { who: "father", text: "回來了？先別急著上高台。練功房裡有七課，學會了再出門也不遲。" },
+      { who: "nong", text: "不想練的話，右上角有「跳過教學」，隨時都能走。想練，就聽你爹的。" }
+    ], function () { startLesson(1); });
+
+    window.__stage00 = { S: S, startLesson: startLesson };
+  })();
+  </script>
+</body>
+</html>

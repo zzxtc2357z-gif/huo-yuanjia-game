@@ -169,6 +169,24 @@
       font-size: 0.92rem;
     }
     .plaque .seal-stamp { grid-column: 2; grid-row: 1 / span 3; }
+    .plaque.tutorial {
+      border: 2px dashed var(--gold);
+      background: linear-gradient(180deg, rgba(255,253,247,.85), rgba(241,235,219,.92));
+      box-shadow: inset 0 0 0 4px rgba(244,239,228,.9);
+    }
+    .plaque.tutorial .num { color: var(--seal); }
+    .plaque.tutorial .opt-tag {
+      display: inline-block; margin-left: 8px; padding: 0 7px;
+      border: 1px solid var(--seal); border-radius: 3px;
+      color: var(--seal); font-size: .74rem; letter-spacing: .12em; vertical-align: 2px;
+    }
+    .tutorial-hint {
+      margin: -6px 0 14px; padding: 8px 14px;
+      border-left: 3px solid var(--gold);
+      background: rgba(247,243,234,.8);
+      color: var(--ink-mid); font-size: .88rem; letter-spacing: .04em;
+    }
+    .tutorial-hint a { color: var(--seal); font-weight: 700; }
 
     details.memo {
       margin: 28px 0 10px;
@@ -507,6 +525,7 @@
       <h2>九關武卷</h2>
       <p>點選任一關卡牌匾即可直接開戰</p>
     </div>
+    <p class="tutorial-hint" id="tutorialHint" hidden>第一次來？建議先到 <a href="stage00.html">第零關・霍家練功房</a> 跟著霍父與農勁蓀熟悉操作，也可以直接挑戰任何一關。</p>
     <section class="stage-grid" id="stageGrid" aria-label="關卡列表"></section>
 
     <section class="gallery-section" id="gallerySection" aria-label="水墨畫卷圖鑑">
@@ -609,6 +628,23 @@
 
       // Stage grid
       const grid = document.getElementById("stageGrid");
+      // 第零關・新手教學（選修，不計入通關數、畫卷與評價）
+      (function () {
+        let tutDone = false;
+        try { tutDone = localStorage.getItem("hyj_tutorial_done") === "1"; } catch (e) {}
+        const t = document.createElement("a");
+        t.className = "plaque tutorial";
+        t.href = "stage00.html";
+        t.innerHTML =
+          '<span class="num">第零關<span class="opt-tag">選修</span></span>' +
+          '<h3>霍家練功房</h3>' +
+          '<p class="tag">新手教學・建議先修・霍父與農勁蓀帶練</p>' +
+          '<span class="seal-stamp ' + (tutDone ? "master" : "unfought") + '" aria-label="' + (tutDone ? "已修" : "未修") + '">' + (tutDone ? "已修" : "未修") + '</span>';
+        grid.insertBefore(t, grid.firstChild);
+        let seen = false;
+        try { seen = localStorage.getItem("hyj_tutorial_hint_seen") === "1"; localStorage.setItem("hyj_tutorial_hint_seen", "1"); } catch (e) {}
+        if (!tutDone && !seen) document.getElementById("tutorialHint").hidden = false;
+      })();
       HYJ.STAGES.forEach(function (st) {
         const rank = prog.stages[st.id];
         const a = document.createElement("a");
