@@ -2034,12 +2034,37 @@
     }
 
     // ----- 5-Tier Rank Calculation & Progress Saving -----
+    // 2026-12-30: thresholds loosened (was 雨中無痕 傘100/血70/完美5, 宗師 完美4/血60)
+    const RANK_REQ = {
+      top: { umbrella: 95, hp: 60, perfects: 4 },
+      master: { hp: 50, perfects: 3 }
+    };
+    // 結算「點撥」：告訴玩家離下一個評價差在哪裡
+    function rankAdvice(rank) {
+      if (rank === "雨中無痕") return "";
+      const tips = [];
+      let target;
+      if (state.umbrellaDropped || state.umbrella <= 0) {
+        target = "雨中無痕";
+        tips.push("先護住油紙傘——右手撐傘，莫以身硬吃重砸，傘一落，評價便到「精進」為止");
+      } else {
+        const req = rank === "宗師" ? RANK_REQ.top : RANK_REQ.master;
+        target = rank === "宗師" ? "雨中無痕" : "宗師";
+        const needP = req.perfects - state.perfects;
+        const needH = req.hp - state.hp;
+        if (needP > 0) tips.push("完美應對尚差 " + needP + " 次——敵招將出未出之際出手化勁；頭目左右合擊時，左拳(Q)與右腳(O)同時雙開，一次便記兩次");
+        if (needH > 0) tips.push("氣血需再留 " + needH + " 點——莫貪攻，見重砸先滾、遇低掃先躍");
+        if (req.umbrella && state.umbrella < req.umbrella) tips.push("傘穩度需 " + req.umbrella + "% 以上——傘晃則雨入，閃身時莫讓傘吃招");
+      }
+      if (!tips.length) return "";
+      return "【農勁蓀點撥】欲登「" + target + "」之境：" + tips.join("；") + "。";
+    }
     function computeRank() {
       if (state.umbrellaDropped || state.umbrella <= 0) {
         return state.hp >= 40 ? "精進" : "險勝";
       }
-      if (state.umbrella === 100 && state.hp >= 70 && state.perfects >= 5) return "雨中無痕";
-      if (state.perfects >= 4 && state.hp >= 60) return "宗師";
+      if (state.umbrella >= RANK_REQ.top.umbrella && state.hp >= RANK_REQ.top.hp && state.perfects >= RANK_REQ.top.perfects) return "雨中無痕";
+      if (state.perfects >= RANK_REQ.master.perfects && state.hp >= RANK_REQ.master.hp) return "宗師";
       if (state.hp >= 35) return "高手";
       if (state.hp >= 15) return "精進";
       return "險勝";
@@ -2089,6 +2114,16 @@
           : (state.umbrellaDropped
             ? "雖在暴雨混戰中油紙傘脫手，仍憑驚人腿法力克十二人與雙頭目！若護住油紙傘不落，可衝擊「高手／宗師／雨中無痕」！"
             : "暴雨中獨撐油紙傘、單手配雙腳擊潰三波十二名好手與雙頭目，威震津門！");
+        const advice = rankAdvice(rank);
+        let elAdv = document.getElementById("ovAdvice");
+        if (!elAdv) {
+          elAdv = document.createElement("p");
+          elAdv.id = "ovAdvice";
+          elAdv.style.cssText = "margin:8px 0 0;padding:8px 12px;border-left:3px solid #a82921;background:rgba(168,41,33,.06);color:#3a2f25;font-size:.9rem;line-height:1.6;text-align:left;";
+          elOvDesc.parentNode.insertBefore(elAdv, elOvDesc.nextSibling);
+        }
+        elAdv.textContent = advice;
+        elAdv.style.display = advice ? "block" : "none";
         elOvRules.style.display = "none";
         elOvBtns.innerHTML =
           '<button class="overlay-btn" id="btnReplayEnd" type="button">再戰雨中擂台</button>' +
@@ -2099,6 +2134,7 @@
         setCoach("通關評價【" + rank + "】！已寫入進度並解鎖下一關。", "good");
       } else {
         hyjAudio.boo();
+        if (document.getElementById("ovAdvice")) document.getElementById("ovAdvice").style.display = "none";
         elOvTitle.textContent = "力竭落敗・暴雨未歇";
         elOvStamp.style.display = "none";
         elOvStats.style.display = "flex";
