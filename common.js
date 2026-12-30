@@ -1,4 +1,4 @@
-/* 《津門止戈》共用腳本：關卡資料、進度、音效、提示 */
+/* 《津門止戈》共用腳本：關卡資料、進度、水墨畫卷、音效、提示 */
 (function (global) {
   "use strict";
 
@@ -14,7 +14,146 @@
     { id: "09", title: "自強不息", file: "stage09.html", tag: "毒茶模糊・鎖空中跳・收手止戈" }
   ];
 
+  /* 每關完整評價階梯（由低至高），確保較高評價永不被較低評價覆蓋 */
+  const STAGE_RANK_TIERS = {
+    "01": ["高手", "宗師"],
+    "02": ["高手", "宗師"],
+    "03": ["險勝", "精進", "高手", "宗師", "雨中無痕"],
+    "04": ["險勝", "精進", "高手", "宗師", "酒樓無雙"],
+    "05": ["心平氣和", "心靜如水", "心靜"],
+    "06": ["入魔", "精進", "高手", "宗師", "止戈"],
+    "07": ["險勝", "精進", "高手", "宗師", "以武會友"],
+    "08": ["險勝", "精進", "高手", "宗師", "連克三傑"],
+    "09": ["精進", "高手", "宗師", "自強不息"]
+  };
+
+  /* 十幅水墨畫卷資料（電影原片台詞） */
+  const HYJ_GALLERY = [
+    {
+      id: "01",
+      stageId: "01",
+      num: "第一卷",
+      name: "登峰誓志",
+      title: "第一卷・登峰誓志",
+      unlockRank: "宗師",
+      speaker: "霍元甲",
+      quote: "我一定會做到津門第一！",
+      img: "assets/gallery/scroll_01.webp",
+      thumb: "assets/gallery/scroll_01_thumb.webp"
+    },
+    {
+      id: "02",
+      stageId: "02",
+      num: "第二卷",
+      name: "宿敵再逢",
+      title: "第二卷・宿敵再逢",
+      unlockRank: "宗師",
+      speaker: "霍元甲",
+      quote: "好，我就給你一個機會……輸！",
+      img: "assets/gallery/scroll_02.webp",
+      thumb: "assets/gallery/scroll_02_thumb.webp"
+    },
+    {
+      id: "03",
+      stageId: "03",
+      num: "第三卷",
+      name: "雨傘群雄",
+      title: "第三卷・雨傘群雄",
+      unlockRank: "雨中無痕",
+      speaker: "霍元甲",
+      quote: "所有簽了生死狀的，一起上！",
+      img: "assets/gallery/scroll_03.webp",
+      thumb: "assets/gallery/scroll_03_thumb.webp"
+    },
+    {
+      id: "04",
+      stageId: "04",
+      num: "第四卷",
+      name: "壽宴立狀",
+      title: "第四卷・壽宴立狀",
+      unlockRank: "酒樓無雙",
+      speaker: "霍元甲",
+      quote: "我霍元甲今天就是來討個公道。",
+      img: "assets/gallery/scroll_04.webp",
+      thumb: "assets/gallery/scroll_04_thumb.webp"
+    },
+    {
+      id: "05",
+      stageId: "05",
+      num: "第五卷",
+      name: "田間悟心",
+      title: "第五卷・田間悟心",
+      unlockRank: "心靜",
+      speaker: "月慈",
+      quote: "就像我們人，生活中要懂得互相尊重，這樣大家才能活得平安快樂。",
+      img: "assets/gallery/scroll_05.webp",
+      thumb: "assets/gallery/scroll_05_thumb.webp"
+    },
+    {
+      id: "06",
+      stageId: "06",
+      num: "第六卷",
+      name: "崖邊止戈",
+      title: "第六卷・崖邊止戈",
+      unlockRank: "止戈",
+      speaker: "苗寨婆婆",
+      quote: "你不願傷別人的命，你也不能讓別人傷了你的命啊，孩子！",
+      img: "assets/gallery/scroll_06.webp",
+      thumb: "assets/gallery/scroll_06_thumb.webp"
+    },
+    {
+      id: "07",
+      stageId: "07",
+      num: "第七卷",
+      name: "以武會友",
+      title: "第七卷・以武會友",
+      unlockRank: "以武會友",
+      speaker: "霍元甲",
+      quote: "在擂台上以命相搏，是中國歷來的陋習。可我們有另一種傳統，叫『以武會友』！",
+      img: "assets/gallery/scroll_07.webp",
+      thumb: "assets/gallery/scroll_07_thumb.webp"
+    },
+    {
+      id: "08",
+      stageId: "08",
+      num: "第八卷",
+      name: "孤身連戰",
+      title: "第八卷・孤身連戰",
+      unlockRank: "連克三傑",
+      speaker: "霍元甲",
+      quote: "為了精武體操會，我別無選擇。",
+      img: "assets/gallery/scroll_08.webp",
+      thumb: "assets/gallery/scroll_08_thumb.webp"
+    },
+    {
+      id: "09",
+      stageId: "09",
+      num: "第九卷",
+      name: "品茶論武",
+      title: "第九卷・品茶論武",
+      unlockRank: "自強不息",
+      speaker: "霍元甲",
+      quote: "世上的武術確實沒有高低之分，只有習武的人才有強弱之別。",
+      img: "assets/gallery/scroll_09.webp",
+      thumb: "assets/gallery/scroll_09_thumb.webp"
+    },
+    {
+      id: "10",
+      stageId: null,
+      hidden: true,
+      num: "第十卷",
+      name: "精武傳薪",
+      title: "第十卷・精武傳薪",
+      unlockRank: "精武三育",
+      speaker: "精武體操會會規",
+      quote: "精武體操會，崇尚三育：育體、育智、育德！",
+      img: "assets/gallery/scroll_10.webp",
+      thumb: "assets/gallery/scroll_10_thumb.webp"
+    }
+  ];
+
   const PROGRESS_KEY = "hyj_progress_v1";
+  const GALLERY_KEY = "hyj_gallery_v1";
   const SFX_KEY = "hyj_sfx_on";
   const BGM_KEY = "hyj_bgm_on";
 
@@ -24,21 +163,47 @@
 
   const RANK_VALUES = {
     "險勝": 1,
+    "入魔": 1,
+    "心平氣和": 1,
     "精進": 2,
-    "入魔": 2,
+    "心靜如水": 3,
     "高手": 3,
     "宗師": 4,
     "雨中無痕": 5,
+    "酒樓無雙": 5,
     "心靜": 5,
-    "止戈": 5
+    "止戈": 5,
+    "以武會友": 5,
+    "連克三傑": 5,
+    "自強不息": 5
   };
 
-  function rankValue(rank) {
+  function rankValue(rank, stageId) {
     if (!rank || typeof rank !== "string") return 0;
-    return RANK_VALUES[rank] || 2;
+    const r = rank.trim();
+    if (stageId) {
+      const id = String(stageId).padStart(2, "0");
+      const tiers = STAGE_RANK_TIERS[id];
+      if (tiers) {
+        const idx = tiers.indexOf(r);
+        if (idx >= 0) return idx + 1;
+      }
+    }
+    return RANK_VALUES[r] || 2;
   }
 
-  function loadProgress() {
+  function getTopRank(stageId) {
+    const id = String(stageId).padStart(2, "0");
+    const tiers = STAGE_RANK_TIERS[id];
+    return tiers ? tiers[tiers.length - 1] : null;
+  }
+
+  function isTopRank(stageId, rank) {
+    const top = getTopRank(stageId);
+    return !!(top && typeof rank === "string" && rank.trim() === top);
+  }
+
+  function readRawProgressStages() {
     const data = safeParse(localStorage.getItem(PROGRESS_KEY) || "{}") || {};
     const stages = {};
     HYJ_STAGES.forEach(function (s) {
@@ -52,6 +217,70 @@
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(stages));
       localStorage.setItem("hyj_s3_rank_migrated", "1");
     }
+    return stages;
+  }
+
+  function readGalleryIds() {
+    const raw = safeParse(localStorage.getItem(GALLERY_KEY) || "[]");
+    const set = {};
+    if (Array.isArray(raw)) {
+      raw.forEach(function (id) {
+        if (typeof id === "string" && id.trim()) set[id.trim()] = true;
+      });
+    }
+    return set;
+  }
+
+  function writeGalleryIds(set) {
+    const ordered = HYJ_GALLERY
+      .map(function (g) { return g.id; })
+      .filter(function (id) { return !!set[id]; });
+    try {
+      localStorage.setItem(GALLERY_KEY, JSON.stringify(ordered));
+    } catch (e) {}
+    return ordered;
+  }
+
+  function syncGalleryFromProgress(stages) {
+    const set = readGalleryIds();
+    let changed = false;
+    HYJ_STAGES.forEach(function (s) {
+      if (stages[s.id] && isTopRank(s.id, stages[s.id]) && !set[s.id]) {
+        set[s.id] = true;
+        changed = true;
+      }
+    });
+    const hasAllNine = HYJ_STAGES.every(function (s) { return !!set[s.id]; });
+    if (hasAllNine && !set["10"]) {
+      set["10"] = true;
+      changed = true;
+    }
+    if (changed) writeGalleryIds(set);
+    return set;
+  }
+
+  function getGallery() {
+    const stages = readRawProgressStages();
+    const set = syncGalleryFromProgress(stages);
+    const unlockedIds = HYJ_GALLERY
+      .map(function (g) { return g.id; })
+      .filter(function (id) { return !!set[id]; });
+    const baseCount = HYJ_STAGES.filter(function (s) { return !!set[s.id]; }).length;
+    return {
+      items: HYJ_GALLERY.map(function (g) {
+        return Object.assign({}, g, { unlocked: !!set[g.id] });
+      }),
+      unlockedIds: unlockedIds,
+      unlockedMap: set,
+      count: baseCount,
+      total: 9,
+      hiddenUnlocked: !!set["10"]
+    };
+  }
+
+  function loadProgress() {
+    const stages = readRawProgressStages();
+    syncGalleryFromProgress(stages);
     const cleared = Object.keys(stages).length;
     return { stages: stages, cleared: cleared, total: HYJ_STAGES.length };
   }
@@ -61,10 +290,32 @@
     const nextRank = (typeof rank === "string" && rank.trim()) ? rank.trim() : "高手";
     const prog = loadProgress();
     const prev = prog.stages[id];
-    if (!prev || rankValue(nextRank) >= rankValue(prev)) {
+    if (!prev || rankValue(nextRank, id) >= rankValue(prev, id)) {
       prog.stages[id] = nextRank;
     }
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(prog.stages));
+
+    // Permanent gallery unlock when achieving stage's top rank
+    if (isTopRank(id, nextRank)) {
+      const set = readGalleryIds();
+      const hadHidden = !!set["10"];
+      set[id] = true;
+      const hasAllNine = HYJ_STAGES.every(function (s) { return !!set[s.id]; });
+      let hiddenJustUnlocked = false;
+      if (hasAllNine && !hadHidden) {
+        set["10"] = true;
+        hiddenJustUnlocked = true;
+      }
+      writeGalleryIds(set);
+
+      const scroll = HYJ_GALLERY.find(function (g) { return g.id === id; });
+      if (hiddenJustUnlocked) {
+        showMicroHint("九卷集齊・第十卷《精武傳薪》已開啟", 4400);
+      } else if (scroll) {
+        showMicroHint("已收藏水墨畫卷・" + scroll.num + "《" + scroll.name + "》", 3400);
+      }
+    }
+
     return loadProgress();
   }
 
@@ -413,11 +664,18 @@
   }
 
   global.HYJ_STAGES = HYJ_STAGES;
+  global.HYJ_GALLERY = HYJ_GALLERY;
   global.HYJ = {
     STAGES: HYJ_STAGES,
+    GALLERY: HYJ_GALLERY,
+    STAGE_RANK_TIERS: STAGE_RANK_TIERS,
+    rankValue: rankValue,
+    getTopRank: getTopRank,
+    isTopRank: isTopRank,
     loadProgress: loadProgress,
     saveStageClear: saveStageClear,
     clearProgress: clearProgress,
+    getGallery: getGallery,
     hyjAudio: hyjAudio,
     showMicroHint: showMicroHint,
     bindAudioButtons: bindAudioButtons
@@ -427,4 +685,5 @@
   global.loadProgress = loadProgress;
   global.saveStageClear = saveStageClear;
   global.clearProgress = clearProgress;
+  global.getGallery = getGallery;
 })(window);

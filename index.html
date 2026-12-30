@@ -47,8 +47,8 @@
       inset: 0;
       z-index: 2;
       background:
-        linear-gradient(180deg, rgba(28,26,23,0.05) 0%, rgba(28,26,23,0.08) 42%, rgba(36,28,20,0.62) 100%),
-        linear-gradient(90deg, rgba(244,239,228,0.28), transparent 46%);
+        linear-gradient(180deg, rgba(28,26,23,0.05) 0%, rgba(28,26,23,0.12) 45%, rgba(30,22,15,0.72) 100%),
+        linear-gradient(90deg, rgba(244,239,228,0.16), transparent 46%);
       pointer-events: none;
     }
     .hero-copy {
@@ -56,46 +56,49 @@
       left: 28px;
       bottom: 26px;
       z-index: 3;
-      max-width: min(560px, 62%);
+      max-width: min(640px, 64%);
       color: #f7f1e6;
-      text-shadow: 0 2px 10px rgba(0,0,0,.45);
+      text-shadow: 0 2px 10px rgba(0,0,0,.55);
     }
     .hero-quote {
       margin: 0 0 6px;
       font-family: var(--brush);
-      font-size: clamp(1.6rem, 3.4vw, 2.6rem);
-      letter-spacing: 0.12em;
+      font-size: clamp(1.38rem, 2.8vw, 2.3rem);
+      letter-spacing: 0.1em;
       font-weight: 400;
-      line-height: 1.25;
+      line-height: 1.3;
+    }
+    .hero-quote.is-long {
+      font-size: clamp(1.12rem, 2vw, 1.65rem);
+      letter-spacing: 0.06em;
+      line-height: 1.4;
     }
     .hero-caption {
       margin: 0;
-      font-size: 1rem;
+      font-size: 0.98rem;
       letter-spacing: 0.14em;
       color: #f0e2c8;
     }
     .hero-cta {
       position: absolute;
       right: 26px;
-      bottom: 28px;
-      z-index: 3;
-    }
-    .hero-dots {
-      position: absolute;
-      right: 28px;
-      top: 18px;
+      bottom: 26px;
       z-index: 3;
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
     }
     .hero-dots {
-      padding: 6px 8px;
-      border-radius: 999px;
-      background: rgba(28, 26, 23, 0.42);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+      max-width: 220px;
     }
     .hero-dots button {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       padding: 0;
       border-radius: 50%;
       border: 1px solid #f7f1e6;
@@ -224,103 +227,159 @@
       .hero { aspect-ratio: 16 / 9; }
     }
     @media (max-width: 640px) {
-      .hero-quote { font-size: 1.35rem; letter-spacing: 0.06em; }
+      .hero-quote { font-size: 1.22rem; letter-spacing: 0.06em; }
+      .hero-quote.is-long { font-size: 1.02rem; letter-spacing: 0.04em; }
       .section-head { flex-direction: column; align-items: flex-start; }
       .section-head h2 { letter-spacing: 0.08em; }
       .stage-grid { grid-template-columns: 1fr; }
       .memo-grid { grid-template-columns: 1fr; }
       .hero { min-height: 340px; aspect-ratio: auto; height: 380px; }
       .hero-copy { left: 16px; right: 16px; bottom: 92px; max-width: none; }
-      .hero-cta { left: 16px; right: 16px; bottom: 18px; }
-      .hero-cta .seal-btn { width: 100%; font-size: 1.2rem; }
-      .hero-dots { top: 14px; right: 16px; }
+      .hero-cta { left: 16px; right: 16px; bottom: 16px; flex-direction: row; justify-content: space-between; align-items: center; }
     }
-  
-    .seal-stamp.seal-long { font-size: 0.72rem; letter-spacing: 0.04em; padding: 3px 5px; line-height: 1.15; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="index.html">
-        <h1>《津門止戈》</h1>
+        <h1>津門止戈</h1>
         <span class="sub">霍元甲第一人稱武俠對決</span>
       </a>
       <div class="top-actions">
-        <span class="chip progress" id="progressBadge">印記 0/9</span>
+        <span class="chip progress" id="progressChip">已通關 0／9</span>
         <button class="btn-ghost" id="sfxBtn" type="button">音效：開</button>
         <button class="btn-ghost" id="bgmBtn" type="button">古鼓配樂：關</button>
+        <button class="btn-ghost" id="resetBtn" type="button" title="清除本地通關紀錄">重設進度</button>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero" id="hero" aria-label="水墨畫卷">
-      <div class="slide active" style="background-image:url('assets/stage01/bg_climb.jpg')"></div>
-      <div class="slide" style="background-image:url('assets/stage01/bg_summit.jpg')"></div>
-      <div class="slide" style="background-image:url('assets/stage01/bg_climb.jpg'); background-position:center 8%;"></div>
-      <div class="slide" style="background-image:url('assets/stage01/bg_summit.jpg'); background-position:center 70%;"></div>
+    <section class="hero" id="heroCarousel" aria-label="卷首畫幅">
+      <div id="heroSlides"></div>
       <div class="hero-scrim"></div>
       <div class="hero-copy">
         <p class="hero-quote" id="heroQuote">「非為爭勝，只為止戈。」</p>
-        <p class="hero-caption" id="heroCaption">01 序戰-上高台・踏木登峰</p>
+        <p class="hero-caption" id="heroCaption">津門晨霧・武道初心</p>
       </div>
       <div class="hero-cta">
-        <a class="seal-btn" href="stage01.html">踏木登台・從序戰開始</a>
+        <a class="seal-btn" id="startBtn" href="stage01.html">登台起武</a>
+        <div class="hero-dots" id="heroDots" role="tablist" aria-label="切換畫幅"></div>
       </div>
-      <div class="hero-dots" id="heroDots" aria-label="畫卷切換"></div>
     </section>
 
-    <section aria-labelledby="stagesTitle">
+    <div class="section-head">
+      <h2>九關武卷</h2>
+      <p>點選任一關卡牌匾即可直接開戰</p>
+    </div>
+    <section class="stage-grid" id="stageGrid" aria-label="關卡列表"></section>
+
+    <section class="gallery-section" id="gallerySection" aria-label="水墨畫卷圖鑑">
       <div class="section-head">
-        <h2 id="stagesTitle">九關征途・自由選戰</h2>
-        <p>全關卡開放，可自由點擊</p>
+        <h2>水墨畫卷</h2>
+        <span class="gallery-count-pill" id="galleryCount">已得 0／9</span>
       </div>
-      <div class="stage-grid" id="stageGrid"></div>
+      <p class="gallery-intro">以最高評價通關各關，即可永久收藏該關經典水墨畫卷並加入首頁卷首畫幅；集滿九卷開啟隱藏第十卷。</p>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="hidden-scroll-slot" id="hiddenScrollSlot"></div>
     </section>
 
     <details class="memo">
-      <summary>操作備忘（單點／雙擊／長按 與鍵盤對照）</summary>
+      <summary>操作備忘（鍵盤與觸控）</summary>
       <div class="memo-grid">
         <div class="memo-box">
-          <h3>左側・身法四向</h3>
+          <h3>雙側八技對應</h3>
           <ul>
-            <li><strong>左閃／右閃</strong>（A／D 或 ←／→）：單點＝側身閃避；雙擊＝跳滾閃，可躲大範圍掃腿或重劈。</li>
-            <li><strong>躍起</strong>（W／↑／Space）：單點＝小跳，躲低掃；長按＝蓄力騰空，騰空後按拳或腳可發動空中下劈、飛身壓制或凌空雙踢。</li>
-            <li><strong>蹲低</strong>（S／↓）：單點或按住＝刻意下潛，躲上段直刺、橫砍與高掃；敵人落空露出破綻時，蹲低中出拳或腳可破綻反擊、卸兵器。</li>
+            <li>左側：<strong>左拳 (Q)</strong>、<strong>左腿 (A)</strong>、<strong>左掌化勁 (Z)</strong>、<strong>左移 (←)</strong></li>
+            <li>右側：<strong>右拳 (E)</strong>、<strong>右腿 (D)</strong>、<strong>右掌化勁 (C)</strong>、<strong>右移 (→)</strong></li>
+            <li>躍起：<strong>空白鍵 / ↑</strong>（第九關鎖定，改為沉步穩守）</li>
           </ul>
         </div>
         <div class="memo-box">
-          <h3>右側・攻防四鍵（方案 A）</h3>
+          <h3>實戰要訣</h3>
           <ul>
-            <li><strong>拳／兵器</strong>（J）：單點＝輕攻，快而輕；雙擊＝重攻，威力大但發力慢，發力中被打會受傷；長按＝蓄力絕殺拳或兵器重技。</li>
-            <li><strong>腳法</strong>（K）：單點＝快踢／低掃；雙擊＝重踹／下劈；長按＝三連踢（上中下三段）；空中按＝凌空壓制踢。</li>
-            <li><strong>左擋</strong>（Q／U）與 <strong>右擋</strong>（E／O）：獨立雙擋鍵。普通攻擊可擋，大動作重擊會被震退；抓準提示光圈格擋可完美化勁反擊。</li>
+            <li>點觸／短按：出招輕快；<strong>長按蓄力</strong>：破防重擊與收尾止戈</li>
+            <li>雙按 <strong>左移＋右移</strong>（或鍵盤 <strong>↓</strong>）：下蹲避開西洋劍與上段揮擊</li>
+            <li>每關通關印章自動存於瀏覽器本地，亦可隨時重玩刷取最高評價收藏畫卷</li>
           </ul>
         </div>
-        <p class="memo-note"><strong>第一關・序戰上高台：</strong>A／← 左躍、W／↑／Space 直躍、D／→ 右躍。點一下＝近跳；按住＝蓄力遠跳，放開即起跳。蓄力時會顯示水墨落點弧線，對準木樁再放開。</p>
+        <p class="memo-note">提示：九關皆已開放，可直接依序挑戰或點選任意關卡體驗；手機端建議以直向或橫向舒適握持，雙手拇指分控左右兩側。</p>
       </div>
     </details>
 
     <footer class="site-foot">
-      同人致敬試作，畫面以水墨剪影與牌匾呈現，不含電影片段與肖像。習武止戈，僅供遊玩交流。
+      《津門止戈》｜九關全收錄・宣紙水墨第一人稱動作頁遊｜本頁僅於您的瀏覽器保存通關印章與畫卷收藏。
     </footer>
   </main>
+
+  <div class="scroll-modal" id="scrollModal" role="dialog" aria-modal="true" aria-labelledby="modalScrollTitle">
+    <div class="scroll-modal-shell">
+      <div class="scroll-modal-bar">
+        <div class="scroll-modal-nav">
+          <button class="scroll-modal-btn" id="btnPrevScroll" type="button">◀ 上一卷</button>
+          <span class="scroll-modal-pos" id="modalScrollPos">1 / 1</span>
+          <button class="scroll-modal-btn" id="btnNextScroll" type="button">下一卷 ▶</button>
+        </div>
+        <button class="scroll-modal-btn" id="btnCloseScroll" type="button">收卷關閉</button>
+      </div>
+      <div class="scroll-mount">
+        <div class="scroll-inner">
+          <div class="scroll-art-wrap">
+            <img id="modalScrollImg" src="" alt="" />
+          </div>
+          <div class="scroll-inscription">
+            <div class="scroll-title-col">
+              <h3 id="modalScrollTitle"></h3>
+            </div>
+            <div class="scroll-quote-col">
+              <div class="scroll-quote-stage">
+                <p class="scroll-quote-text" id="modalScrollQuote"></p>
+              </div>
+              <div class="scroll-sign-bottom">
+                <div class="scroll-unlock-box">
+                  <div class="scroll-unlock-seal" id="modalScrollSeal"></div>
+                  <small id="modalScrollSealNote">最高評價解鎖</small>
+                </div>
+                <div class="scroll-speaker" id="modalScrollSpeaker"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="common.js"></script>
   <script>
     (function () {
-      const prog = loadProgress();
-      document.getElementById("progressBadge").textContent = "印記 " + prog.cleared + "/9";
+      const prog = HYJ.loadProgress();
+      const gallery = HYJ.getGallery();
 
+      document.getElementById("progressChip").textContent = "已通關 " + prog.cleared + "／" + prog.total;
+
+      // Jump start button to next uncleared stage
+      const nextStage = HYJ.STAGES.find(function (s) { return !prog.stages[s.id]; }) || HYJ.STAGES[0];
+      const startBtn = document.getElementById("startBtn");
+      startBtn.href = nextStage.file;
+      startBtn.textContent = prog.cleared > 0 && prog.cleared < prog.total
+        ? "續戰・第" + nextStage.id + "關"
+        : "登台起武";
+
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        if (!confirm("確定清除本地通關進度？（已收藏的水墨畫卷仍會保留）")) return;
+        HYJ.clearProgress();
+        location.reload();
+      });
+
+      // Stage grid
       const grid = document.getElementById("stageGrid");
-      HYJ_STAGES.forEach(function (st) {
+      HYJ.STAGES.forEach(function (st) {
         const rank = prog.stages[st.id];
         const a = document.createElement("a");
         a.className = "plaque";
         a.href = st.file;
-        const isTopSeal = (rank === "宗師" || rank === "雨中無痕" || rank === "止戈" || rank === "心靜");
-        const sealClass = !rank ? "unfought" : (isTopSeal ? "grand" : "master") + (rank.length >= 4 ? " seal-long" : "");
+        const sealClass = !rank ? "unfought" : (HYJ.isTopRank(st.id, rank) ? "grand" : "master");
         const sealText = rank || "未戰";
         a.innerHTML =
           '<span class="num">第 ' + st.id + ' 關</span>' +
@@ -332,31 +391,209 @@
 
       HYJ.bindAudioButtons(document.getElementById("sfxBtn"), document.getElementById("bgmBtn"));
 
-      const slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
-      const quotes = [
-        { q: "「非為爭勝，只為止戈。」", c: "01 序戰-上高台・踏木登峰" },
-        { q: "「站上高台，先問此心。」", c: "02 兒時敵手-趙健・虎爪對決" },
-        { q: "「雨落傘下，腳下自有乾坤。」", c: "03 雨中擂台・撐傘迎群敵" },
-        { q: "「力盡而不傷人，方為止戈。」", c: "09 自強不息・收手止戈" }
+      // Hero carousel: 4 generic mood paintings + every unlocked scroll
+      const GENERIC_SLIDES = [
+        { img: "assets/gallery/hero_01.webp", q: "「非為爭勝，只為止戈。」", c: "津門晨霧・武道初心" },
+        { img: "assets/gallery/hero_02.webp", q: "「站上高台，先問此心。」", c: "高台擂鼓・靜候群雄" },
+        { img: "assets/gallery/hero_03.webp", q: "「山水蒼茫，以武明志。」", c: "雲崖獨立・心靜氣沉" },
+        { img: "assets/gallery/hero_04.webp", q: "「拳腳有盡，武德長存。」", c: "舊館晨光・兵器自明" }
       ];
+      const unlockedScrolls = gallery.items.filter(function (g) { return g.unlocked; });
+      const heroItems = GENERIC_SLIDES.concat(
+        unlockedScrolls.map(function (sc) {
+          return {
+            img: sc.img,
+            q: "「" + sc.quote + "」",
+            c: sc.title + "・" + sc.speaker
+          };
+        })
+      );
+
+      const slidesHost = document.getElementById("heroSlides");
       const dots = document.getElementById("heroDots");
-      let idx = 0;
-      slides.forEach(function (_, i) {
+      const heroQuote = document.getElementById("heroQuote");
+      const heroCaption = document.getElementById("heroCaption");
+      const slideEls = [];
+
+      heroItems.forEach(function (item, i) {
+        const div = document.createElement("div");
+        div.className = "slide" + (i === 0 ? " active" : "");
+        div.style.backgroundImage = "url('" + item.img + "')";
+        slidesHost.appendChild(div);
+        slideEls.push(div);
+
         const b = document.createElement("button");
         b.type = "button";
         b.setAttribute("aria-label", "第 " + (i + 1) + " 幅");
         if (i === 0) b.className = "active";
-        b.addEventListener("click", function () { show(i); });
+        b.addEventListener("click", function () {
+          showSlide(i);
+          armCarousel();
+        });
         dots.appendChild(b);
       });
-      function show(i) {
-        idx = i;
-        slides.forEach(function (s, n) { s.classList.toggle("active", n === i); });
+
+      let slideIdx = 0;
+      let carouselTimer = null;
+      function showSlide(i) {
+        slideIdx = i;
+        slideEls.forEach(function (s, n) { s.classList.toggle("active", n === i); });
         Array.prototype.forEach.call(dots.children, function (d, n) { d.classList.toggle("active", n === i); });
-        document.getElementById("heroQuote").textContent = quotes[i].q;
-        document.getElementById("heroCaption").textContent = quotes[i].c;
+        const item = heroItems[i];
+        heroQuote.textContent = item.q;
+        heroQuote.classList.toggle("is-long", item.q.length > 22);
+        heroCaption.textContent = item.c;
       }
-      setInterval(function () { show((idx + 1) % slides.length); }, 5600);
+      function armCarousel() {
+        clearInterval(carouselTimer);
+        carouselTimer = setInterval(function () {
+          showSlide((slideIdx + 1) % slideEls.length);
+        }, 5600);
+      }
+      showSlide(0);
+      armCarousel();
+
+      // Gallery 3x3 grid + hidden 10th scroll
+      const countEl = document.getElementById("galleryCount");
+      countEl.textContent = gallery.hiddenUnlocked
+        ? "已得 9／9・全卷集齊"
+        : ("已得 " + gallery.count + "／9");
+
+      const galleryGrid = document.getElementById("galleryGrid");
+      const stageNums = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
+      const baseScrolls = gallery.items.slice(0, 9);
+
+      baseScrolls.forEach(function (sc, idx) {
+        const card = document.createElement("button");
+        card.type = "button";
+        if (sc.unlocked) {
+          card.className = "scroll-card unlocked";
+          card.setAttribute("aria-label", sc.title + "，已收藏，點選展卷");
+          card.innerHTML =
+            '<span class="scroll-thumb">' +
+              '<img src="' + sc.thumb + '" alt="' + sc.title + '" loading="lazy" />' +
+              '<span class="scroll-badge" aria-hidden="true">得</span>' +
+            '</span>' +
+            '<span class="scroll-meta">' +
+              '<span class="scroll-title">' + sc.title + '</span>' +
+              '<span class="scroll-rank-tag">' + sc.unlockRank + '</span>' +
+            '</span>';
+          card.addEventListener("click", function () { openScrollModal(sc.id); });
+        } else {
+          card.className = "scroll-card locked";
+          card.disabled = true;
+          card.setAttribute("aria-label", sc.num + "，尚未解鎖");
+          card.innerHTML =
+            '<span class="scroll-thumb" aria-hidden="true">？</span>' +
+            '<span class="scroll-meta">' +
+              '<span class="scroll-title">' + sc.num + '</span>' +
+            '</span>' +
+            '<p class="scroll-hint">以最高評價通關第' + stageNums[idx] + '關即可收藏</p>';
+        }
+        galleryGrid.appendChild(card);
+      });
+
+      const hiddenScroll = gallery.items[9];
+      const hiddenSlot = document.getElementById("hiddenScrollSlot");
+      const hiddenCard = document.createElement("button");
+      hiddenCard.type = "button";
+      if (hiddenScroll.unlocked) {
+        hiddenCard.className = "scroll-card hidden-slot unlocked";
+        hiddenCard.setAttribute("aria-label", hiddenScroll.title + "，全收集獎勵已開啟，點選展卷");
+        hiddenCard.innerHTML =
+          '<span class="scroll-thumb">' +
+            '<img src="' + hiddenScroll.thumb + '" alt="' + hiddenScroll.title + '" loading="lazy" />' +
+            '<span class="scroll-badge" aria-hidden="true">得</span>' +
+          '</span>' +
+          '<span class="hidden-body">' +
+            '<span class="hidden-kicker">全卷集齊・隱藏秘藏</span>' +
+            '<span class="scroll-meta" style="margin-top:0;">' +
+              '<span class="scroll-title">' + hiddenScroll.title + '</span>' +
+              '<span class="scroll-rank-tag">' + hiddenScroll.unlockRank + '</span>' +
+            '</span>' +
+            '<p class="hidden-desc">' + hiddenScroll.speaker + '：「' + hiddenScroll.quote + '」</p>' +
+          '</span>';
+        hiddenCard.addEventListener("click", function () { openScrollModal(hiddenScroll.id); });
+      } else {
+        const remain = 9 - gallery.count;
+        hiddenCard.className = "scroll-card hidden-slot locked";
+        hiddenCard.disabled = true;
+        hiddenCard.setAttribute("aria-label", "隱藏第十卷，集滿九卷方可開啟");
+        hiddenCard.innerHTML =
+          '<span class="scroll-thumb" aria-hidden="true">？？？</span>' +
+          '<span class="hidden-body">' +
+            '<span class="hidden-kicker">全收集隱藏畫卷</span>' +
+            '<span class="scroll-meta" style="margin-top:0;">' +
+              '<span class="scroll-title">？？？</span>' +
+            '</span>' +
+            '<p class="hidden-desc">集滿九卷方可開啟（尚缺 ' + remain + ' 卷）</p>' +
+          '</span>';
+      }
+      hiddenSlot.appendChild(hiddenCard);
+
+      // Full-screen scroll viewer modal
+      const modal = document.getElementById("scrollModal");
+      const modalImg = document.getElementById("modalScrollImg");
+      const modalTitle = document.getElementById("modalScrollTitle");
+      const modalQuote = document.getElementById("modalScrollQuote");
+      const modalSeal = document.getElementById("modalScrollSeal");
+      const modalSealNote = document.getElementById("modalScrollSealNote");
+      const modalSpeaker = document.getElementById("modalScrollSpeaker");
+      const modalPos = document.getElementById("modalScrollPos");
+      const btnPrev = document.getElementById("btnPrevScroll");
+      const btnNext = document.getElementById("btnNextScroll");
+      const btnClose = document.getElementById("btnCloseScroll");
+
+      let currentUnlockedIdx = -1;
+
+      function renderModalScroll(idx) {
+        if (!unlockedScrolls.length) return;
+        currentUnlockedIdx = (idx + unlockedScrolls.length) % unlockedScrolls.length;
+        const sc = unlockedScrolls[currentUnlockedIdx];
+        modalImg.src = sc.img;
+        modalImg.alt = sc.title;
+        modalTitle.textContent = sc.title;
+        modalQuote.textContent = "「" + sc.quote + "」";
+        modalQuote.classList.toggle("is-long", sc.quote.length > 26);
+        modalSeal.textContent = sc.unlockRank;
+        modalSealNote.textContent = sc.hidden ? "九卷集齊解鎖" : "最高評價解鎖";
+        modalSpeaker.textContent = "── " + sc.speaker;
+        modalPos.textContent = (currentUnlockedIdx + 1) + " / " + unlockedScrolls.length;
+        const multi = unlockedScrolls.length > 1;
+        btnPrev.disabled = !multi;
+        btnNext.disabled = !multi;
+      }
+
+      function openScrollModal(scrollId) {
+        const idx = unlockedScrolls.findIndex(function (s) { return s.id === scrollId; });
+        if (idx < 0) return;
+        renderModalScroll(idx);
+        modal.classList.add("open");
+        document.body.classList.add("scroll-modal-open");
+        btnClose.focus();
+      }
+
+      function closeScrollModal() {
+        modal.classList.remove("open");
+        document.body.classList.remove("scroll-modal-open");
+      }
+
+      btnPrev.addEventListener("click", function () { renderModalScroll(currentUnlockedIdx - 1); });
+      btnNext.addEventListener("click", function () { renderModalScroll(currentUnlockedIdx + 1); });
+      btnClose.addEventListener("click", closeScrollModal);
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeScrollModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (!modal.classList.contains("open")) return;
+        if (e.key === "Escape") {
+          closeScrollModal();
+        } else if (e.key === "ArrowLeft" && unlockedScrolls.length > 1) {
+          renderModalScroll(currentUnlockedIdx - 1);
+        } else if (e.key === "ArrowRight" && unlockedScrolls.length > 1) {
+          renderModalScroll(currentUnlockedIdx + 1);
+        }
+      });
     })();
   </script>
 </body>
