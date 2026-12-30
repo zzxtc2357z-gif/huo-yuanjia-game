@@ -237,6 +237,196 @@
       .hero-copy { left: 16px; right: 16px; bottom: 92px; max-width: none; }
       .hero-cta { left: 16px; right: 16px; bottom: 16px; flex-direction: row; justify-content: space-between; align-items: center; }
     }
+
+    /* 原聲・致敬 */
+    .tribute-section { margin: 0 0 34px; }
+    .tribute-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .mv-column { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .mv-scroll {
+      position: relative;
+      margin: 9px 5px;
+      padding: 12px 19px;
+      background:
+        repeating-linear-gradient(0deg, rgba(154,115,50,.045) 0, rgba(154,115,50,.045) 1px, transparent 1px, transparent 4px),
+        linear-gradient(180deg, #f8f2e5, #eee3cc);
+      border-top: 1px solid #b59457;
+      border-bottom: 1px solid #b59457;
+      box-shadow: inset 0 0 0 5px rgba(255,252,246,.45), inset 0 0 0 6px rgba(130,106,72,.35), var(--shadow);
+    }
+    .mv-scroll::before, .mv-scroll::after {
+      content: "";
+      position: absolute;
+      top: -9px; bottom: -9px;
+      width: 13px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #4c321e 0%, #8d6038 24%, #b88b56 45%, #815532 70%, #432c1c 100%);
+      box-shadow: 0 2px 5px rgba(46,30,16,.28);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .mv-scroll::before { left: -5px; }
+    .mv-scroll::after { right: -5px; }
+    .mv-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at center, #efe5d1, #cbbda2);
+      border: 1px solid rgba(92,65,35,.55);
+    }
+    .mv-facade {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #f7f1e6;
+      overflow: hidden;
+    }
+    .mv-facade img, .mv-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .mv-facade img { object-fit: cover; transform: scale(1.01); }
+    .mv-facade::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(28,22,16,.04) 40%, rgba(28,22,16,.76) 100%);
+      pointer-events: none;
+    }
+    .mv-play-seal {
+      position: absolute;
+      z-index: 2;
+      left: 50%; top: 50%;
+      width: 76px; height: 76px;
+      transform: translate(-50%, -50%) rotate(-5deg);
+      display: grid;
+      place-items: center;
+      border: 2px solid #7d1d18;
+      border-radius: 7px;
+      background: rgba(168,41,33,.94);
+      box-shadow: inset 0 0 0 3px rgba(248,239,228,.4), 0 6px 18px rgba(0,0,0,.35);
+      transition: transform .15s ease, background .15s ease;
+    }
+    .mv-play-seal::before {
+      content: "";
+      width: 0; height: 0;
+      margin-left: 5px;
+      border-top: 14px solid transparent;
+      border-bottom: 14px solid transparent;
+      border-left: 23px solid #f8efe4;
+    }
+    .mv-facade:hover .mv-play-seal, .mv-facade:focus-visible .mv-play-seal {
+      background: var(--seal-hover);
+      transform: translate(-50%, -50%) rotate(0deg) scale(1.07);
+    }
+    .mv-facade:focus-visible, .film-links a:focus-visible { outline: 3px solid var(--seal); outline-offset: -3px; }
+    .mv-facade-caption {
+      position: absolute;
+      z-index: 2;
+      left: 14px; right: 14px; bottom: 10px;
+      text-align: left;
+      font-size: .9rem;
+      letter-spacing: .08em;
+      text-shadow: 0 1px 4px rgba(0,0,0,.7);
+    }
+    .mv-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 12px;
+      color: var(--ink-mid);
+      font-size: .82rem;
+    }
+    .mv-controls[hidden] { display: none; }
+    .mv-controls button { padding: 4px 11px; font-size: .82rem; }
+
+    .film-card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px 20px;
+      background: linear-gradient(180deg, rgba(255,252,246,.8), rgba(237,229,212,.92));
+      border: 1px solid var(--gold);
+      box-shadow: inset 0 0 0 4px rgba(244,239,228,.9), inset 0 0 0 5px rgba(46,42,37,.22);
+    }
+    .film-card h3 {
+      margin: 0 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(154,115,50,.35);
+      line-height: 1.35;
+    }
+    .film-title { font-family: var(--brush); font-size: 1.85rem; font-weight: 400; letter-spacing: .08em; }
+    .film-sub { font-size: .9rem; color: var(--ink-mid); font-weight: 400; margin-left: 5px; white-space: nowrap; }
+    .film-details {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 12px;
+      margin: 0 0 12px;
+      font-size: .9rem;
+      line-height: 1.5;
+    }
+    .film-details dt { color: var(--seal); font-weight: 600; white-space: nowrap; }
+    .film-details dd { margin: 0; color: var(--ink-soft); overflow-wrap: anywhere; }
+    .film-links { display: flex; flex-wrap: wrap; gap: 7px; }
+    .film-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border: 1px solid rgba(154,115,50,.6);
+      border-radius: 3px;
+      background: rgba(255,252,246,.65);
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: .82rem;
+      line-height: 1.45;
+    }
+    .film-links a::after { content: "↗"; margin-left: 4px; font-size: .75em; }
+    .film-links a:hover { border-color: var(--seal); color: var(--seal); }
+    .film-links a.film-primary { background: var(--seal); border-color: var(--seal); color: #f8efe4; }
+    .film-links a.film-primary:hover { background: var(--seal-hover); color: #fff8ed; }
+    .film-recommend { margin: 12px 0 0; color: var(--ink-mid); font-size: .87rem; letter-spacing: .04em; }
+    .tribute-note {
+      margin: 14px 0 0;
+      padding: 10px 15px;
+      border-left: 3px solid var(--gold);
+      background: rgba(247,243,234,.75);
+      color: var(--ink-mid);
+      font-size: .83rem;
+      line-height: 1.8;
+      letter-spacing: .04em;
+    }
+    .site-foot .foot-rights { margin: 6px 0 0; font-size: .8rem; color: var(--ink-mid); }
+    @media (max-width: 900px) {
+      .tribute-section { margin-bottom: 28px; }
+      .tribute-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .mv-scroll { padding: 8px 13px; margin: 9px 4px; box-shadow: var(--shadow); }
+      .mv-scroll::before, .mv-scroll::after { width: 9px; top: -7px; bottom: -7px; border-radius: 4px; }
+      .mv-scroll::before { left: -3px; }
+      .mv-scroll::after { right: -3px; }
+      .mv-play-seal { width: 60px; height: 60px; }
+      .mv-facade-caption { left: 10px; right: 10px; bottom: 7px; font-size: .78rem; letter-spacing: .03em; }
+      .film-card { padding: 14px 15px; }
+      .film-title { font-size: 1.6rem; }
+      .tribute-note { padding: 9px 12px; font-size: .8rem; }
+    }
   </style>
 </head>
 <body>
@@ -267,6 +457,50 @@
         <a class="seal-btn" id="startBtn" href="stage01.html">登台起武</a>
         <div class="hero-dots" id="heroDots" role="tablist" aria-label="切換畫幅"></div>
       </div>
+    </section>
+
+    <section class="tribute-section" id="tributeSection" aria-labelledby="tributeTitle">
+      <div class="section-head">
+        <h2 id="tributeTitle">原聲・致敬</h2>
+        <p>周杰倫〈霍元甲〉官方 MV 與電影《霍元甲》</p>
+      </div>
+      <div class="tribute-grid">
+        <div class="mv-column">
+          <div class="mv-scroll">
+            <div class="mv-frame" id="mvFrame">
+              <button class="mv-facade" id="mvFacade" type="button" aria-label="播放周杰倫〈霍元甲〉官方 MV">
+                <img src="https://i.ytimg.com/vi/wr-6wwt8RXk/hqdefault.jpg" alt="周杰倫〈霍元甲〉官方 MV 預覽" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" width="480" height="360" />
+                <span class="mv-play-seal" aria-hidden="true"></span>
+                <span class="mv-facade-caption">點擊播放官方 MV・播放時將暫停首頁音樂</span>
+              </button>
+            </div>
+          </div>
+          <div class="mv-controls" id="mvControls" hidden>
+            <button class="btn-ghost" id="mvCloseBtn" type="button">收起 MV</button>
+            <span id="mvStatus" role="status"></span>
+          </div>
+        </div>
+        <aside class="film-card" aria-labelledby="filmTitle">
+          <h3 id="filmTitle"><span class="film-title">《霍元甲》</span><span class="film-sub">Fearless（2006）</span></h3>
+          <dl class="film-details">
+            <dt>導演</dt><dd>于仁泰</dd>
+            <dt>主演</dt><dd>李連杰、中村獅童、孫儷、董勇</dd>
+            <dt>動作指導</dt><dd>袁和平</dd>
+            <dt>配樂</dt><dd>梅林茂</dd>
+            <dt>主題曲</dt><dd>〈霍元甲〉詞 方文山／曲 周杰倫</dd>
+            <dt>香港發行</dt><dd>安樂影片</dd>
+          </dl>
+          <div class="film-links">
+            <a class="film-primary" href="https://www.youtube.com/watch?v=wr-6wwt8RXk" target="_blank" rel="noopener">觀看官方 MV（周杰倫 Jay Chou 頻道）</a>
+            <a href="http://www.jvrmusic.com/" target="_blank" rel="noopener">杰威爾音樂官網</a>
+            <a href="https://www.youtube.com/@edkofilms" target="_blank" rel="noopener">安樂影片官方頻道</a>
+            <a href="https://zh.wikipedia.org/wiki/%E9%9C%8D%E5%85%83%E7%94%B2_(2006%E5%B9%B4%E9%9B%BB%E5%BD%B1)" target="_blank" rel="noopener">電影資料（維基百科）</a>
+            <a href="https://hkmdb.com/zh/movies/11221/" target="_blank" rel="noopener">HKMDB 香港電影資料庫</a>
+          </div>
+          <p class="film-recommend">本遊戲為致敬作品，誠摯推薦觀賞正版電影。</p>
+        </aside>
+      </div>
+      <p class="tribute-note">本遊戲首頁音樂為使用 AI 音樂工具 Suno 創作的原創器樂曲，靈感致敬周杰倫作曲、方文山作詞的〈霍元甲〉，以及于仁泰導演、李連杰主演的電影《霍元甲》（2006）。創作提示詞：「中國風嘻哈 R&amp;B、二胡、琵琶、京劇鑼鼓、戰鼓、武俠史詩感、無人聲」。原曲版權屬杰威爾音樂，電影版權屬原出品公司。歡迎前往官方頻道欣賞原版 MV，並支持正版電影。</p>
     </section>
 
     <div class="section-head">
@@ -310,6 +544,7 @@
 
     <footer class="site-foot">
       《津門止戈》｜九關全收錄・宣紙水墨第一人稱動作頁遊｜本頁僅於您的瀏覽器保存通關印章與畫卷收藏。
+      <p class="foot-rights">非官方致敬同人遊戲・與電影及唱片公司無關｜原曲版權屬杰威爾音樂，電影版權屬原出品公司。</p>
     </footer>
   </main>
 
@@ -593,6 +828,208 @@
         } else if (e.key === "ArrowRight" && unlockedScrolls.length > 1) {
           renderModalScroll(currentUnlockedIdx + 1);
         }
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      // 首頁預留音樂：assets/audio/bgm_home.mp3
+      // 上傳 MP3 後，將 HOME_BGM_ENABLED 改為 true 即可循環播放。
+      // 啟用前不發出任何音樂請求，避免 404，並沿用內建古鼓與琴音。
+      const HOME_BGM_ENABLED = true;
+      const audio = HYJ.hyjAudio;
+      const HOME_BGM = "assets/audio/bgm_home.mp3";
+      const bgmBtn = document.getElementById("bgmBtn");
+      const frame = document.getElementById("mvFrame");
+      const facade = document.getElementById("mvFacade");
+      const controls = document.getElementById("mvControls");
+      const closeBtn = document.getElementById("mvCloseBtn");
+      const status = document.getElementById("mvStatus");
+      const baseStop = audio.stopBgm;
+      const basePulse = audio._pulse;
+      let activated = false;
+      let availability = null;
+      let checking = null;
+      let track = null;
+      let token = 0;
+      let wanted = false;
+      let pausedForMv = false;
+      let blocked = false;
+
+      function syncButton() {
+        const on = audio.bgmOn && !pausedForMv;
+        bgmBtn.textContent = pausedForMv ? "古鼓配樂：暫停" : (on ? "古鼓配樂：開" : "古鼓配樂：關");
+        bgmBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+
+      function current(my) {
+        return my === token && wanted && activated && audio.bgmOn && !pausedForMv;
+      }
+
+      function fallback(my) {
+        if (current(my)) basePulse.call(audio);
+      }
+
+      function checkTrack() {
+        if (availability !== null) return Promise.resolve(availability);
+        if (checking) return checking;
+        if (!HOME_BGM_ENABLED || location.protocol === "file:") {
+          availability = false;
+          return Promise.resolve(false);
+        }
+        checking = fetch(HOME_BGM, { method: "HEAD", cache: "no-cache" })
+          .then(function (res) {
+            const type = (res.headers.get("content-type") || "").toLowerCase();
+            availability = !!(res.ok && type.indexOf("text/html") < 0);
+            return availability;
+          })
+          .catch(function () {
+            availability = false;
+            return false;
+          });
+        return checking;
+      }
+
+      function playTrack(my) {
+        if (!current(my)) return;
+        if (!track) {
+          track = new Audio(HOME_BGM);
+          track.loop = true;
+          track.volume = 0.4;
+          track.preload = "auto";
+          track.addEventListener("error", function () {
+            availability = false;
+            if (track) track.pause();
+            fallback(token);
+          });
+        }
+        if (availability === false) { fallback(my); return; }
+        blocked = false;
+        try {
+          const p = track.play();
+          if (p && p.catch) {
+            p.catch(function (err) {
+              if (!current(my)) return;
+              if (err && err.name === "NotAllowedError") {
+                blocked = true; // 等待下一次使用者互動再試（行動裝置）
+                return;
+              }
+              if (err && err.name === "AbortError") return;
+              fallback(my);
+            });
+          }
+        } catch (e) {
+          fallback(my);
+        }
+      }
+
+      audio.stopBgm = function () {
+        token++;
+        wanted = false;
+        blocked = false;
+        if (track) {
+          try { track.pause(); } catch (e) {}
+        }
+        baseStop.call(this);
+      };
+
+      audio.startBgm = function () {
+        if (!this.bgmOn) { this.stopBgm(); return; }
+        if (!activated || pausedForMv) return;
+        if (wanted) return;
+        this.stopBgm();
+        wanted = true;
+        const my = token;
+        this.ensure();
+        checkTrack().then(function (ok) {
+          if (!current(my)) return;
+          if (ok) playTrack(my);
+          else fallback(my);
+        });
+      };
+
+      function onGesture(e) {
+        if (!e.isTrusted) return;
+        // 觸控螢幕需在 pointerup／click 時才取得播放權限
+        if (e.type === "pointerdown" && e.pointerType && e.pointerType !== "mouse") return;
+        if (e.type === "keydown" && (e.key === "Escape" || e.key === "Shift" || e.key === "Control" || e.key === "Alt" || e.key === "Meta")) return;
+        activated = true;
+        // 避免搶在同一個按鈕的切換動作之前開始播放
+        if (bgmBtn.contains(e.target)) return;
+        if (frame.contains(e.target) && facade.parentNode) return;
+        if (audio.bgmOn && !pausedForMv) {
+          if (blocked && track) playTrack(token);
+          else if (!wanted) audio.startBgm();
+        }
+      }
+      ["pointerdown", "pointerup", "click", "keydown"].forEach(function (type) {
+        window.addEventListener(type, onGesture, true);
+      });
+
+      function closeMv(restoreFocus) {
+        if (!frame.querySelector("iframe")) return;
+        frame.replaceChildren(facade);
+        controls.hidden = true;
+        status.textContent = "";
+        if (restoreFocus) facade.focus();
+      }
+
+      // 暫停中再按配樂開關：收起 MV 並恢復首頁音樂
+      bgmBtn.addEventListener("click", function (e) {
+        activated = true;
+        if (pausedForMv) {
+          e.stopImmediatePropagation();
+          pausedForMv = false;
+          closeMv(false);
+          audio.setBgm(true);
+          syncButton();
+          return;
+        }
+        // MV 播放中且原本未開音樂：開啟音樂時一併收起 MV，避免聲音重疊
+        if (!audio.bgmOn && frame.querySelector("iframe")) closeMv(false);
+        pausedForMv = false;
+      }, true);
+
+      facade.querySelector("img").addEventListener("error", function () {
+        this.style.visibility = "hidden";
+      });
+
+      facade.addEventListener("click", function () {
+        if (frame.querySelector("iframe")) return;
+        activated = true;
+        if (audio.bgmOn) {
+          pausedForMv = true;
+          audio.stopBgm();
+        }
+        syncButton();
+
+        const iframe = document.createElement("iframe");
+        iframe.src = "https://www.youtube-nocookie.com/embed/wr-6wwt8RXk?autoplay=1";
+        iframe.title = "周杰倫〈霍元甲〉官方 MV";
+        iframe.loading = "lazy";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.setAttribute("allowfullscreen", "");
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        frame.replaceChildren(iframe);
+        controls.hidden = false;
+        status.textContent = pausedForMv ? "首頁音樂已暫停，收起 MV 後恢復。" : "";
+        iframe.focus({ preventScroll: true });
+      });
+
+      closeBtn.addEventListener("click", function () {
+        activated = true;
+        closeMv(true);
+        if (pausedForMv) {
+          pausedForMv = false;
+          if (audio.bgmOn) audio.startBgm();
+        }
+        syncButton();
+      });
+
+      window.addEventListener("pagehide", function () { audio.stopBgm(); });
+      window.addEventListener("pageshow", function (e) {
+        if (e.persisted && activated && audio.bgmOn && !pausedForMv) audio.startBgm();
       });
     })();
   </script>
