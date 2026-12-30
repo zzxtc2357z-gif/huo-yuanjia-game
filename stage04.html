@@ -2255,12 +2255,47 @@
     });
 
     // ----- Compute 5-Tier Rank & Finish Match -----
+    // 2026-12-30: thresholds loosened (was 酒樓無雙 血65/完美5/額外條件，宗師 血55/完美4)
+    const RANK_REQ = {
+      top: { hp: 60, perfects: 4 },
+      master: { hp: 50, perfects: 3 }
+    };
+    // 結算「點撥」：告訴玩家離下一個評價差在哪裡
+    function rankAdvice(rank) {
+      if (rank === "酒樓無雙") return "";
+      const req = rank === "宗師" ? RANK_REQ.top : RANK_REQ.master;
+      const target = rank === "宗師" ? "酒樓無雙" : "宗師";
+      const tips = [];
+      const needP = req.perfects - state.stats.perfects;
+      const needH = Math.ceil(req.hp - state.player.hp);
+      if (needP > 0) tips.push("完美應對尚差 " + needP + " 次——敵招將至，點同側拳或刀（左Q、右I）化勁；飛椅來時按蹲（S/K）避開");
+      if (needH > 0) tips.push("氣血需再留 " + needH + " 點（達 " + req.hp + " 點）——力劈華山莫硬架，按蹲（S/K）避開，遇低掃則點躍（A/J）");
+      if (rank === "宗師" && !(state.stats.smashedJars >= 1 || state.stats.finishedWithUltimate)) tips.push("尚缺一式奇功——第二段以拳（Q/I）或腳（W/O）凌空踢爆飛來酒罈，或以絕殺拳（長按拳鍵Q/I）收尾");
+      if (!tips.length) return "";
+      return "【農勁蓀點撥】欲登「" + target + "」之境：" + tips.join("；") + "。";
+    }
+
+    // 結算點撥顯示
+    function showRankAdvice(advice) {
+      let elAdv = document.getElementById("ovAdvice");
+      if (!elAdv) {
+        if (!advice) return;
+        elAdv = document.createElement("p");
+        elAdv.id = "ovAdvice";
+        elAdv.style.cssText = "margin:8px 0 0;padding:8px 12px;border-left:3px solid #a82921;background:rgba(168,41,33,.06);color:#3a2f25;font-size:.9rem;line-height:1.6;text-align:left;";
+        const anchor = elOvDesc;
+        anchor.parentNode.insertBefore(elAdv, anchor.nextSibling);
+      }
+      elAdv.textContent = advice;
+      elAdv.style.display = advice ? "block" : "none";
+    }
+
     function computeRank() {
       const hp = state.player.hp;
       const perf = state.stats.perfects;
       const bonus = state.stats.smashedJars >= 1 || state.stats.finishedWithUltimate;
-      if (hp >= 65 && perf >= 5 && bonus) return "酒樓無雙";
-      if (hp >= 55 && perf >= 4) return "宗師";
+      if (hp >= RANK_REQ.top.hp && perf >= RANK_REQ.top.perfects && bonus) return "酒樓無雙";
+      if (hp >= RANK_REQ.master.hp && perf >= RANK_REQ.master.perfects) return "宗師";
       if (hp >= 35) return "高手";
       if (hp >= 15) return "精進";
       return "險勝";
@@ -2279,6 +2314,7 @@
       if (win) {
         const rank = computeRank();
         state.rank = rank;
+        showRankAdvice(rankAdvice(rank));
         s4Audio.gong();
         hyjAudio.cheer();
         if (typeof saveStageClear === "function") {
@@ -2306,6 +2342,7 @@
           '<a class="overlay-btn" href="index.html">回首頁</a>';
         document.getElementById("btnReplayEnd").addEventListener("click", function () { resetMatch(false); });
       } else {
+        showRankAdvice("");
         hyjAudio.boo();
         setJudge("敗北", "");
         setCoach("不敵秦雷狂攻……重整架勢再戰沽月酒樓！", "alert");

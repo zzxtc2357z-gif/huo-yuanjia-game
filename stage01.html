@@ -154,6 +154,27 @@
       .controls { gap: 6px; }
       .jump-btn strong { font-size: 1.25rem; }
     }
+    #ovAdvice {
+      position: absolute !important;
+      left: 50%;
+      top: 71%;
+      transform: translateX(-50%);
+      width: min(760px, 94%);
+      box-sizing: border-box;
+      margin: 0 !important;
+      background: #f7f2e8 !important;
+      z-index: 4;
+      box-shadow: 0 3px 12px rgba(28,24,20,.18);
+    }
+    @media (max-width: 760px) {
+      #ovAdvice {
+        position: static !important;
+        transform: none;
+        width: auto;
+        margin: 10px 0 0 !important;
+        box-shadow: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -546,10 +567,43 @@
       }
     }
 
+    const RANK_REQ = { top: { perfects: 3 } };
+    function rankAdvice(rank) {
+      if (rank !== "高手") return "";
+      const needP = RANK_REQ.top.perfects - state.perfects;
+      const tips = ["「恰到好處」尚差 " + needP + " 次——按住對應方向（左A、直W／空白、右D），待落點對準木樁、光圈縮進朱紅內環時放開"];
+      return "【農勁蓀點撥】欲登「宗師」之境：" + tips.join("；") + "。";
+    }
+
+    // 結算點撥顯示
+    function showRankAdvice(advice) {
+      let elAdv = document.getElementById("ovAdvice");
+      if (!elAdv) {
+        if (!advice) return;
+        elAdv = document.createElement("p");
+        elAdv.id = "ovAdvice";
+        elAdv.style.cssText = "margin:8px 0 0;padding:8px 12px;border-left:3px solid #a82921;background:rgba(168,41,33,.06);color:#3a2f25;font-size:.9rem;line-height:1.6;text-align:left;";
+        const arena = canvas.parentNode;
+        const mobile = window.matchMedia("(max-width: 760px)");
+        const place = function () {
+          const adv = document.getElementById("ovAdvice");
+          if (!adv) return;
+          if (mobile.matches) arena.parentNode.insertBefore(adv, arena.nextSibling);
+          else arena.appendChild(adv);
+        };
+        arena.appendChild(elAdv);
+        place();
+        mobile.addEventListener("change", place);
+      }
+      elAdv.textContent = advice;
+      elAdv.style.display = advice ? "block" : "none";
+    }
+
     function beginSummit() {
       state.phase = "summit";
       state.summitT = 0;
-      const rank = state.perfects >= 3 ? "宗師" : "高手";
+      const rank = state.perfects >= RANK_REQ.top.perfects ? "宗師" : "高手";
+      showRankAdvice(rankAdvice(rank));
       state.rank = rank;
       saveStageClear("01", rank);
       hyjAudio.gong();
@@ -563,6 +617,7 @@
     }
 
     function failOut() {
+      showRankAdvice("");
       state.phase = "fail";
       hyjAudio.boo();
       document.getElementById("failOverlay").classList.add("show");
@@ -571,6 +626,7 @@
     }
 
     function resetStage() {
+      showRankAdvice("");
       state.step = 0;
       state.phase = "play";
       state.perfects = 0;

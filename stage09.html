@@ -1628,7 +1628,8 @@
       ovTitle.textContent = rank === "自強不息" ? "武無高低・自強不息" : "力克田中・精武永存";
       ovQuote.textContent = rank === "自強不息"
         ? "於劇毒攻心之際震退田中、於空門大開處凝聚全力點到為止——不傷性命而令對手心服，正合「育體、育智、育德」之精武真意。"
-        : "歷經兵器君子之爭與毒發死戰，終以武德與毅力走完最後一步。（若於最終空門長按拳鍵凝聚全力收尾，可獲最高印章「自強不息」。）";
+        : "歷經兵器君子之爭與毒發死戰，終以武德與毅力走完最後一步。（若累積至少 3 次完美化勁，並於最終空門長按拳鍵凝聚全力收尾，可獲最高印章「自強不息」。）";
+      showRankAdvice(rankAdvice(rank));
       ovStats.textContent = "剩餘體力 " + Math.max(0, Math.ceil(state.player.hp)) + "｜完美化勁 " + state.stats.perfects + " 次｜最終蓄力收尾：" + (state.usedChargedFinisher ? "達成" : "未觸發");
       ovActions.innerHTML =
         '<a class="ov-btn primary" href="index.html">回首頁檢視九關印章</a>' +
@@ -1639,6 +1640,7 @@
     }
 
     function showFailOverlay(reason) {
+      showRankAdvice("");
       state.mode = "fail";
       hideStoryBox();
       overlayCard.classList.add("dim");
@@ -1955,9 +1957,51 @@
       }
     }
 
+    // 2026-12-30: 自強不息 now also requires 完美3 (was 自強不息 with charged finisher only)
+    const RANK_REQ = {
+      top: { perfects: 3 },
+      master: { hp: 42, perfects: 3 }
+    };
+    function rankAdvice(rank) {
+      if (rank === "自強不息") return "";
+      const hp = state.player.hp;
+      const p = state.stats.perfects;
+      const charged = state.usedChargedFinisher;
+      const tips = [];
+      // 第九關最高評價不要求氣血；若通往最高評價的缺項已較少，直接指引最高評價
+      const directTop = rank === "宗師" || (hp < RANK_REQ.master.hp && (charged || p >= RANK_REQ.top.perfects));
+      const target = directTop ? "自強不息" : "宗師";
+      const needP = (directTop ? RANK_REQ.top.perfects : RANK_REQ.master.perfects) - p;
+      if (needP > 0) tips.push("完美應對尚差 " + needP + " 次——田中招式將至，按同側招式（左Q、右I）化勁；遇重斬按蹲（S/K）避開");
+      if (directTop) {
+        if (!charged) tips.push("尚未以蓄力一擊收尾——田中空門大開時長按拳鍵以蓄力重拳收尾（按住左拳Q或右拳I蓄滿再放開）");
+      } else {
+        const needH = Math.ceil(RANK_REQ.master.hp - hp);
+        if (needH > 0) tips.push("氣血需再留 " + needH + " 點（達 " + RANK_REQ.master.hp + " 點）——劇毒纏身莫戀戰，抓住破綻速戰速決");
+      }
+      if (!tips.length) return "";
+      return "【農勁蓀點撥】欲登「" + target + "」之境：" + tips.join("；") + "。";
+    }
+
+    // 結算點撥顯示
+    function showRankAdvice(advice) {
+      let elAdv = document.getElementById("ovAdvice");
+      if (!elAdv) {
+        if (!advice) return;
+        elAdv = document.createElement("p");
+        elAdv.id = "ovAdvice";
+        elAdv.style.cssText = "margin:8px 0 0;padding:8px 12px;border-left:3px solid #a82921;background:rgba(168,41,33,.06);color:#3a2f25;font-size:.9rem;line-height:1.6;text-align:left;";
+        const anchor = ovQuote;
+        anchor.parentNode.insertBefore(elAdv, anchor.nextSibling);
+      }
+      elAdv.textContent = advice;
+      elAdv.style.display = advice ? "block" : "none";
+    }
+
     function computeRank(usedCharged) {
-      if (usedCharged) return "自強不息";
-      if (state.player.hp >= 42 && state.stats.perfects >= 3) return "宗師";
+      if (usedCharged && state.stats.perfects >= RANK_REQ.top.perfects) return "自強不息";
+      if (usedCharged) return "宗師"; // 2026-12-30：蓄力收尾但完美不足，至少給宗師
+      if (state.player.hp >= RANK_REQ.master.hp && state.stats.perfects >= RANK_REQ.master.perfects) return "宗師";
       if (state.player.hp >= 22 || state.stats.perfects >= 2) return "高手";
       return "精進";
     }

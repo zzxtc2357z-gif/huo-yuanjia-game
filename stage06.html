@@ -2071,6 +2071,7 @@
     }
 
     function enterPhase1Fail() {
+      showRankAdvice("");
       state.mode = "p1_fail";
       setStoryUi(false);
       s6Audio.gong(true);
@@ -2135,6 +2136,7 @@
     }
 
     function enterPhase2Fail() {
+      showRankAdvice("");
       state.mode = "p2_fail";
       setStoryUi(false);
       s6Audio.gong(true);
@@ -2225,12 +2227,46 @@
       setStoryUi(true, act.speaker, act.text, act.sub, idx === SAVE_ACTS.length - 1 ? "結算印章" : "下一幕", true);
     }
 
+    // 2026-12-30: thresholds loosened (was 止戈 血65/完美5)
+    const RANK_REQ = {
+      top: { hp: 55, perfects: 4 },
+      master: { hp: 50, perfects: 3 }
+    };
+    // 結算「點撥」：告訴玩家離下一個評價差在哪裡
+    function rankAdvice(rank) {
+      if (rank === "止戈") return "";
+      const req = rank === "宗師" ? RANK_REQ.top : RANK_REQ.master;
+      const target = rank === "宗師" ? "止戈" : "宗師";
+      const tips = [];
+      const needP = req.perfects - state.player.perfects;
+      const needH = Math.ceil(req.hp - state.player.hp);
+      if (needP > 0) tips.push("完美應對尚差 " + needP + " 次——待對手起手將出未出，依提示以同側擋（左Q、右I）化勁，或按蹲（S/K）、躍（A/J）閃避");
+      if (needH > 0) tips.push("氣血需再留 " + needH + " 點（達 " + req.hp + " 點）——對手架肘時莫輕打連點，待其露出破綻再攻，或以長按拳腳破防");
+      if (!tips.length) return "";
+      return "【農勁蓀點撥】欲登「" + target + "」之境：" + tips.join("；") + "。";
+    }
+
+    // 結算點撥顯示
+    function showRankAdvice(advice) {
+      let elAdv = document.getElementById("ovAdvice");
+      if (!elAdv) {
+        if (!advice) return;
+        elAdv = document.createElement("p");
+        elAdv.id = "ovAdvice";
+        elAdv.style.cssText = "margin:8px 0 0;padding:8px 12px;border-left:3px solid #a82921;background:rgba(168,41,33,.06);color:#3a2f25;font-size:.9rem;line-height:1.6;text-align:left;";
+        const anchor = ovQuote;
+        anchor.parentNode.insertBefore(elAdv, anchor.nextSibling);
+      }
+      elAdv.textContent = advice;
+      elAdv.style.display = advice ? "block" : "none";
+    }
+
     function showSaveClearOverlay() {
       state.mode = "clear_overlay";
       setStoryUi(false);
       let rank = "精進";
-      if (state.player.hp >= 65 && state.player.perfects >= 5) rank = "止戈";
-      else if (state.player.hp >= 50 && state.player.perfects >= 3) rank = "宗師";
+      if (state.player.hp >= RANK_REQ.top.hp && state.player.perfects >= RANK_REQ.top.perfects) rank = "止戈";
+      else if (state.player.hp >= RANK_REQ.master.hp && state.player.perfects >= RANK_REQ.master.perfects) rank = "宗師";
       else if (state.player.hp >= 30) rank = "高手";
 
       if (typeof saveStageClear === "function") {
@@ -2240,6 +2276,7 @@
 
       overlayCard.className = "overlay-card";
       ovSeal.textContent = rank;
+      showRankAdvice(rankAdvice(rank));
       ovTitle.textContent = "崖邊止戈・心念初明";
       ovQuote.textContent = "「心念既轉，武道方明。走出苗寨，前路已明。」";
       ovStats.innerHTML =
@@ -2309,6 +2346,15 @@
       overlayCard.className = "overlay-card rumo";
       ovSeal.textContent = "入魔";
       ovTitle.textContent = "戾氣未止・武道歧路";
+      var rescueOnly = "此番未曾收勢救人——對手失足墜崖時，2.5 秒內同時按住右拳（I）與左腳（W）出手相救";
+      var otherAdvice = rankAdvice("精進");
+      if (otherAdvice) {
+        var lacking = [];
+        if (state.player.perfects < RANK_REQ.master.perfects) lacking.push("完美應對尚差 " + (RANK_REQ.master.perfects - state.player.perfects) + " 次");
+        if (state.player.hp < RANK_REQ.master.hp) lacking.push("氣血需再留 " + Math.ceil(RANK_REQ.master.hp - state.player.hp) + " 點（達 " + RANK_REQ.master.hp + " 點）");
+        rescueOnly += "；" + lacking.join("、") + "——依提示以同側擋（Q/I）、蹲（S/K）或躍（A/J）化解來招";
+      }
+      showRankAdvice("【農勁蓀點撥】欲登「宗師」之境：" + rescueOnly + "。");
       ovQuote.textContent = "「勝敵易，勝己難；拳鋒所向，可決生死，亦可護人一命。」";
       ovStats.innerHTML =
         "<span>分支結局：崖邊未出手</span>" +

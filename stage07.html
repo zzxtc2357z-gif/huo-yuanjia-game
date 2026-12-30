@@ -1653,20 +1653,54 @@
       setCoach("鐵釘前出手相救成功——以武會友，點到為止！");
     }
 
+    const RANK_REQ = {
+      top: { hp: 60, perfects: 4 },
+      master: { hp: 45, perfects: 3 }
+    };
+    // 結算「點撥」：告訴玩家離下一個評價差在哪裡
+    function rankAdvice(rank) {
+      if (rank === "以武會友") return "";
+      const req = rank === "宗師" ? RANK_REQ.top : RANK_REQ.master;
+      const target = rank === "宗師" ? "以武會友" : "宗師";
+      const tips = [];
+      const needP = req.perfects - state.player.perfects;
+      const needH = Math.ceil(req.hp - state.player.hp);
+      if (needP > 0) tips.push("完美閃避尚差 " + needP + " 次——大力士起手將至，遇泰山重擺拳按蹲（S/K），遇鎖喉擒拿按躍（A/J）");
+      if (needH > 0) tips.push("氣血需再留 " + needH + " 點（達 " + req.hp + " 點）——重拳與衝撞切莫硬擋，連點蹲（S/K）滾閃，待其露出破綻再反擊");
+      if (!tips.length) return "";
+      return "【農勁蓀點撥】欲登「" + target + "」之境：" + tips.join("；") + "。";
+    }
+
+    // 結算點撥顯示
+    function showRankAdvice(advice) {
+      let elAdv = document.getElementById("ovAdvice");
+      if (!elAdv) {
+        if (!advice) return;
+        elAdv = document.createElement("p");
+        elAdv.id = "ovAdvice";
+        elAdv.style.cssText = "margin:8px 0 0;padding:8px 12px;border-left:3px solid #a82921;background:rgba(168,41,33,.06);color:#3a2f25;font-size:.9rem;line-height:1.6;text-align:left;";
+        const anchor = ovQuote;
+        anchor.parentNode.insertBefore(elAdv, anchor.nextSibling);
+      }
+      elAdv.textContent = advice;
+      elAdv.style.display = advice ? "block" : "none";
+    }
+
     function showSaveClearOverlay() {
       state.mode = "clear_overlay";
       setStoryUi(false);
       updateQteButtonGlow();
       const p = state.player;
       let rank = "精進";
-      if (p.hp >= 60 && p.perfects >= 4) rank = "以武會友";
-      else if (p.hp >= 45 && p.perfects >= 3) rank = "宗師";
+      if (p.hp >= RANK_REQ.top.hp && p.perfects >= RANK_REQ.top.perfects) rank = "以武會友";
+      else if (p.hp >= RANK_REQ.master.hp && p.perfects >= RANK_REQ.master.perfects) rank = "宗師";
       else if (p.hp >= 25) rank = "高手";
 
       persistStage07Rank(rank);
 
       overlayCard.className = "overlay-card";
       ovSeal.textContent = rank;
+      showRankAdvice(rankAdvice(rank));
       ovTitle.textContent = "鐵釘前收手・以武會友";
       ovQuote.textContent = "「在擂台上以命相搏，是中國歷來的陋習。可我們有另一種傳統，叫以武會友。」";
       ovStats.textContent = "剩餘氣血：" + Math.round(p.hp) + " / 100　｜　完美閃避：" + p.perfects + "　｜　騰空掙脫：" + p.aerialEscapes;
@@ -1691,6 +1725,15 @@
       overlayCard.className = "overlay-card dim";
       ovSeal.textContent = "險勝";
       ovTitle.textContent = "贏了擂台・卻失了初衷";
+      var rescueOnly = "此番未及救人，評價止於「險勝」——大力士倒向鐵釘板時，2.5 秒內同時按住右拳（I）與左腳（W）出手相救";
+      var otherAdvice = rankAdvice("精進");
+      if (otherAdvice) {
+        var lacking = [];
+        if (state.player.perfects < RANK_REQ.master.perfects) lacking.push("完美閃避尚差 " + (RANK_REQ.master.perfects - state.player.perfects) + " 次");
+        if (state.player.hp < RANK_REQ.master.hp) lacking.push("氣血需再留 " + Math.ceil(RANK_REQ.master.hp - state.player.hp) + " 點（達 " + RANK_REQ.master.hp + " 點）");
+        rescueOnly += "；" + lacking.join("、") + "——重擺拳按蹲（S/K），鎖喉擒拿按躍（A/J），莫硬擋重招";
+      }
+      showRankAdvice("【農勁蓀點撥】欲登「宗師」之境：" + rescueOnly + "。");
       ovQuote.textContent = "未能及時拉住，大力士擦撞台邊鐵釘重傷退場，滿場喧囂驟靜。贏了擂台，卻失了「以武會友」的初衷。";
       ovStats.textContent = "剩餘氣血：" + Math.round(p.hp) + " / 100　｜　完美閃避：" + p.perfects + "　｜　印章上限：險勝";
       ovActions.innerHTML =
@@ -1703,6 +1746,7 @@
     }
 
     function showFailOverlay() {
+      showRankAdvice("");
       state.mode = "fail_overlay";
       setStoryUi(false);
       updateQteButtonGlow();

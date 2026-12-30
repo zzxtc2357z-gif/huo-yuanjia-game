@@ -1178,6 +1178,33 @@
       syncHud();
     }
 
+    const RANK_REQ = { top: { hp: 65, perfects: 2 } };
+    function rankAdvice(rank) {
+      if (rank !== "高手") return "";
+      const needP = RANK_REQ.top.perfects - state.perfects;
+      const needH = Math.ceil(RANK_REQ.top.hp - state.pHp);
+      const tips = [
+        "完美化勁尚差 " + needP + " 次——趙健虎爪將至，點同側拳（左Q、右I）化勁；見狂虎重拳則連點蹲（S/K）滾閃",
+        "或氣血再留 " + needH + " 點（達 " + RANK_REQ.top.hp + " 點）——遇低掃點躍（A/J）避開，莫以拳硬架重拳"
+      ];
+      return "【農勁蓀點撥】欲登「宗師」之境（二途成其一即可）：" + tips.join("；") + "。";
+    }
+
+    // 結算點撥顯示
+    function showRankAdvice(advice) {
+      let elAdv = document.getElementById("ovAdvice");
+      if (!elAdv) {
+        if (!advice) return;
+        elAdv = document.createElement("p");
+        elAdv.id = "ovAdvice";
+        elAdv.style.cssText = "margin:8px 0 0;padding:8px 12px;border-left:3px solid #a82921;background:rgba(168,41,33,.06);color:#3a2f25;font-size:.9rem;line-height:1.6;text-align:left;";
+        const anchor = ovDesc;
+        anchor.parentNode.insertBefore(elAdv, anchor.nextSibling);
+      }
+      elAdv.textContent = advice;
+      elAdv.style.display = advice ? "block" : "none";
+    }
+
     function finishMatch(victory, reason) {
       state.mode = victory ? "victory" : "defeat";
       state.atk = null;
@@ -1187,7 +1214,8 @@
       clearButtonHighlights();
 
       if (victory) {
-        const rank = (state.perfects >= 2 || state.pHp >= 65) ? "宗師" : "高手";
+        const rank = (state.perfects >= RANK_REQ.top.perfects || state.pHp >= RANK_REQ.top.hp) ? "宗師" : "高手";
+        showRankAdvice(rankAdvice(rank));
         if (window.HYJ && window.HYJ.saveStageClear) {
           window.HYJ.saveStageClear("02", rank);
         }
@@ -1207,6 +1235,7 @@
         setCoach("已擊敗趙健並寫入通關印記！", "good");
       } else {
         if (window.hyjAudio && window.hyjAudio.fail) window.hyjAudio.fail();
+        showRankAdvice("");
         ovTitle.textContent = "落敗・暫退高台";
         ovStamp.style.display = "none";
         ovDesc.textContent = reason + "。記住：虎爪看側點同側拳即刻格擋、重拳連點蹲滾閃、低掃跳起下劈！";

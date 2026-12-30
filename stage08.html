@@ -1289,12 +1289,47 @@
       } catch (e) {}
     })();
 
+    // 2026-12-30: thresholds loosened (was 連克三傑 血50%/完美5/繳械1)
+    const RANK_REQ = {
+      top: { hp: 45, perfects: 5 },
+      master: { hp: 35, perfects: 4 }
+    };
+    // 結算「點撥」：告訴玩家離下一個評價差在哪裡
+    function rankAdvice(rank) {
+      if (rank === "連克三傑") return "";
+      const req = rank === "宗師" ? RANK_REQ.top : RANK_REQ.master;
+      const target = rank === "宗師" ? "連克三傑" : "宗師";
+      const tips = [];
+      const needP = req.perfects - state.stats.perfects;
+      const needH = Math.ceil(req.hp - (state.player.hp / state.player.maxHp) * 100);
+      if (needP > 0) tips.push("完美化勁尚差 " + needP + " 次——對手將出招時按同側招式（左Q、右I）化勁，亦可連點蹲（S/K）滾閃");
+      if (needH > 0) tips.push("氣血需再留 " + needH + "%（達 " + req.hp + "%）——三場車輪之戰氣血不回，莫貪攻，化解來招再還擊");
+      if (rank === "宗師" && !(state.stats.disarms >= 1)) tips.push("繳械尚差 1 次——第三場見加西亞使出西洋劍高線直刺，按蹲（S/K）低身避過，1.3 秒內按Q或I（左劍／右劍）攻其胸口奪劍");
+      if (!tips.length) return "";
+      return "【農勁蓀點撥】欲登「" + target + "」之境：" + tips.join("；") + "。";
+    }
+
+    // 結算點撥顯示
+    function showRankAdvice(advice) {
+      let elAdv = document.getElementById("ovAdvice");
+      if (!elAdv) {
+        if (!advice) return;
+        elAdv = document.createElement("p");
+        elAdv.id = "ovAdvice";
+        elAdv.style.cssText = "margin:8px 0 0;padding:8px 12px;border-left:3px solid #a82921;background:rgba(168,41,33,.06);color:#3a2f25;font-size:.9rem;line-height:1.6;text-align:left;";
+        const anchor = ovQuote;
+        anchor.parentNode.insertBefore(elAdv, anchor.nextSibling);
+      }
+      elAdv.textContent = advice;
+      elAdv.style.display = advice ? "block" : "none";
+    }
+
     function computeRank() {
       const hpPct = (state.player.hp / state.player.maxHp) * 100;
       const p = state.stats.perfects;
       const d = state.stats.disarms;
-      if (hpPct >= 50 && p >= 5 && d >= 1) return "連克三傑";
-      if (hpPct >= 35 && p >= 4) return "宗師";
+      if (hpPct >= RANK_REQ.top.hp && p >= RANK_REQ.top.perfects && d >= 1) return "連克三傑";
+      if (hpPct >= RANK_REQ.master.hp && p >= RANK_REQ.master.perfects) return "宗師";
       if (hpPct >= 20) return "高手";
       if (hpPct >= 10) return "精進";
       return "險勝";
@@ -1549,6 +1584,7 @@
       storyControls.classList.add("hidden");
       const rank = computeRank();
       persistStage08Rank(rank);
+      showRankAdvice(rankAdvice(rank));
 
       overlayCard.className = "overlay-card";
       ovSeal.textContent = rank;
@@ -1568,6 +1604,7 @@
     }
 
     function showDefeat() {
+      showRankAdvice("");
       state.mode = "defeat";
       clearCueGlows();
       storyCaption.classList.add("hidden");
