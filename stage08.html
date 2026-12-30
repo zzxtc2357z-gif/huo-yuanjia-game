@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>08 四國車輪｜津門止戈</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="common.css" />
+  <style>
+    :root {
+      --paper: #f4efe4;
+      --paper-card: #faf6ec;
+      --ink: #1e1b18;
+      --ink-mid: #4e473f;
+      --ink-line: rgba(30, 27, 24, 0.24);
+      --red: #a82921;
+      --gold: #b8821d;
+      --jade: #1d5d3f;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .s8-shell {
+      height: 100dvh;
+      max-height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 6px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    /* Compact Top Bar */
+    .s8-topbar {
+      flex: 0 0 auto;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      background: rgba(250, 246, 236, 0.94);
+      border: 1px solid var(--ink-line);
+      border-radius: 6px;
+    }
+
+    .s8-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .s8-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .s8-sub {
+      font-size: 12px;
+      color: var(--ink-mid);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .s8-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .s8-mini-btn {
+      appearance: none;
+      border: 1px solid rgba(30, 27, 24, 0.3);
+      background: #fdfaf2;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .s8-mini-btn:hover { background: #f2ead8; }
+
+    .s8-mini-btn.accent {
+      background: var(--red);
+      color: #fff9f0;
+      border-color: var(--red);
+    }
+
+    .s8-mini-btn.locked {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    /* Main Arena */
+    .arena-wrap {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid rgba(30, 27, 24, 0.38);
+      background: #1a1511;
+      box-shadow: 0 6px 20px rgba(30, 24, 18, 0.16);
+    }
+
+    #stageCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      touch-action: none;
+    }
+
+    /* Embedded Translucent HUD */
+    .arena-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: minmax(105px, 1fr) minmax(210px, 1.4fr) minmax(105px, 1fr);
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px 9px;
+      background: linear-gradient(180deg, rgba(16, 12, 9, 0.84) 0%, rgba(16, 12, 9, 0.45) 75%, rgba(16, 12, 9, 0) 100%);
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .arena-hud.hidden { opacity: 0; }
+
+    .hud-fighter {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .hud-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      color: #f9f2e4;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    .hud-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-hp-num {
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: #f5dfaf;
+      flex-shrink: 0;
+    }
+
+    .hp-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 236, 198, 0.38);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      transition: width 0.14s ease-out;
+    }
+
+    .hp-fill.player {
+      background: linear-gradient(90deg, #2d8a5b 0%, #5cc086 100%);
+    }
+
+    .hp-fill.player.low {
+      background: linear-gradient(90deg, #9d231b 0%, #e04f3e 100%);
+    }
+
+    .hp-fill.enemy {
+      background: linear-gradient(90deg, #b86a1f 0%, #e0a143 100%);
+    }
+
+    .hp-fill.enemy.r2 {
+      background: linear-gradient(90deg, #8b471e 0%, #d88d3a 100%);
+    }
+
+    .hp-fill.enemy.r3 {
+      background: linear-gradient(90deg, #8f1d18 0%, #df4938 100%);
+    }
+
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .hud-center-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .phase-pill {
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: rgba(28, 22, 17, 0.86);
+      border: 1px solid rgba(242, 206, 138, 0.58);
+      color: #f7e6c4;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .noheal-pill {
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(140, 26, 20, 0.88);
+      border: 1px solid rgba(255, 204, 140, 0.55);
+      color: #fff2db;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .judge-seal {
+      padding: 1px 6px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 226, 176, 0.45);
+      background: rgba(40, 32, 24, 0.8);
+      color: #f6e7c8;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .judge-seal.good {
+      background: rgba(29, 93, 63, 0.92);
+      border-color: #8ee5b6;
+      color: #f0fff6;
+    }
+
+    .judge-seal.warn {
+      background: rgba(168, 41, 33, 0.94);
+      border-color: #ffc58f;
+      color: #fff5ea;
+    }
+
+    .judge-seal.gold {
+      background: rgba(154, 102, 18, 0.95);
+      border-color: #ffe394;
+      color: #fffdf5;
+    }
+
+    .hud-meta {
+      display: flex;
+      gap: 10px;
+      font-size: 10.5px;
+      color: rgba(245, 236, 218, 0.88);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
+      white-space: nowrap;
+    }
+
+    /* Story Caption & Controls */
+    .story-caption {
+      position: absolute;
+      left: 50%;
+      bottom: 52px;
+      transform: translateX(-50%);
+      width: min(86%, 720px);
+      z-index: 8;
+      padding: 12px 18px;
+      background: rgba(18, 14, 11, 0.86);
+      border: 1px solid rgba(236, 206, 152, 0.5);
+      border-radius: 6px;
+      color: #faf4e6;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.25s;
+    }
+
+    .story-caption.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .story-speaker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #f0c97a;
+      margin-bottom: 5px;
+    }
+
+    .story-text {
+      font-size: 16px;
+      line-height: 1.65;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fffaf0;
+    }
+
+    .story-controls {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      z-index: 9;
+      display: flex;
+      gap: 8px;
+    }
+
+    .story-controls.hidden { display: none; }
+
+    .story-btn {
+      appearance: none;
+      border: 1px solid rgba(242, 212, 160, 0.65);
+      background: rgba(24, 19, 15, 0.88);
+      color: #faf3e4;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .story-btn.primary {
+      background: var(--red);
+      border-color: #f2c078;
+      color: #fffaf0;
+    }
+
+    .story-btn:hover { filter: brightness(1.08); }
+
+    /* Result / Fail Overlay */
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(14, 11, 8, 0.74);
+      backdrop-filter: blur(2px);
+    }
+
+    .stage-overlay.show { display: flex; }
+
+    .overlay-card {
+      width: min(92%, 480px);
+      background: var(--paper-card);
+      color: var(--ink);
+      border: 2px solid rgba(168, 41, 33, 0.74);
+      border-radius: 8px;
+      padding: 16px 20px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .overlay-card.dim {
+      background: #1e1a17;
+      color: #f3ece0;
+      border-color: rgba(196, 138, 66, 0.55);
+    }
+
+    .seal-badge {
+      display: inline-block;
+      padding: 3px 13px;
+      border: 2px solid var(--red);
+      color: var(--red);
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      border-radius: 4px;
+      background: rgba(168, 41, 33, 0.08);
+      margin-bottom: 8px;
+    }
+
+    .overlay-card.dim .seal-badge {
+      border-color: #d6984a;
+      color: #f2c47d;
+      background: rgba(214, 152, 74, 0.12);
+    }
+
+    .overlay-title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .overlay-quote {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-mid);
+      margin-bottom: 10px;
+    }
+
+    .overlay-card.dim .overlay-quote { color: #dfd4c2; }
+
+    .overlay-stats {
+      font-size: 12px;
+      color: var(--ink-mid);
+      padding: 6px 10px;
+      background: rgba(30, 27, 24, 0.06);
+      border-radius: 5px;
+      margin-bottom: 12px;
+    }
+
+    .overlay-card.dim .overlay-stats {
+      background: rgba(255, 255, 255, 0.07);
+      color: #d4c8b4;
+    }
+
+    .overlay-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ov-btn {
+      appearance: none;
+      border: 1px solid rgba(30, 27, 24, 0.35);
+      background: #fdfbf5;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .ov-btn.primary {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fffaf0;
+    }
+
+    .ov-btn:hover { filter: brightness(1.06); }
+
+    /* Coach Strip */
+    .coach-strip {
+      flex: 0 0 auto;
+      min-height: 24px;
+      padding: 3px 10px;
+      background: rgba(250, 246, 236, 0.94);
+      border: 1px solid var(--ink-line);
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .coach-strip.alert {
+      background: #fbeae7;
+      border-color: rgba(168, 41, 33, 0.55);
+      color: #8f1d16;
+    }
+
+    .coach-strip.gold {
+      background: #fbf2db;
+      border-color: rgba(184, 130, 29, 0.65);
+      color: #7c4f08;
+    }
+
+    /* Symmetric 4+4 Controls */
+    .ctl-panels {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ctl-side {
+      background: rgba(250, 246, 236, 0.94);
+      border: 1px solid var(--ink-line);
+      border-radius: 7px;
+      padding: 6px 8px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ctl-side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-mid);
+      letter-spacing: 0.06em;
+    }
+
+    .ctl-grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-ctl {
+      position: relative;
+      overflow: hidden;
+      appearance: none;
+      border: 1.5px solid rgba(30, 27, 24, 0.34);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #fffdf8 0%, #efe6d4 100%);
+      color: var(--ink);
+      font-family: inherit;
+      padding: 8px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.06s, border-color 0.12s, box-shadow 0.12s;
+    }
+
+    .btn-ctl.atk {
+      border-color: rgba(168, 41, 33, 0.45);
+      background: linear-gradient(180deg, #fffaf6 0%, #f5e5da 100%);
+    }
+
+    .btn-ctl.move {
+      border-color: rgba(29, 93, 63, 0.38);
+      background: linear-gradient(180deg, #fbfdf9 0%, #e4eee6 100%);
+    }
+
+    .btn-ctl.pressed, .btn-ctl:active {
+      transform: translateY(1px) scale(0.985);
+      filter: brightness(0.95);
+    }
+
+    .btn-ctl.cue-glow {
+      border-color: #d97a16 !important;
+      box-shadow: 0 0 0 2px rgba(240, 174, 48, 0.55), inset 0 0 12px rgba(255, 200, 74, 0.28);
+      animation: cuePulse 0.65s infinite alternate;
+    }
+
+    @keyframes cuePulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.025); }
+    }
+
+    .btn-ctl .b-main {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .btn-ctl .b-name {
+      font-size: 14.5px;
+      font-weight: 900;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .btn-ctl .b-hint {
+      font-size: 10px;
+      color: var(--ink-mid);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .btn-ctl .b-key {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 3px;
+      background: rgba(30, 27, 24, 0.1);
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .charge-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #d89b28, #c4291d);
+      pointer-events: none;
+    }
+
+    @media (max-width: 680px) {
+      .s8-shell { padding: 4px 6px 6px; gap: 4px; }
+      .s8-topbar { padding: 4px 6px; min-height: 32px; gap: 4px; }
+      .s8-title { font-size: 13.5px; }
+      .s8-sub { display: none; }
+      .s8-mini-btn { font-size: 11px; padding: 3px 6px; }
+      .arena-hud {
+        grid-template-columns: minmax(72px, 1fr) minmax(156px, 1.55fr) minmax(72px, 1fr);
+        gap: 5px;
+        padding: 5px 6px 6px;
+      }
+      .hud-label-row { font-size: 10.5px; gap: 3px; }
+      .hud-hp-num { font-size: 10px; }
+      .hud-center-top { gap: 3px; }
+      .phase-pill { font-size: 9.5px; padding: 1px 5px; letter-spacing: 0.01em; }
+      .noheal-pill { display: none; }
+      .judge-seal { font-size: 9px; padding: 1px 4px; }
+      .hud-meta { font-size: 9px; gap: 5px; }
+      .coach-strip { font-size: 11px; min-height: 22px; padding: 2px 6px; }
+      .ctl-panels { gap: 5px; }
+      .ctl-side { padding: 4px 5px 5px; gap: 4px; }
+      .ctl-side-head { font-size: 10px; }
+      .ctl-grid-2x2 { gap: 4px; }
+      .btn-ctl { padding: 7px 6px; }
+      .btn-ctl .b-name { font-size: 13px; }
+      .btn-ctl .b-hint { font-size: 9px; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      .btn-ctl .b-key { font-size: 10px; padding: 1px 4px; }
+      .btn-ctl .b-main { overflow: hidden; }
+      .story-caption { bottom: 48px; padding: 9px 12px; width: 92%; }
+      .story-text { font-size: 13.5px; }
+      .story-btn { font-size: 11.5px; padding: 5px 10px; }
+    }
+
+    @media (max-width: 520px) {
+      .btn-ctl .b-key { display: none; }
+      .btn-ctl { justify-content: center; text-align: center; padding: 8px 5px; }
+      .btn-ctl .b-main { align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="s8-shell">
+    <!-- Compact Top Bar -->
+    <header class="s8-topbar">
+      <div class="s8-title-wrap">
+        <h1 class="s8-title">08 四國車輪</h1>
+        <span class="s8-sub">列強密謀 → 連戰三傑（0 回血）→ 繳械奪劍</span>
+      </div>
+      <div class="s8-top-actions">
+        <a class="s8-mini-btn" href="index.html">回首頁</a>
+        <button class="s8-mini-btn" id="btnBgm" type="button">音樂：關</button>
+        <button class="s8-mini-btn" id="btnSfx" type="button">音效：開</button>
+        <button class="s8-mini-btn" id="btnRetryTop" type="button">重試</button>
+        <a class="s8-mini-btn accent locked" id="btnNextTop" href="stage09.html">下一關</a>
+      </div>
+    </header>
+
+    <!-- Main Arena -->
+    <main class="arena-wrap" id="arenaWrap">
+      <!-- Embedded Translucent HUD -->
+      <div class="arena-hud hidden" id="arenaHud">
+        <!-- Left: Player HP (persists across all 3 rounds with 0 HP recovery!) -->
+        <div class="hud-fighter">
+          <div class="hud-label-row">
+            <span class="hud-name">霍元甲</span>
+            <span class="hud-hp-num" id="pHpNum">100</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-fill player" id="pHpFill"></div>
+          </div>
+        </div>
+
+        <!-- Center: Round Pill + 0-Heal Badge + Seal -->
+        <div class="hud-center">
+          <div class="hud-center-top">
+            <span class="phase-pill" id="phasePill">第一戰／三：英國拳王</span>
+            <span class="noheal-pill">連戰 0 回血</span>
+            <span class="judge-seal" id="judgeSeal">整袖</span>
+          </div>
+          <div class="hud-meta">
+            <span id="perfectCountEl">完美化勁：0</span>
+            <span id="disarmCountEl">繳械奪劍：0</span>
+          </div>
+        </div>
+
+        <!-- Right: Current Opponent HP -->
+        <div class="hud-fighter">
+          <div class="hud-label-row">
+            <span class="hud-name" id="eNameLabel">彼得・史密斯</span>
+            <span class="hud-hp-num" id="eHpNum">90</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-fill enemy" id="eHpFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="stageCanvas" width="960" height="540"></canvas>
+
+      <!-- Story Caption -->
+      <div class="story-caption hidden" id="storyCaption">
+        <div class="story-speaker" id="storySpeaker">洋商總會・暗中密謀</div>
+        <div class="story-text" id="storyText"></div>
+      </div>
+
+      <!-- Story Action Buttons -->
+      <div class="story-controls hidden" id="storyControls">
+        <button class="story-btn primary" id="btnStoryNext" type="button">下一幕</button>
+        <button class="story-btn" id="btnStorySkip" type="button">略過前導</button>
+      </div>
+
+      <!-- Result / Fail Overlay -->
+      <div class="stage-overlay" id="stageOverlay">
+        <div class="overlay-card" id="overlayCard">
+          <div class="seal-badge" id="ovSeal">連克三傑</div>
+          <h2 class="overlay-title" id="ovTitle">連戰三國・力克群雄</h2>
+          <div class="overlay-quote" id="ovQuote"></div>
+          <div class="overlay-stats" id="ovStats"></div>
+          <div class="overlay-actions" id="ovActions"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Coach Strip -->
+    <div class="coach-strip" id="coachStrip">前導劇情：上海洋商總會暗中設下「車輪大戰」……</div>
+
+    <!-- Symmetric Left-4 / Right-4 Controls -->
+    <section class="ctl-panels" id="ctlPanels" aria-label="戰鬥操作面板">
+      <!-- Left Side -->
+      <div class="ctl-side">
+        <div class="ctl-side-head">
+          <span>左側架勢</span>
+          <span id="leftHeadHint">拳法格擋／閃避</span>
+        </div>
+        <div class="ctl-grid-2x2">
+          <button class="btn-ctl atk" id="btnLeftPunch" data-act="leftPunch" type="button">
+            <div class="b-main">
+              <span class="b-name" id="lblLeftPunch">左拳</span>
+              <span class="b-hint" id="hintLeftPunch">格擋／長按重擊</span>
+            </div>
+            <span class="b-key">Q</span>
+            <span class="charge-bar" id="chgLeftPunch"></span>
+          </button>
+          <button class="btn-ctl atk" id="btnLeftKick" data-act="leftKick" type="button">
+            <div class="b-main">
+              <span class="b-name" id="lblLeftKick">左腳</span>
+              <span class="b-hint" id="hintLeftKick">連段反擊腿</span>
+            </div>
+            <span class="b-key">W</span>
+            <span class="charge-bar" id="chgLeftKick"></span>
+          </button>
+          <button class="btn-ctl move" id="btnLeftJump" data-act="leftJump" type="button">
+            <div class="b-main">
+              <span class="b-name">左躍</span>
+              <span class="b-hint" id="hintLeftJump">躍避下盤橫掃</span>
+            </div>
+            <span class="b-key">A</span>
+          </button>
+          <button class="btn-ctl move" id="btnLeftDuck" data-act="leftDuck" type="button">
+            <div class="b-main">
+              <span class="b-name">左蹲</span>
+              <span class="b-hint" id="hintLeftDuck">低蹲避重擊／連滾</span>
+            </div>
+            <span class="b-key">S</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Side -->
+      <div class="ctl-side">
+        <div class="ctl-side-head">
+          <span>右側架勢</span>
+          <span id="rightHeadHint">拳法格擋／閃避</span>
+        </div>
+        <div class="ctl-grid-2x2">
+          <button class="btn-ctl atk" id="btnRightPunch" data-act="rightPunch" type="button">
+            <div class="b-main">
+              <span class="b-name" id="lblRightPunch">右拳</span>
+              <span class="b-hint" id="hintRightPunch">格擋／長按重擊</span>
+            </div>
+            <span class="b-key">I</span>
+            <span class="charge-bar" id="chgRightPunch"></span>
+          </button>
+          <button class="btn-ctl atk" id="btnRightKick" data-act="rightKick" type="button">
+            <div class="b-main">
+              <span class="b-name" id="lblRightKick">右腳</span>
+              <span class="b-hint" id="hintRightKick">連段反擊腿</span>
+            </div>
+            <span class="b-key">O</span>
+            <span class="charge-bar" id="chgRightKick"></span>
+          </button>
+          <button class="btn-ctl move" id="btnRightJump" data-act="rightJump" type="button">
+            <div class="b-main">
+              <span class="b-name">右躍</span>
+              <span class="b-hint" id="hintRightJump">躍避下盤橫掃</span>
+            </div>
+            <span class="b-key">J</span>
+          </button>
+          <button class="btn-ctl move" id="btnRightDuck" data-act="rightDuck" type="button">
+            <div class="b-main">
+              <span class="b-name">右蹲</span>
+              <span class="b-hint" id="hintRightDuck">低蹲避重擊／連滾</span>
+            </div>
+            <span class="b-key">K</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    /* =====================================================================
+       ASSET MANIFEST (Stage 08 + Reusable Long-Sleeved FP Hands)
+    ===================================================================== */
+    const ASSET_PATHS = {
+      // Reusable neat long-sleeved first-person hands (Stage 07+)
+      fp_fist: "assets/common/fp_fist_sleeved.webp",
+      fp_guard: "assets/common/fp_guard_sleeved.webp",
+      fp_cuff: "assets/common/fp_cuff_adjust.webp",
+      fp_kick: "assets/common/fp_kick.webp",
+      // Stage 08 scenes & FP weapons
+      bg_arena: "assets/stage08/bg_grand_arena.webp",
+      scene_conspiracy: "assets/stage08/scene_conspiracy.webp",
+      fp_spear: "assets/stage08/fp_spear_sleeved.webp",
+      fp_sword: "assets/stage08/fp_sword_sleeved.webp",
+      // Round 1: British Boxer
+      boxer_idle: "assets/stage08/boxer_idle.webp",
+      boxer_jab: "assets/stage08/boxer_jab.webp",
+      boxer_hook: "assets/stage08/boxer_hook.webp",
+      boxer_hit: "assets/stage08/boxer_hit.webp",
+      // Round 2: Belgian Lancer
+      lancer_idle: "assets/stage08/lancer_idle.webp",
+      lancer_thrust: "assets/stage08/lancer_thrust.webp",
+      lancer_sweep: "assets/stage08/lancer_sweep.webp",
+      lancer_hit: "assets/stage08/lancer_hit.webp",
+      // Round 3: Spanish Fencer
+      fencer_idle: "assets/stage08/fencer_idle.webp",
+      fencer_thrust: "assets/stage08/fencer_thrust.webp",
+      fencer_slash: "assets/stage08/fencer_slash.webp",
+      fencer_disarmed: "assets/stage08/fencer_disarmed.webp"
+    };
+
+    const imgs = {};
+    Object.keys(ASSET_PATHS).forEach(function (k) {
+      const im = new Image();
+      im.src = ASSET_PATHS[k];
+      imgs[k] = im;
+    });
+
+    function imgReady(im) {
+      return im && im.complete && im.naturalWidth > 0;
+    }
+
+    /* =====================================================================
+       DOM REFERENCES
+    ===================================================================== */
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const arenaHud = document.getElementById("arenaHud");
+    const pHpNum = document.getElementById("pHpNum");
+    const pHpFill = document.getElementById("pHpFill");
+    const eNameLabel = document.getElementById("eNameLabel");
+    const eHpNum = document.getElementById("eHpNum");
+    const eHpFill = document.getElementById("eHpFill");
+    const phasePill = document.getElementById("phasePill");
+    const judgeSeal = document.getElementById("judgeSeal");
+    const perfectCountEl = document.getElementById("perfectCountEl");
+    const disarmCountEl = document.getElementById("disarmCountEl");
+    const coachStrip = document.getElementById("coachStrip");
+
+    const storyCaption = document.getElementById("storyCaption");
+    const storySpeaker = document.getElementById("storySpeaker");
+    const storyText = document.getElementById("storyText");
+    const storyControls = document.getElementById("storyControls");
+    const btnStoryNext = document.getElementById("btnStoryNext");
+    const btnStorySkip = document.getElementById("btnStorySkip");
+
+    const stageOverlay = document.getElementById("stageOverlay");
+    const overlayCard = document.getElementById("overlayCard");
+    const ovSeal = document.getElementById("ovSeal");
+    const ovTitle = document.getElementById("ovTitle");
+    const ovQuote = document.getElementById("ovQuote");
+    const ovStats = document.getElementById("ovStats");
+    const ovActions = document.getElementById("ovActions");
+
+    const btnBgm = document.getElementById("btnBgm");
+    const btnSfx = document.getElementById("btnSfx");
+    const btnRetryTop = document.getElementById("btnRetryTop");
+    const btnNextTop = document.getElementById("btnNextTop");
+
+    const lblLeftPunch = document.getElementById("lblLeftPunch");
+    const lblRightPunch = document.getElementById("lblRightPunch");
+    const hintLeftPunch = document.getElementById("hintLeftPunch");
+    const hintRightPunch = document.getElementById("hintRightPunch");
+    const hintLeftJump = document.getElementById("hintLeftJump");
+    const hintRightJump = document.getElementById("hintRightJump");
+    const hintLeftDuck = document.getElementById("hintLeftDuck");
+    const hintRightDuck = document.getElementById("hintRightDuck");
+    const leftHeadHint = document.getElementById("leftHeadHint");
+    const rightHeadHint = document.getElementById("rightHeadHint");
+
+    const ctlBtns = {
+      leftPunch: document.getElementById("btnLeftPunch"),
+      leftKick: document.getElementById("btnLeftKick"),
+      leftJump: document.getElementById("btnLeftJump"),
+      leftDuck: document.getElementById("btnLeftDuck"),
+      rightPunch: document.getElementById("btnRightPunch"),
+      rightKick: document.getElementById("btnRightKick"),
+      rightJump: document.getElementById("btnRightJump"),
+      rightDuck: document.getElementById("btnRightDuck")
+    };
+
+    const chargeBars = {
+      leftPunch: document.getElementById("chgLeftPunch"),
+      leftKick: document.getElementById("chgLeftKick"),
+      rightPunch: document.getElementById("chgRightPunch"),
+      rightKick: document.getElementById("chgRightKick")
+    };
+
+    /* =====================================================================
+       AUDIO ENGINE & ZERO-404 RESERVED BGM SLOT
+       Reserved BGM file slot: assets/audio/bgm_stage08.mp3
+       Never auto-probed on page load so missing audio file causes ZERO 404s.
+    ===================================================================== */
+    const s8Audio = {
+      bgmOn: false,
+      bgmSlotUrl: "assets/audio/bgm_stage08.mp3",
+      bgmTimer: null,
+      bgmStep: 0,
+      sfxOn: (typeof hyjAudio !== "undefined") ? !!hyjAudio.sfxOn : true,
+      ctx: null,
+
+      ensureCtx: function () {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().catch(function () {});
+        }
+        return this.ctx;
+      },
+
+      tone: function (freq, dur, type, vol, slideTo) {
+        if (!this.sfxOn) return;
+        const c = this.ensureCtx();
+        if (!c) return;
+        const t = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type || "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol || 0.14, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      },
+
+      playWhoosh: function () {
+        this.tone(360, 0.11, "sine", 0.09, 130);
+      },
+
+      playHit: function (heavy) {
+        this.tone(heavy ? 125 : 170, heavy ? 0.2 : 0.12, "triangle", heavy ? 0.22 : 0.15, 48);
+      },
+
+      playParry: function (metallic) {
+        if (metallic) {
+          this.tone(1180, 0.18, "triangle", 0.17, 1650);
+          this.tone(740, 0.15, "sine", 0.11, 520);
+        } else {
+          this.tone(520, 0.14, "triangle", 0.15, 860);
+        }
+      },
+
+      playDisarm: function () {
+        this.tone(1420, 0.28, "triangle", 0.2, 2240);
+        this.tone(420, 0.25, "sawtooth", 0.12, 140);
+      },
+
+      playHurt: function () {
+        this.tone(115, 0.22, "sawtooth", 0.16, 46);
+      },
+
+      playDrum: function () {
+        this.tone(92, 0.24, "triangle", 0.2, 42);
+      },
+
+      startSynthBgm: function () {
+        this.stopBgm();
+        const notes = [220, 261.6, 293.7, 329.6, 392, 329.6, 293.7, 261.6];
+        this.bgmStep = 0;
+        const self = this;
+        this.bgmTimer = setInterval(function () {
+          if (!self.bgmOn) return;
+          const c = self.ensureCtx();
+          if (!c) return;
+          const n = notes[self.bgmStep % notes.length];
+          const t = c.currentTime;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(n, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.045, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.4);
+          if (self.bgmStep % 4 === 0) {
+            const d = c.createOscillator();
+            const dg = c.createGain();
+            d.type = "sine";
+            d.frequency.setValueAtTime(98, t);
+            d.frequency.exponentialRampToValueAtTime(44, t + 0.22);
+            dg.gain.setValueAtTime(0.07, t);
+            dg.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+            d.connect(dg);
+            dg.connect(c.destination);
+            d.start(t);
+            d.stop(t + 0.26);
+          }
+          self.bgmStep++;
+        }, 420);
+      },
+
+      stopBgm: function () {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      },
+
+      toggleBgm: function () {
+        this.bgmOn = !this.bgmOn;
+        if (this.bgmOn) this.startSynthBgm();
+        else this.stopBgm();
+        btnBgm.textContent = "音樂：" + (this.bgmOn ? "開" : "關");
+      },
+
+      toggleSfx: function () {
+        this.sfxOn = !this.sfxOn;
+        btnSfx.textContent = "音效：" + (this.sfxOn ? "開" : "關");
+      }
+    };
+
+    btnSfx.textContent = "音效：" + (s8Audio.sfxOn ? "開" : "關");
+    btnBgm.addEventListener("click", function () { s8Audio.toggleBgm(); });
+    btnSfx.addEventListener("click", function () { s8Audio.toggleSfx(); });
+
+    /* =====================================================================
+       ROUND DEFINITIONS (3 CONSECUTIVE ROUNDS — STRICTLY 0 HP RECOVERY!)
+    ===================================================================== */
+    const ROUNDS = [
+      {
+        index: 0,
+        code: "R1",
+        pill: "第一戰／三：英國拳王",
+        name: "彼得・史密斯",
+        shortName: "英國拳王",
+        maxHp: 90,
+        weaponMode: "fist",
+        leftLbl: "左拳",
+        rightLbl: "右拳",
+        leftHint: "格擋／長按重拳",
+        rightHint: "格擋／長按重拳",
+        headHint: "拳法格擋／閃避",
+        jumpHint: "騰空退步",
+        duckHint: "低蹲避鉤拳／連滾",
+        hpClass: "",
+        coachIntro: "第一戰・英國拳王：左右刺拳看準同側【左拳/右拳】零延遲化勁，重擺鉤拳用【蹲】閃避反打！",
+        koTransitionText: "英國拳王敗退！霍元甲不下擂台，接過紅纓長槍迎戰比利時長矛手！"
+      },
+      {
+        index: 1,
+        code: "R2",
+        pill: "第二戰／三：比利時長槍",
+        name: "漢士・荷索",
+        shortName: "比利時長槍",
+        maxHp: 95,
+        weaponMode: "spear",
+        leftLbl: "左槍",
+        rightLbl: "右槍",
+        leftHint: "格槍／長按重刺",
+        rightHint: "格槍／長按重刺",
+        headHint: "紅纓長槍／騰空壓槍",
+        jumpHint: "躍避下盤橫掃",
+        duckHint: "連點滾閃破重刺",
+        hpClass: "r2",
+        coachIntro: "第二戰・比利時長槍（0 回血）：直刺以同側【左槍/右槍】格槍，下盤橫掃按【躍】再出槍「凌空壓槍」！",
+        koTransitionText: "比利時長矛手敗退！霍元甲順手換持中國長劍，迎戰最後強敵——西班牙劍術冠軍！"
+      },
+      {
+        index: 2,
+        code: "R3",
+        pill: "第三戰／三：西班牙劍聖",
+        name: "安東尼・加西亞",
+        shortName: "西班牙劍聖",
+        maxHp: 105,
+        weaponMode: "sword",
+        leftLbl: "左劍",
+        rightLbl: "右劍",
+        leftHint: "格劍／低蹲繳械",
+        rightHint: "格劍／低蹲繳械",
+        headHint: "中國長劍／低蹲奪劍",
+        jumpHint: "輕身躍避",
+        duckHint: "低蹲避高刺→奪劍",
+        hpClass: "r3",
+        coachIntro: "第三戰・西班牙劍聖（0 回血）：斜斬以【左劍/右劍】格劍；遇「高線直刺」按【蹲】低身避開，再按【劍】繳械奪劍！",
+        koTransitionText: ""
+      }
+    ];
+
+    /* =====================================================================
+       PROLOGUE BEATS (Strictly Western Chamber Conspiracy — ZERO Tanaka!)
+    ===================================================================== */
+    const PROLOGUE_BEATS = [
+      {
+        bg: "scene_conspiracy",
+        speaker: "洋商總會・暗中密謀",
+        text: "上海洋商總會暗中密謀：唯有擺下「車輪大戰」，令各國頂尖高手輪番上陣，方能以體力拖垮並擊潰霍元甲。",
+        dur: 3.4
+      },
+      {
+        bg: "bg_arena",
+        speaker: "上海大擂台・孤身迎戰",
+        text: "霍元甲孤身登台，直言不須歇息、連戰三國高手——首戰，英國重量級拳王 彼得・史密斯！",
+        dur: 3.3
+      }
+    ];
+
+    /* =====================================================================
+       GAME STATE
+    ===================================================================== */
+    const state = {
+      mode: "prologue", // prologue | countdown | fight | transition | victory | defeat
+      prologueIdx: 0,
+      prologueTimer: 0,
+      countdownTimer: 0,
+      countdownDur: 2.2,
+      countdownEndLabel: "連戰開始！",
+      transitionTimer: 0,
+      transitionText: "",
+      roundIdx: 0,
+
+      player: {
+        hp: 100,
+        maxHp: 100,
+        pose: "idle", // idle | leftPunch | rightPunch | leftGuard | rightGuard | leftKick | rightKick | jump | duck | roll | aerialCounter
+        poseTimer: 0,
+        attackCooldown: 0,
+        guardSide: null,
+        guardWindow: 0,
+        duckTimer: 0,
+        jumpTimer: 0,
+        rollTimer: 0,
+        rollCooldown: 0,
+        lastDuckTap: 0,
+        cuffTimer: 0,
+        cuffDur: 1.05,
+        idleCalmTimer: 0,
+        invulnTimer: 0,
+        camDip: 0,
+        camDipTarget: 0
+      },
+
+      enemy: {
+        hp: 90,
+        maxHp: 90,
+        pose: "idle",
+        poseTimer: 0,
+        side: "right", // left | right | center
+        attack: null, // active attack object
+        nextAttackIn: 1.15,
+        stunTimer: 0,
+        disarmedTimer: 0,
+        disarmWindow: 0, // 1.3s golden counter window after crouching under high rapier thrust!
+        hurtFlash: 0,
+        comboStep: 0
+      },
+
+      stats: {
+        perfects: 0,
+        disarms: 0,
+        aerialSpears: 0,
+        hitsTaken: 0,
+        maxCombo: 0,
+        combo: 0
+      },
+
+      // Visual FX
+      shake: 0,
+      flashAlpha: 0,
+      flashColor: "#ffffff",
+      slashFx: [], // { type, side, life, maxLife, color }
+      sparks: [],  // { x, y, vx, vy, life, maxLife, color, size }
+      popups: [],  // { text, x, y, vy, life, maxLife, color, big }
+      flyingRapier: null // { x, y, vx, vy, rot, vrot, life }
+    };
+
+    const held = {
+      leftPunch: 0,
+      leftKick: 0,
+      rightPunch: 0,
+      rightKick: 0,
+      leftDuck: false,
+      rightDuck: false
+    };
+
+    /* =====================================================================
+       PROGRESS & 5-TIER RANK PERSISTENCE
+    ===================================================================== */
+    const S8_RANK_ORDER = {
+      "險勝": 1,
+      "精進": 2,
+      "高手": 3,
+      "宗師": 4,
+      "連克三傑": 5
+    };
+
+    function persistStage08Rank(rank) {
+      if (typeof saveStageClear === "function") {
+        saveStageClear("08", rank);
+      }
+      try {
+        const raw = localStorage.getItem("hyj_progress_v1");
+        const data = raw ? JSON.parse(raw) : {};
+        const prev = data["08"];
+        const prevScore = S8_RANK_ORDER[prev] || 0;
+        const nextScore = S8_RANK_ORDER[rank] || 2;
+        if (!prev || nextScore >= prevScore) {
+          data["08"] = rank;
+          localStorage.setItem("hyj_progress_v1", JSON.stringify(data));
+        }
+      } catch (e) {}
+      btnNextTop.classList.remove("locked");
+    }
+
+    (function checkInitialUnlock() {
+      try {
+        const raw = localStorage.getItem("hyj_progress_v1");
+        const data = raw ? JSON.parse(raw) : {};
+        if (data["08"]) btnNextTop.classList.remove("locked");
+      } catch (e) {}
+    })();
+
+    function computeRank() {
+      const hpPct = (state.player.hp / state.player.maxHp) * 100;
+      const p = state.stats.perfects;
+      const d = state.stats.disarms;
+      if (hpPct >= 50 && p >= 5 && d >= 1) return "連克三傑";
+      if (hpPct >= 35 && p >= 4) return "宗師";
+      if (hpPct >= 20) return "高手";
+      if (hpPct >= 10) return "精進";
+      return "險勝";
+    }
+
+    /* =====================================================================
+       UI & HUD HELPERS
+    ===================================================================== */
+    function setCoach(msg, tone) {
+      coachStrip.textContent = msg;
+      coachStrip.className = "coach-strip" + (tone ? " " + tone : "");
+    }
+
+    function setSeal(text, cls) {
+      judgeSeal.textContent = text;
+      judgeSeal.className = "judge-seal" + (cls ? " " + cls : "");
+    }
+
+    function clearCueGlows() {
+      Object.keys(ctlBtns).forEach(function (k) {
+        ctlBtns[k].classList.remove("cue-glow");
+      });
+    }
+
+    function applyRoundUI(rIdx) {
+      const r = ROUNDS[rIdx];
+      phasePill.textContent = r.pill;
+      eNameLabel.textContent = r.name;
+      eHpFill.className = "hp-fill enemy" + (r.hpClass ? " " + r.hpClass : "");
+
+      lblLeftPunch.textContent = r.leftLbl;
+      lblRightPunch.textContent = r.rightLbl;
+      hintLeftPunch.textContent = r.leftHint;
+      hintRightPunch.textContent = r.rightHint;
+      leftHeadHint.textContent = r.headHint;
+      rightHeadHint.textContent = r.headHint;
+      hintLeftJump.textContent = r.jumpHint;
+      hintRightJump.textContent = r.jumpHint;
+      hintLeftDuck.textContent = r.duckHint;
+      hintRightDuck.textContent = r.duckHint;
+
+      updateHud();
+    }
+
+    function updateHud() {
+      const php = Math.max(0, Math.round(state.player.hp));
+      const ehp = Math.max(0, Math.round(state.enemy.hp));
+      pHpNum.textContent = php;
+      pHpFill.style.width = Math.max(0, Math.min(100, (php / state.player.maxHp) * 100)) + "%";
+      pHpFill.classList.toggle("low", php <= 30);
+
+      eHpNum.textContent = ehp;
+      eHpFill.style.width = Math.max(0, Math.min(100, (ehp / state.enemy.maxHp) * 100)) + "%";
+
+      perfectCountEl.textContent = "完美化勁：" + state.stats.perfects;
+      disarmCountEl.textContent = "繳械奪劍：" + state.stats.disarms;
+    }
+
+    /* =====================================================================
+       FX SPAWNERS
+    ===================================================================== */
+    function addPopup(text, x, y, color, big) {
+      if (big) {
+        state.popups = state.popups.filter(function (p) { return !p.big; });
+      }
+      state.popups.push({
+        text: text,
+        x: x,
+        y: y,
+        vy: big ? -42 : -34,
+        life: big ? 1.15 : 0.85,
+        maxLife: big ? 1.15 : 0.85,
+        color: color || "#fff3cf",
+        big: !!big
+      });
+    }
+
+    function addSparks(x, y, count, color) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 90 + Math.random() * 230;
+        state.sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 45,
+          life: 0.25 + Math.random() * 0.28,
+          maxLife: 0.53,
+          color: color || "#ffd875",
+          size: 2.5 + Math.random() * 3.5
+        });
+      }
+    }
+
+    function addSlashFx(type, side, color) {
+      state.slashFx.push({
+        type: type, // fist | spear | sword | disarm
+        side: side || "right",
+        life: 0.26,
+        maxLife: 0.26,
+        color: color || "#f6f0e4"
+      });
+    }
+
+    function triggerFlash(color, alpha) {
+      state.flashColor = color || "#ffffff";
+      state.flashAlpha = alpha || 0.32;
+    }
+
+    function triggerCuffAdjust() {
+      if (state.roundIdx !== 0) return; // Cuff adjust when bare-handed in Round 1
+      state.player.cuffTimer = state.player.cuffDur;
+      setSeal("整袖", "gold");
+    }
+
+    /* =====================================================================
+       FLOW CONTROL: PROLOGUE -> COUNTDOWN -> ROUND 1 -> 2 -> 3 -> VICTORY
+    ===================================================================== */
+    function startStage(skipPrologue) {
+      stageOverlay.classList.remove("show");
+      clearCueGlows();
+
+      state.roundIdx = 0;
+      state.player.hp = 100;
+      state.player.pose = "idle";
+      state.player.poseTimer = 0;
+      state.player.attackCooldown = 0;
+      state.player.guardWindow = 0;
+      state.player.duckTimer = 0;
+      state.player.jumpTimer = 0;
+      state.player.rollTimer = 0;
+      state.player.rollCooldown = 0;
+      state.player.cuffTimer = 0;
+      state.player.idleCalmTimer = 0;
+      state.player.invulnTimer = 0;
+      state.player.camDip = 0;
+      state.player.camDipTarget = 0;
+
+      state.stats.perfects = 0;
+      state.stats.disarms = 0;
+      state.stats.aerialSpears = 0;
+      state.stats.hitsTaken = 0;
+      state.stats.combo = 0;
+      state.stats.maxCombo = 0;
+
+      state.slashFx = [];
+      state.sparks = [];
+      state.popups = [];
+      state.flyingRapier = null;
+      state.shake = 0;
+      state.flashAlpha = 0;
+
+      initEnemyForRound(0);
+      applyRoundUI(0);
+
+      if (skipPrologue) {
+        beginCountdown(2.2, "連戰開始！");
+      } else {
+        state.mode = "prologue";
+        state.prologueIdx = 0;
+        state.prologueTimer = PROLOGUE_BEATS[0].dur;
+        arenaHud.classList.add("hidden");
+        storyCaption.classList.remove("hidden");
+        storyControls.classList.remove("hidden");
+        renderPrologueCaption();
+        setCoach("前導劇情：上海洋商總會暗中設下「車輪大戰」……");
+      }
+    }
+
+    function initEnemyForRound(rIdx) {
+      const r = ROUNDS[rIdx];
+      state.roundIdx = rIdx;
+      state.enemy.hp = r.maxHp;
+      state.enemy.maxHp = r.maxHp;
+      state.enemy.pose = "idle";
+      state.enemy.poseTimer = 0;
+      state.enemy.side = "right";
+      state.enemy.attack = null;
+      state.enemy.nextAttackIn = 1.05;
+      state.enemy.stunTimer = 0;
+      state.enemy.disarmedTimer = 0;
+      state.enemy.disarmWindow = 0;
+      state.enemy.hurtFlash = 0;
+      state.enemy.comboStep = 0;
+      state.flyingRapier = null;
+      clearCueGlows();
+      applyRoundUI(rIdx);
+    }
+
+    function renderPrologueCaption() {
+      const beat = PROLOGUE_BEATS[state.prologueIdx];
+      storySpeaker.textContent = beat.speaker;
+      storyText.textContent = beat.text;
+      btnStoryNext.textContent = (state.prologueIdx < PROLOGUE_BEATS.length - 1) ? "下一幕" : "登台開戰";
+    }
+
+    function advancePrologue() {
+      if (state.mode !== "prologue") return;
+      state.prologueIdx++;
+      if (state.prologueIdx >= PROLOGUE_BEATS.length) {
+        beginCountdown(2.2, "連戰開始！");
+      } else {
+        state.prologueTimer = PROLOGUE_BEATS[state.prologueIdx].dur;
+        renderPrologueCaption();
+      }
+    }
+
+    function beginCountdown(dur, endLabel) {
+      state.mode = "countdown";
+      state.countdownDur = dur;
+      state.countdownTimer = dur;
+      state.countdownEndLabel = endLabel || "開戰！";
+      storyCaption.classList.add("hidden");
+      storyControls.classList.add("hidden");
+      arenaHud.classList.remove("hidden");
+      s8Audio.playDrum();
+      if (state.roundIdx === 0) {
+        triggerCuffAdjust();
+      }
+      setCoach(ROUNDS[state.roundIdx].coachIntro);
+      updateHud();
+    }
+
+    function beginRoundTransition(nextIdx) {
+      // STRICTLY 0 HP RECOVERY between rounds!
+      state.mode = "transition";
+      state.transitionTimer = 1.95;
+      state.transitionText = ROUNDS[state.roundIdx].koTransitionText;
+      state.enemy.attack = null;
+      state.enemy.disarmWindow = 0;
+      clearCueGlows();
+      s8Audio.playDrum();
+
+      storySpeaker.textContent = "不下擂台・連戰 0 回血";
+      storyText.textContent = state.transitionText;
+      storyCaption.classList.remove("hidden");
+      storyControls.classList.add("hidden");
+      setCoach("準備接戰下一位高手（剩餘體力 " + Math.round(state.player.hp) + " / 100，不回血）！", "gold");
+      state._pendingNextRound = nextIdx;
+    }
+
+    function finishRoundTransition() {
+      const nextIdx = state._pendingNextRound;
+      initEnemyForRound(nextIdx);
+      beginCountdown(1.5, "接戰！");
+    }
+
+    function showVictory() {
+      state.mode = "victory";
+      clearCueGlows();
+      storyCaption.classList.add("hidden");
+      storyControls.classList.add("hidden");
+      const rank = computeRank();
+      persistStage08Rank(rank);
+
+      overlayCard.className = "overlay-card";
+      ovSeal.textContent = rank;
+      ovTitle.textContent = "連戰三國・力克群雄";
+      ovQuote.textContent = "連克英、比、西三國高手，霍元甲氣息雖沉卻仍挺立擂台——接下來，真正的勁敵日本武士田中安野即將登場！";
+      ovStats.textContent =
+        "剩餘氣血：" + Math.round(state.player.hp) + " / 100（全程 0 回血）｜完美化勁：" +
+        state.stats.perfects + " 次｜低蹲繳械奪劍：" + state.stats.disarms + " 次";
+
+      ovActions.innerHTML =
+        '<a class="ov-btn primary" href="stage09.html">前往第九關：自強不息</a>' +
+        '<button class="ov-btn" id="btnOvReplay" type="button">再戰車輪</button>' +
+        '<a class="ov-btn" href="index.html">回首頁</a>';
+      document.getElementById("btnOvReplay").addEventListener("click", function () { startStage(true); });
+      stageOverlay.classList.add("show");
+      setCoach("通關！獲得印章【" + rank + "】，已解鎖第九關！", "gold");
+    }
+
+    function showDefeat() {
+      state.mode = "defeat";
+      clearCueGlows();
+      storyCaption.classList.add("hidden");
+      storyControls.classList.add("hidden");
+      const r = ROUNDS[state.roundIdx];
+
+      overlayCard.className = "overlay-card dim";
+      ovSeal.textContent = "力竭退場";
+      ovTitle.textContent = "止步於" + r.shortName;
+      ovQuote.textContent = "車輪大戰全程不回血，唯有沉住氣息、看清招路化勁閃避，方能一路連克三國高手。";
+      ovStats.textContent =
+        "進度：" + r.pill + "｜完美化勁：" + state.stats.perfects +
+        " 次｜繳械奪劍：" + state.stats.disarms + " 次";
+
+      ovActions.innerHTML =
+        '<button class="ov-btn primary" id="btnOvRetry" type="button">重返車輪大戰</button>' +
+        '<a class="ov-btn" href="index.html">回首頁</a>';
+      document.getElementById("btnOvRetry").addEventListener("click", function () { startStage(true); });
+      stageOverlay.classList.add("show");
+      setCoach("氣血耗盡，調整呼吸再戰三國車輪！", "alert");
+    }
+
+    btnStoryNext.addEventListener("click", advancePrologue);
+    btnStorySkip.addEventListener("click", function () { beginCountdown(2.2, "連戰開始！"); });
+    btnRetryTop.addEventListener("click", function () { startStage(true); });
+
+    /* =====================================================================
+       ENEMY AI & ATTACK PATTERNS (3 DISTINCT FIGHTERS)
+    ===================================================================== */
+    function scheduleEnemyAttack() {
+      const rIdx = state.roundIdx;
+      const e = state.enemy;
+      let atk = null;
+
+      if (rIdx === 0) {
+        // Round 1: British Heavyweight Boxer (fast alternating jabs + heavy hook)
+        const roll = Math.random();
+        if (roll < 0.62) {
+          const side = (e.comboStep % 2 === 0) ? "left" : "right";
+          e.comboStep++;
+          atk = {
+            id: "boxer_jab",
+            name: side === "left" ? "左側快速刺拳" : "右側快速刺拳",
+            side: side,
+            pose: "boxer_jab",
+            telegraph: 0.62,
+            active: 0.24,
+            elapsed: 0,
+            resolved: false,
+            damage: 11,
+            canParry: true,
+            canDuck: false,
+            canJump: false,
+            cue: "快拳來襲！按【" + (side === "left" ? "左拳" : "右拳") + "】零延遲化勁！"
+          };
+        } else {
+          const side = Math.random() < 0.5 ? "left" : "right";
+          atk = {
+            id: "boxer_hook",
+            name: "重擺鉤拳",
+            side: side,
+            pose: "boxer_hook",
+            telegraph: 0.78,
+            active: 0.26,
+            elapsed: 0,
+            resolved: false,
+            damage: 17,
+            canParry: false,
+            canDuck: true,
+            canJump: false,
+            cue: "重擺鉤拳破防！按【蹲】低閃或連點滾閃！"
+          };
+        }
+      } else if (rIdx === 1) {
+        // Round 2: Belgian Cavalry Lancer (thrust / low sweep / heavy charged thrust)
+        const roll = Math.random();
+        if (roll < 0.45) {
+          const side = Math.random() < 0.5 ? "left" : "right";
+          atk = {
+            id: "lancer_thrust",
+            name: "直線長矛突刺",
+            side: side,
+            pose: "lancer_thrust",
+            telegraph: 0.66,
+            active: 0.24,
+            elapsed: 0,
+            resolved: false,
+            damage: 13,
+            canParry: true,
+            canDuck: false,
+            canJump: false,
+            cue: "長矛直刺！按【" + (side === "left" ? "左槍" : "右槍") + "】完美格槍！"
+          };
+        } else if (roll < 0.78) {
+          atk = {
+            id: "lancer_sweep",
+            name: "下盤長矛橫掃",
+            side: "center",
+            pose: "lancer_sweep",
+            telegraph: 0.76,
+            active: 0.28,
+            elapsed: 0,
+            resolved: false,
+            damage: 15,
+            canParry: false,
+            canDuck: false,
+            canJump: true,
+            cue: "下盤長矛橫掃！按【躍】跳起再按【槍】凌空壓槍！"
+          };
+        } else {
+          atk = {
+            id: "lancer_heavy",
+            name: "重刺破陣",
+            side: "center",
+            pose: "lancer_thrust",
+            heavyTint: true,
+            telegraph: 0.84,
+            active: 0.26,
+            elapsed: 0,
+            resolved: false,
+            damage: 18,
+            canParry: false,
+            canDuck: false,
+            canJump: false,
+            needRoll: true,
+            cue: "重刺破陣！連點【蹲】翻滾側閃再反刺！"
+          };
+        }
+      } else {
+        // Round 3: Spanish Fencing Master (slash / rapid thrust / SIGNATURE high thrust -> low-crouch disarm!)
+        const roll = Math.random();
+        if (roll < 0.42) {
+          // Signature High Linear Thrust — Low-Crouch Disarm!
+          atk = {
+            id: "fencer_high_thrust",
+            name: "西洋劍高線直刺",
+            side: "center",
+            pose: "fencer_thrust",
+            isHighDisarmable: true,
+            telegraph: 0.82,
+            active: 0.28,
+            elapsed: 0,
+            resolved: false,
+            damage: 16,
+            canParry: false,
+            canDuck: true,
+            canJump: false,
+            cue: "西洋劍高刺！按【蹲】低身避劍，再按【劍／拳】攻胸口繳械！"
+          };
+        } else if (roll < 0.76) {
+          const side = Math.random() < 0.5 ? "left" : "right";
+          atk = {
+            id: "fencer_slash",
+            name: "疾風斜斬",
+            side: side,
+            pose: "fencer_slash",
+            telegraph: 0.62,
+            active: 0.24,
+            elapsed: 0,
+            resolved: false,
+            damage: 13,
+            canParry: true,
+            canDuck: false,
+            canJump: false,
+            cue: "疾風斜斬！按【" + (side === "left" ? "左劍" : "右劍") + "】完美格劍！"
+          };
+        } else {
+          const side = (e.comboStep % 2 === 0) ? "left" : "right";
+          e.comboStep++;
+          atk = {
+            id: "fencer_rapid",
+            name: "連環快刺",
+            side: side,
+            pose: "fencer_thrust",
+            telegraph: 0.58,
+            active: 0.22,
+            elapsed: 0,
+            resolved: false,
+            damage: 12,
+            canParry: true,
+            canDuck: false,
+            canJump: false,
+            cue: "連環快刺！按【" + (side === "left" ? "左劍" : "右劍") + "】格劍或滾閃！"
+          };
+        }
+      }
+
+      e.attack = atk;
+      e.side = atk.side;
+      e.pose = atk.pose;
+      setCoach(atk.cue, atk.isHighDisarmable ? "gold" : (atk.canParry ? "" : "alert"));
+
+      clearCueGlows();
+      if (atk.isHighDisarmable) {
+        ctlBtns.leftDuck.classList.add("cue-glow");
+        ctlBtns.rightDuck.classList.add("cue-glow");
+      } else if (atk.canJump) {
+        ctlBtns.leftJump.classList.add("cue-glow");
+        ctlBtns.rightJump.classList.add("cue-glow");
+      }
+    }
+
+    function damageEnemy(dmg, label, isDisarm) {
+      const e = state.enemy;
+      e.hp = Math.max(0, e.hp - dmg);
+      e.hurtFlash = 0.22;
+      state.stats.combo++;
+      if (state.stats.combo > state.stats.maxCombo) state.stats.maxCombo = state.stats.combo;
+
+      if (isDisarm) {
+        e.pose = "fencer_disarmed";
+        e.disarmedTimer = 2.0;
+        e.stunTimer = 2.0;
+        e.attack = null;
+        e.disarmWindow = 0;
+        state.stats.disarms++;
+        state.flyingRapier = {
+          x: W * 0.54,
+          y: H * 0.42,
+          vx: 420,
+          vy: -260,
+          rot: 0,
+          vrot: 14,
+          life: 0.9
+        };
+        state.shake = 12;
+        triggerFlash("#ffe6a0", 0.42);
+        addSparks(W * 0.5, H * 0.42, 22, "#ffe084");
+        addSlashFx("disarm", "right", "#ffe8a3");
+        addPopup("低蹲破綻・繳械奪劍！-" + dmg, W * 0.5, H * 0.28, "#ffe484", true);
+        setSeal("繳械奪劍", "gold");
+        setCoach("繳械成功！加西亞空手失衡，趁破綻連擊！", "gold");
+        s8Audio.playDisarm();
+        clearCueGlows();
+      } else {
+        if (e.disarmedTimer <= 0) {
+          e.pose = state.roundIdx === 0 ? "boxer_hit" : (state.roundIdx === 1 ? "lancer_hit" : "fencer_disarmed");
+          e.poseTimer = 0.26;
+        }
+        state.shake = Math.max(state.shake, dmg >= 16 ? 7 : 4);
+        addSparks(W * 0.5, H * 0.44, dmg >= 16 ? 12 : 7, "#ffd88a");
+        addPopup((label ? label + " " : "") + "-" + dmg, W * 0.5 + (Math.random() - 0.5) * 70, H * 0.34, "#fff0c4", dmg >= 16);
+        s8Audio.playHit(dmg >= 16);
+      }
+
+      updateHud();
+
+      if (e.hp <= 0) {
+        if (state.roundIdx < ROUNDS.length - 1) {
+          beginRoundTransition(state.roundIdx + 1);
+        } else {
+          showVictory();
+        }
+      }
+    }
+
+    function damagePlayer(dmg, reason) {
+      if (state.player.invulnTimer > 0) return;
+      state.player.hp = Math.max(0, state.player.hp - dmg);
+      state.player.invulnTimer = 0.35;
+      state.stats.hitsTaken++;
+      state.stats.combo = 0;
+      state.shake = 10;
+      triggerFlash("#b82018", 0.34);
+      addPopup((reason || "受創") + " -" + dmg, W * 0.5, H * 0.64, "#ff9e8f", false);
+      setSeal("受創", "warn");
+      s8Audio.playHurt();
+      updateHud();
+
+      if (state.player.hp <= 0) {
+        showDefeat();
+      }
+    }
+
+    /* =====================================================================
+       PLAYER ACTIONS (0-DELAY PARRY, JUMP-SPEAR COUNTER, LOW-CROUCH DISARM!)
+    ===================================================================== */
+    function triggerPrimaryAttack(side, charged) {
+      if (state.mode !== "fight") return;
+      const p = state.player;
+      const e = state.enemy;
+      const r = ROUNDS[state.roundIdx];
+      p.cuffTimer = 0; // Instantly cancel cuff adjust!
+      p.idleCalmTimer = 0;
+
+      // 1. Check Round 3 Low-Crouch Disarm Counter Window FIRST!
+      if (state.roundIdx === 2 && e.disarmWindow > 0) {
+        p.pose = side === "left" ? "leftPunch" : "rightPunch";
+        p.poseTimer = 0.3;
+        p.attackCooldown = 0.2;
+        damageEnemy(26, "繳械奪劍", true);
+        return;
+      }
+
+      // 2. Check Round 2 Midair Jump-Spear Counter ("凌空壓槍")!
+      if (state.roundIdx === 1 && p.jumpTimer > 0) {
+        p.pose = "aerialCounter";
+        p.poseTimer = 0.32;
+        p.attackCooldown = 0.24;
+        state.stats.aerialSpears++;
+        addSlashFx("spear", side, "#ffd79c");
+        damageEnemy(18, "凌空壓槍！", false);
+        setSeal("凌空壓槍", "good");
+        return;
+      }
+
+      // 3. Check 0-DELAY PARRY against active parryable attack!
+      if (e.attack && !e.attack.resolved && e.attack.canParry) {
+        const atk = e.attack;
+        const inWindow = atk.elapsed >= atk.telegraph * 0.42 && atk.elapsed <= atk.telegraph + atk.active;
+        const sideMatch = (atk.side === side || atk.side === "center");
+        if (inWindow && sideMatch) {
+          atk.resolved = true;
+          e.attack = null;
+          e.stunTimer = 1.05;
+          e.pose = state.roundIdx === 0 ? "boxer_hit" : (state.roundIdx === 1 ? "lancer_hit" : "fencer_disarmed");
+          e.poseTimer = 0.45;
+          p.pose = side === "left" ? "leftGuard" : "rightGuard";
+          p.poseTimer = 0.26;
+          p.attackCooldown = 0.12;
+          state.stats.perfects++;
+          const metallic = state.roundIdx >= 1;
+          s8Audio.playParry(metallic);
+          addSparks(W * 0.5, H * 0.48, metallic ? 18 : 11, metallic ? "#ffe69e" : "#c8f2dc");
+          triggerFlash("#fff4d2", 0.22);
+          const parryName = state.roundIdx === 0 ? "完美化勁！" : (state.roundIdx === 1 ? "完美格槍！" : "完美格劍！");
+          addPopup(parryName, W * 0.5, H * 0.3, "#9cf0be", true);
+          setSeal(parryName.replace("！", ""), "good");
+          setCoach(parryName + " 對手露出破綻，立刻連擊！", "gold");
+          clearCueGlows();
+          updateHud();
+          return;
+        }
+      }
+
+      if (p.attackCooldown > 0) return;
+
+      // 4. Normal or Charged Attack
+      p.pose = side === "left" ? "leftPunch" : "rightPunch";
+      p.poseTimer = 0.22;
+      p.attackCooldown = charged ? 0.3 : 0.2;
+      addSlashFx(r.weaponMode, side, r.weaponMode === "fist" ? "#f0e8d8" : "#f7fbff");
+      s8Audio.playWhoosh();
+
+      const bonus = (e.stunTimer > 0 || e.disarmedTimer > 0) ? 1.35 : 1.0;
+      const baseDmg = charged ? 15 : 8;
+      const dmg = Math.round(baseDmg * bonus);
+      const hitLabel = charged ? (r.weaponMode === "spear" ? "重槍貫刺" : r.weaponMode === "sword" ? "蓄力劍氣" : "蓄力重拳") : "";
+      damageEnemy(dmg, hitLabel, false);
+    }
+
+    function triggerKick(side, charged) {
+      if (state.mode !== "fight") return;
+      const p = state.player;
+      const e = state.enemy;
+      p.cuffTimer = 0;
+      p.idleCalmTimer = 0;
+
+      // Also allow kick during Round 3 low-crouch disarm window
+      if (state.roundIdx === 2 && e.disarmWindow > 0) {
+        p.pose = side === "left" ? "leftKick" : "rightKick";
+        p.poseTimer = 0.3;
+        p.attackCooldown = 0.2;
+        damageEnemy(26, "繳械奪劍", true);
+        return;
+      }
+
+      if (p.attackCooldown > 0) return;
+      p.pose = side === "left" ? "leftKick" : "rightKick";
+      p.poseTimer = 0.24;
+      p.attackCooldown = 0.24;
+      s8Audio.playWhoosh();
+      const bonus = (e.stunTimer > 0 || e.disarmedTimer > 0) ? 1.35 : 1.0;
+      const dmg = Math.round((charged ? 14 : 9) * bonus);
+      damageEnemy(dmg, charged ? "重腿反擊" : "", false);
+    }
+
+    function triggerJump(side) {
+      if (state.mode !== "fight") return;
+      const p = state.player;
+      p.cuffTimer = 0;
+      p.idleCalmTimer = 0;
+      if (p.jumpTimer > 0.1) return;
+      p.jumpTimer = 0.56;
+      p.pose = "jump";
+      p.poseTimer = 0.56;
+      p.camDipTarget = -36;
+      s8Audio.playWhoosh();
+    }
+
+    function triggerDuck(side) {
+      if (state.mode !== "fight") return;
+      const p = state.player;
+      p.cuffTimer = 0;
+      p.idleCalmTimer = 0;
+      const now = performance.now();
+      const isDoubleTap = (now - p.lastDuckTap) < 280;
+      p.lastDuckTap = now;
+
+      if (isDoubleTap && p.rollCooldown <= 0) {
+        p.rollTimer = 0.44;
+        p.rollCooldown = 0.52;
+        p.invulnTimer = Math.max(p.invulnTimer, 0.42);
+        p.pose = "roll";
+        p.poseTimer = 0.44;
+        p.camDipTarget = 42;
+        addPopup("翻滾側閃！", W * 0.5, H * 0.68, "#aee8c8", false);
+        s8Audio.playWhoosh();
+      } else {
+        p.duckTimer = 0.55;
+        p.pose = "duck";
+        p.poseTimer = 0.55;
+        p.camDipTarget = 52;
+        s8Audio.playWhoosh();
+      }
+    }
+
+    /* =====================================================================
+       INPUT BINDING (KEYBOARD + MULTI-TOUCH POINTER)
+    ===================================================================== */
+    function pressAction(act) {
+      if (ctlBtns[act]) ctlBtns[act].classList.add("pressed");
+      if (act === "leftPunch" || act === "rightPunch" || act === "leftKick" || act === "rightKick") {
+        held[act] = performance.now();
+      } else if (act === "leftJump" || act === "rightJump") {
+        triggerJump(act === "leftJump" ? "left" : "right");
+      } else if (act === "leftDuck" || act === "rightDuck") {
+        held[act] = true;
+        triggerDuck(act === "leftDuck" ? "left" : "right");
+      }
+    }
+
+    function releaseAction(act) {
+      if (ctlBtns[act]) ctlBtns[act].classList.remove("pressed");
+      if (act === "leftPunch" || act === "rightPunch") {
+        if (!held[act]) return;
+        const dur = performance.now() - held[act];
+        held[act] = 0;
+        if (chargeBars[act]) chargeBars[act].style.width = "0%";
+        triggerPrimaryAttack(act === "leftPunch" ? "left" : "right", dur >= 360);
+      } else if (act === "leftKick" || act === "rightKick") {
+        if (!held[act]) return;
+        const dur = performance.now() - held[act];
+        held[act] = 0;
+        if (chargeBars[act]) chargeBars[act].style.width = "0%";
+        triggerKick(act === "leftKick" ? "left" : "right", dur >= 360);
+      } else if (act === "leftDuck" || act === "rightDuck") {
+        held[act] = false;
+      }
+    }
+
+    Object.keys(ctlBtns).forEach(function (act) {
+      const btn = ctlBtns[act];
+      btn.addEventListener("pointerdown", function (ev) {
+        ev.preventDefault();
+        pressAction(act);
+      });
+      btn.addEventListener("pointerup", function (ev) {
+        ev.preventDefault();
+        releaseAction(act);
+      });
+      btn.addEventListener("pointercancel", function () { releaseAction(act); });
+      btn.addEventListener("pointerleave", function () {
+        if (held[act]) releaseAction(act);
+      });
+    });
+
+    const KEY_MAP = {
+      KeyQ: "leftPunch",
+      KeyW: "leftKick",
+      KeyA: "leftJump",
+      KeyS: "leftDuck",
+      KeyI: "rightPunch",
+      KeyO: "rightKick",
+      KeyJ: "rightJump",
+      KeyK: "rightDuck"
+    };
+
+    window.addEventListener("keydown", function (ev) {
+      if (ev.repeat) return;
+      if (state.mode === "prologue" && (ev.code === "Space" || ev.code === "Enter")) {
+        ev.preventDefault();
+        advancePrologue();
+        return;
+      }
+      const act = KEY_MAP[ev.code];
+      if (act) {
+        ev.preventDefault();
+        pressAction(act);
+      }
+    });
+
+    window.addEventListener("keyup", function (ev) {
+      const act = KEY_MAP[ev.code];
+      if (act) {
+        ev.preventDefault();
+        releaseAction(act);
+      }
+    });
+
+    /* =====================================================================
+       MAIN UPDATE LOOP
+    ===================================================================== */
+    function update(dt) {
+      // Charge bar visual fill
+      ["leftPunch", "leftKick", "rightPunch", "rightKick"].forEach(function (k) {
+        if (held[k]) {
+          const pct = Math.min(100, ((performance.now() - held[k]) / 360) * 100);
+          chargeBars[k].style.width = pct + "%";
+        }
+      });
+
+      // Decay FX
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 34);
+      if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.4);
+
+      for (let i = state.slashFx.length - 1; i >= 0; i--) {
+        state.slashFx[i].life -= dt;
+        if (state.slashFx[i].life <= 0) state.slashFx.splice(i, 1);
+      }
+      for (let i = state.sparks.length - 1; i >= 0; i--) {
+        const sp = state.sparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 420 * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) state.sparks.splice(i, 1);
+      }
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        const pop = state.popups[i];
+        pop.y += pop.vy * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) state.popups.splice(i, 1);
+      }
+      if (state.flyingRapier) {
+        const fr = state.flyingRapier;
+        fr.x += fr.vx * dt;
+        fr.y += fr.vy * dt;
+        fr.vy += 460 * dt;
+        fr.rot += fr.vrot * dt;
+        fr.life -= dt;
+        if (fr.life <= 0) state.flyingRapier = null;
+      }
+
+      if (state.mode === "prologue") {
+        state.prologueTimer -= dt;
+        if (state.prologueTimer <= 0) advancePrologue();
+        return;
+      }
+
+      if (state.mode === "transition") {
+        state.transitionTimer -= dt;
+        if (state.transitionTimer <= 0) finishRoundTransition();
+        return;
+      }
+
+      if (state.mode === "countdown") {
+        if (state.player.cuffTimer > 0) {
+          state.player.cuffTimer = Math.max(0, state.player.cuffTimer - dt);
+        }
+        state.countdownTimer -= dt;
+        if (state.countdownTimer <= 0) {
+          state.mode = "fight";
+          setSeal(ROUNDS[state.roundIdx].shortName, "");
+        }
+        return;
+      }
+
+      if (state.mode !== "fight") return;
+
+      // Player timers
+      const p = state.player;
+      const e = state.enemy;
+      if (p.attackCooldown > 0) p.attackCooldown = Math.max(0, p.attackCooldown - dt);
+      if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+      if (p.rollCooldown > 0) p.rollCooldown = Math.max(0, p.rollCooldown - dt);
+      if (p.cuffTimer > 0) p.cuffTimer = Math.max(0, p.cuffTimer - dt);
+      if (p.jumpTimer > 0) p.jumpTimer = Math.max(0, p.jumpTimer - dt);
+      if (p.duckTimer > 0) p.duckTimer = Math.max(0, p.duckTimer - dt);
+      if (p.rollTimer > 0) p.rollTimer = Math.max(0, p.rollTimer - dt);
+
+      // Hold duck for continuous roll if held > 0.35s? Keep simple: holding duck keeps crouching!
+      if ((held.leftDuck || held.rightDuck) && p.duckTimer < 0.12 && p.rollTimer <= 0) {
+        p.duckTimer = 0.16;
+        p.pose = "duck";
+        p.poseTimer = 0.16;
+        p.camDipTarget = 52;
+      }
+
+      if (p.poseTimer > 0) {
+        p.poseTimer -= dt;
+        if (p.poseTimer <= 0) {
+          p.pose = "idle";
+          p.camDipTarget = 0;
+        }
+      } else {
+        p.camDipTarget = 0;
+      }
+
+      p.camDip += (p.camDipTarget - p.camDip) * Math.min(1, dt * 14);
+
+      // Calm cuff-adjust in Round 1 idle gaps
+      if (state.roundIdx === 0 && p.pose === "idle" && !e.attack && p.cuffTimer <= 0) {
+        p.idleCalmTimer += dt;
+        if (p.idleCalmTimer > 3.2) {
+          p.idleCalmTimer = 0;
+          triggerCuffAdjust();
+        }
+      } else {
+        p.idleCalmTimer = 0;
+      }
+
+      // Enemy timers
+      if (e.hurtFlash > 0) e.hurtFlash = Math.max(0, e.hurtFlash - dt);
+      if (e.disarmedTimer > 0) e.disarmedTimer = Math.max(0, e.disarmedTimer - dt);
+      if (e.disarmWindow > 0) {
+        e.disarmWindow = Math.max(0, e.disarmWindow - dt);
+        if (e.disarmWindow <= 0) {
+          clearCueGlows();
+          setCoach(ROUNDS[state.roundIdx].coachIntro);
+        }
+      }
+
+      if (e.stunTimer > 0) {
+        e.stunTimer = Math.max(0, e.stunTimer - dt);
+        if (e.stunTimer <= 0 && e.disarmedTimer <= 0) {
+          e.pose = ROUNDS[state.roundIdx].weaponMode === "fist" ? "boxer_idle" : (state.roundIdx === 1 ? "lancer_idle" : "fencer_idle");
+          e.nextAttackIn = 0.65;
+        }
+        return;
+      }
+
+      if (e.poseTimer > 0 && !e.attack) {
+        e.poseTimer -= dt;
+        if (e.poseTimer <= 0) {
+          e.pose = state.roundIdx === 0 ? "boxer_idle" : (state.roundIdx === 1 ? "lancer_idle" : "fencer_idle");
+        }
+      }
+
+      // Active enemy attack resolution
+      if (e.attack) {
+        const atk = e.attack;
+        atk.elapsed += dt;
+        if (!atk.resolved && atk.elapsed >= atk.telegraph) {
+          atk.resolved = true;
+          let dodged = false;
+
+          if (p.rollTimer > 0) {
+            dodged = true;
+            state.stats.perfects++;
+            addPopup("完美滾閃！", W * 0.5, H * 0.34, "#9ef0c0", true);
+            setSeal("滾閃破綻", "good");
+            e.stunTimer = 0.85;
+            updateHud();
+          } else if (atk.isHighDisarmable && p.duckTimer > 0) {
+            // ICONIC ROUND 3 LOW-CROUCH UNDER HIGH RAPIER THRUST -> OPEN 1.3s DISARM WINDOW!
+            dodged = true;
+            state.stats.perfects++;
+            e.disarmWindow = 1.3;
+            e.stunTimer = 1.3;
+            addPopup("低身避劍！胸口空門大開！", W * 0.5, H * 0.3, "#ffe484", true);
+            setSeal("奪劍良機", "gold");
+            setCoach("胸口空門大開！立刻按【左劍/右劍】擊飛西洋劍！", "gold");
+            clearCueGlows();
+            ctlBtns.leftPunch.classList.add("cue-glow");
+            ctlBtns.rightPunch.classList.add("cue-glow");
+            s8Audio.playWhoosh();
+            updateHud();
+          } else if (atk.canDuck && p.duckTimer > 0) {
+            dodged = true;
+            state.stats.perfects++;
+            e.stunTimer = 0.9;
+            addPopup("低蹲閃避！", W * 0.5, H * 0.34, "#9ef0c0", true);
+            setSeal("低閃破綻", "good");
+            updateHud();
+            if (state.roundIdx === 0) triggerCuffAdjust();
+          } else if (atk.canJump && p.jumpTimer > 0) {
+            dodged = true;
+            state.stats.perfects++;
+            e.stunTimer = 0.9;
+            addPopup("躍避橫掃！可按【槍】凌空壓槍！", W * 0.5, H * 0.32, "#ffe38e", true);
+            setSeal("凌空破綻", "good");
+            updateHud();
+          }
+
+          if (!dodged) {
+            damagePlayer(atk.damage, atk.name);
+          }
+        }
+
+        if (atk.elapsed >= atk.telegraph + atk.active) {
+          e.attack = null;
+          if (e.disarmWindow <= 0) {
+            clearCueGlows();
+            e.pose = state.roundIdx === 0 ? "boxer_idle" : (state.roundIdx === 1 ? "lancer_idle" : "fencer_idle");
+          }
+          e.nextAttackIn = state.roundIdx === 2 ? 0.88 : (state.roundIdx === 1 ? 0.98 : 1.05);
+        }
+      } else {
+        e.nextAttackIn -= dt;
+        if (e.nextAttackIn <= 0) {
+          scheduleEnemyAttack();
+        }
+      }
+    }
+
+    /* =====================================================================
+       RENDERING
+    ===================================================================== */
+    function drawCoverImage(im, xOff, yOff, scaleBoost) {
+      if (!imgReady(im)) return;
+      const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (scaleBoost || 1);
+      const dw = im.naturalWidth * sc;
+      const dh = im.naturalHeight * sc;
+      ctx.drawImage(im, (W - dw) * 0.5 + (xOff || 0), (H - dh) * 0.5 + (yOff || 0), dw, dh);
+    }
+
+    function drawEnemy() {
+      const e = state.enemy;
+      let key = e.pose;
+      if (!imgs[key] || !imgReady(imgs[key])) {
+        key = state.roundIdx === 0 ? "boxer_idle" : (state.roundIdx === 1 ? "lancer_idle" : "fencer_idle");
+      }
+      const im = imgs[key];
+      if (!imgReady(im)) return;
+
+      const t = performance.now() * 0.0032;
+      const breathe = Math.sin(t) * 3;
+      const lunge = (e.attack && e.attack.elapsed >= e.attack.telegraph * 0.55) ? 1.1 : 1.0;
+      const drawH = H * 0.67 * lunge;
+      const drawW = drawH * (im.naturalWidth / im.naturalHeight);
+      const cx = W * 0.5 + (e.attack && e.attack.side === "left" ? -18 : (e.attack && e.attack.side === "right" ? 18 : 0));
+      const baseY = H * 0.83 - state.player.camDip * 0.35 + breathe;
+
+      // Ground shadow
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 11, 8, 0.36)";
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY - 6, drawW * 0.32, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx, baseY);
+      if (e.attack && e.attack.side === "left" && (key === "boxer_jab" || key === "boxer_hook" || key === "fencer_slash")) {
+        ctx.scale(-1, 1);
+      }
+      if (e.hurtFlash > 0) {
+        ctx.filter = "brightness(1.35) contrast(1.12)";
+      } else if (e.attack && e.attack.heavyTint) {
+        ctx.filter = "sepia(0.35) saturate(1.8) brightness(1.05)";
+      }
+      ctx.drawImage(im, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+
+      // Telegraph Ring / Indicator
+      if (e.attack && !e.attack.resolved) {
+        const prog = Math.min(1, e.attack.elapsed / e.attack.telegraph);
+        const rx = cx + (e.attack.side === "left" ? -75 : (e.attack.side === "right" ? 75 : 0));
+        const ry = e.attack.canJump ? H * 0.66 : (e.attack.isHighDisarmable ? H * 0.36 : H * 0.44);
+        const rad = 52 - prog * 26;
+        ctx.save();
+        ctx.strokeStyle = e.attack.isHighDisarmable ? "#ffd866" : (e.attack.canParry ? "#8ef0be" : "#ff6c52");
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(rx, ry, Math.max(14, rad), 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(18, 13, 10, 0.78)";
+        ctx.font = "900 15px 'Noto Serif TC', serif";
+        ctx.textAlign = "center";
+        const tag = e.attack.isHighDisarmable ? "低蹲避劍！" : (e.attack.canJump ? "跳躍！" : (e.attack.canParry ? (e.attack.side === "left" ? "← 左格" : "右格 →") : (e.attack.canDuck ? "低蹲！" : "滾閃！")));
+        const tw = ctx.measureText(tag).width + 18;
+        ctx.fillRect(rx - tw / 2, ry - 48, tw, 24);
+        ctx.fillStyle = e.attack.isHighDisarmable ? "#ffe58a" : (e.attack.canParry ? "#a4f7cc" : "#ffb09c");
+        ctx.fillText(tag, rx, ry - 31);
+        ctx.restore();
+      }
+
+      // Golden Chest Disarm Counter Ring (Round 3 after crouching under high thrust!)
+      if (e.disarmWindow > 0) {
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.02);
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 224, 112, " + (0.65 + pulse * 0.35) + ")";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(cx, H * 0.45, 30 + pulse * 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(145, 88, 10, 0.9)";
+        ctx.fillRect(cx - 72, H * 0.45 - 52, 144, 26);
+        ctx.fillStyle = "#fff8dc";
+        ctx.font = "900 15px 'Noto Serif TC', serif";
+        ctx.textAlign = "center";
+        ctx.fillText("按【劍】繳械奪劍！", cx, H * 0.45 - 34);
+        ctx.restore();
+      }
+
+      // Flying Disarmed Rapier Silhouette
+      if (state.flyingRapier) {
+        const fr = state.flyingRapier;
+        ctx.save();
+        ctx.translate(fr.x, fr.y);
+        ctx.rotate(fr.rot);
+        ctx.strokeStyle = "#f4efe4";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-48, 0);
+        ctx.lineTo(54, 0);
+        ctx.stroke();
+        ctx.strokeStyle = "#d9b468";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(-32, 0, 11, -Math.PI * 0.6, Math.PI * 0.6);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawFirstPersonForeground() {
+      const p = state.player;
+      const mode = ROUNDS[state.roundIdx].weaponMode;
+      const t = performance.now() * 0.004;
+      const rect = canvas.getBoundingClientRect();
+      const isNarrow = rect.width > 0 && rect.height > 0 && (rect.width / rect.height) < 0.9;
+      let vx = 0, vw = W;
+      if (isNarrow) {
+        const coverScale = Math.max(rect.width / W, rect.height / H);
+        vw = rect.width / coverScale;
+        vx = (W - vw) / 2;
+      }
+
+      const duckShift = (p.pose === "duck" || p.pose === "roll") ? 46 : 0;
+      const jumpShift = p.jumpTimer > 0 ? -24 : 0;
+
+      // Kick pose (shared across all 3 rounds)
+      if (p.pose === "leftKick" || p.pose === "rightKick") {
+        if (imgReady(imgs.fp_kick)) {
+          const im = imgs.fp_kick;
+          const dh = H * (isNarrow ? 0.40 : 0.52);
+          const dw = dh * (im.naturalWidth / im.naturalHeight);
+          const isLeft = p.pose === "leftKick";
+          ctx.save();
+          const cx = isNarrow ? (isLeft ? vx + vw * 0.35 : vx + vw * 0.65) : (isLeft ? W * 0.34 : W * 0.66);
+          ctx.translate(cx, H * (isNarrow ? 0.78 : 0.73));
+          if (isLeft) ctx.scale(-1, 1);
+          ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+          ctx.restore();
+        }
+        return;
+      }
+
+      // ROUND 2: Red-Tassel Chinese Spear (fp_spear_sleeved.webp)
+      // ROUND 3: Chinese Straight Sword (fp_sword_sleeved.webp)
+      if (mode === "spear" || mode === "sword") {
+        const im = mode === "spear" ? imgs.fp_spear : imgs.fp_sword;
+        if (!imgReady(im)) return;
+        const attacking = p.pose === "leftPunch" || p.pose === "rightPunch" || p.pose === "aerialCounter";
+        const guarding = p.pose === "leftGuard" || p.pose === "rightGuard";
+        const isLeft = p.pose === "leftPunch" || p.pose === "leftGuard";
+        const bob = Math.sin(t) * 4;
+        const dh = H * (isNarrow ? (attacking ? 0.50 : 0.43) : (attacking ? 0.62 : 0.54));
+        const dw = dh * (im.naturalWidth / im.naturalHeight);
+
+        let cx = isNarrow ? (vx + vw * 0.74) : (W * 0.74);
+        let cy = H * (isNarrow ? 0.82 : 0.83) + bob + duckShift + jumpShift;
+        let rot = Math.sin(t * 0.7) * 0.03;
+
+        if (attacking) {
+          cx = isNarrow ? (isLeft ? vx + vw * 0.36 : vx + vw * 0.64) : (isLeft ? W * 0.38 : W * 0.62);
+          cy = H * (p.pose === "aerialCounter" ? 0.69 : 0.77);
+          rot = isLeft ? 0.16 : -0.18;
+        } else if (guarding) {
+          cx = isNarrow ? (isLeft ? vx + vw * 0.42 : vx + vw * 0.58) : (isLeft ? W * 0.44 : W * 0.56);
+          cy = H * 0.72;
+          rot = isLeft ? 0.32 : -0.32;
+        }
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (isLeft && (attacking || guarding)) ctx.scale(-1, 1);
+        ctx.rotate(rot);
+        ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+        ctx.restore();
+        return;
+      }
+
+      // ROUND 1: Neat Long-Sleeved Bare Hands + Cuff Adjust (from Stage 07!)
+      if (p.cuffTimer > 0 && imgReady(imgs.fp_cuff)) {
+        const prog = 1 - (p.cuffTimer / p.cuffDur);
+        const lift = Math.sin(Math.min(1, prog) * Math.PI);
+        const sway = Math.sin(prog * Math.PI * 2) * (isNarrow ? vw * 0.012 : 10);
+        const im = imgs.fp_cuff;
+        const dw = isNarrow ? vw * 0.96 : W * 0.44;
+        const dh = dw * (im.naturalHeight / im.naturalWidth);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, lift * 1.45);
+        ctx.drawImage(im, (W - dw) * 0.5 + sway, H - dh * (0.64 + lift * 0.33), dw, dh);
+        ctx.restore();
+        return;
+      }
+
+      if (p.pose === "leftGuard" || p.pose === "rightGuard") {
+        if (imgReady(imgs.fp_guard)) {
+          const im = imgs.fp_guard;
+          const dh = H * (isNarrow ? 0.43 : 0.54);
+          const dw = dh * (im.naturalWidth / im.naturalHeight);
+          const isLeft = p.pose === "leftGuard";
+          const cx = isNarrow ? (isLeft ? vx + vw * 0.30 : vx + vw * 0.70) : (isLeft ? W * 0.34 : W * 0.66);
+          ctx.save();
+          ctx.translate(cx, H * (isNarrow ? 0.79 : 0.74));
+          if (isLeft) ctx.scale(-1, 1);
+          ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+          ctx.restore();
+        }
+        return;
+      }
+
+      if (imgReady(imgs.fp_fist)) {
+        const im = imgs.fp_fist;
+        const bob = Math.sin(t) * 4;
+        [true, false].forEach(function (isLeft) {
+          const punching = p.pose === (isLeft ? "leftPunch" : "rightPunch");
+          const dh = H * (isNarrow ? (punching ? 0.43 : 0.35) : (punching ? 0.54 : 0.45));
+          const dw = dh * (im.naturalWidth / im.naturalHeight);
+          const cx = isNarrow
+            ? (isLeft ? vx + vw * (punching ? 0.36 : 0.23) : vx + vw * (punching ? 0.64 : 0.77))
+            : (isLeft ? W * (punching ? 0.37 : 0.24) : W * (punching ? 0.63 : 0.76));
+          const cy = H * (punching ? 0.76 : 0.85) + (isLeft ? bob : -bob) + duckShift + jumpShift;
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (isLeft) ctx.scale(-1, 1);
+          ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+          ctx.restore();
+        });
+      }
+    }
+
+    function drawSlashAndSparks() {
+      // Weapon / fist slash arcs
+      state.slashFx.forEach(function (fx) {
+        const a = Math.max(0, fx.life / fx.maxLife);
+        ctx.save();
+        ctx.globalAlpha = a * 0.88;
+        ctx.strokeStyle = fx.color;
+        ctx.lineCap = "round";
+        if (fx.type === "spear") {
+          ctx.lineWidth = 6 * a;
+          ctx.beginPath();
+          ctx.moveTo(fx.side === "left" ? W * 0.32 : W * 0.68, H * 0.74);
+          ctx.lineTo(W * 0.5, H * 0.38);
+          ctx.stroke();
+          // Subtle vermilion tassel flash
+          ctx.strokeStyle = "#c93b2b";
+          ctx.lineWidth = 3 * a;
+          ctx.beginPath();
+          ctx.moveTo(W * 0.5 - 12, H * 0.44);
+          ctx.lineTo(W * 0.5 + 16, H * 0.48);
+          ctx.stroke();
+        } else if (fx.type === "sword" || fx.type === "disarm") {
+          ctx.lineWidth = (fx.type === "disarm" ? 10 : 7) * a;
+          ctx.beginPath();
+          ctx.arc(W * 0.5, H * 0.46, fx.type === "disarm" ? 115 : 90, fx.side === "left" ? -2.3 : -0.8, fx.side === "left" ? -0.4 : 1.1);
+          ctx.stroke();
+        } else {
+          ctx.lineWidth = 5 * a;
+          ctx.beginPath();
+          ctx.arc(W * 0.5, H * 0.45, 58, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // Sparks
+      state.sparks.forEach(function (sp) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Floating callouts
+      state.popups.forEach(function (pop) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (pop.life / pop.maxLife) * 1.4);
+        ctx.font = (pop.big ? "900 24px" : "800 17px") + " 'Noto Serif TC', serif";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(18, 12, 8, 0.85)";
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      });
+    }
+
+    function drawCountdown() {
+      const t = state.countdownTimer;
+      const d = state.countdownDur;
+      let word = state.countdownEndLabel;
+      if (d >= 2.0) {
+        if (t > 1.55) word = "參";
+        else if (t > 0.95) word = "貳";
+        else if (t > 0.35) word = "壹";
+      } else {
+        if (t > 0.95) word = "貳";
+        else if (t > 0.4) word = "壹";
+      }
+      ctx.save();
+      ctx.fillStyle = "rgba(16, 12, 9, 0.36)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.font = (word.length > 1 ? "900 54px" : "900 92px") + " 'Noto Serif TC', serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "rgba(18, 12, 8, 0.88)";
+      ctx.strokeText(word, W * 0.5, H * 0.46);
+      ctx.fillStyle = "#f7dfb0";
+      ctx.fillText(word, W * 0.5, H * 0.46);
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+
+      if (state.mode === "prologue") {
+        const beat = PROLOGUE_BEATS[state.prologueIdx] || PROLOGUE_BEATS[0];
+        const im = imgs[beat.bg];
+        const zoom = 1.0 + (1 - Math.max(0, state.prologueTimer / beat.dur)) * 0.05;
+        drawCoverImage(im, 0, 0, zoom);
+        // Subtle vignette
+        const grd = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.2, W * 0.5, H * 0.5, W * 0.65);
+        grd.addColorStop(0, "rgba(0,0,0,0)");
+        grd.addColorStop(1, "rgba(12,9,6,0.58)");
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, W, H);
+        return;
+      }
+
+      const sx = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+      const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      // Background with subtle crouch/jump parallax
+      drawCoverImage(imgs.bg_arena, 0, -state.player.camDip * 0.42, 1.06);
+
+      // Slight warm atmospheric wash
+      ctx.fillStyle = "rgba(22, 16, 11, 0.14)";
+      ctx.fillRect(0, 0, W, H);
+
+      if (state.mode !== "transition") {
+        drawEnemy();
+        drawFirstPersonForeground();
+      }
+      drawSlashAndSparks();
+
+      if (state.mode === "countdown") {
+        drawCountdown();
+      }
+
+      if (state.flashAlpha > 0) {
+        ctx.fillStyle = state.flashColor;
+        ctx.globalAlpha = state.flashAlpha;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+    }
+
+    /* =====================================================================
+       ANIMATION LOOP & TEST INSPECTION HOOK
+    ===================================================================== */
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    // Verification & inspection handle
+    window.__S8 = {
+      getState: function () {
+        return {
+          mode: state.mode,
+          roundIdx: state.roundIdx,
+          roundName: ROUNDS[state.roundIdx].name,
+          weaponMode: ROUNDS[state.roundIdx].weaponMode,
+          playerHp: state.player.hp,
+          enemyHp: state.enemy.hp,
+          perfects: state.stats.perfects,
+          disarms: state.stats.disarms,
+          disarmWindow: state.enemy.disarmWindow,
+          leftBtn: lblLeftPunch.textContent,
+          rightBtn: lblRightPunch.textContent
+        };
+      },
+      skipToRound: function (rIdx, keepPlayerHp) {
+        if (keepPlayerHp !== undefined) state.player.hp = keepPlayerHp;
+        initEnemyForRound(rIdx);
+        state.mode = "fight";
+        storyCaption.classList.add("hidden");
+        storyControls.classList.add("hidden");
+        arenaHud.classList.remove("hidden");
+        setCoach(ROUNDS[rIdx].coachIntro);
+        updateHud();
+      },
+      triggerKO: function () {
+        damageEnemy(state.enemy.hp, "終結", false);
+      },
+      triggerHighThrustDisarmDemo: function () {
+        if (state.roundIdx !== 2) this.skipToRound(2);
+        state.enemy.stunTimer = 0;
+        state.enemy.attack = {
+          id: "fencer_high_thrust",
+          name: "西洋劍高線直刺",
+          side: "center",
+          pose: "fencer_thrust",
+          isHighDisarmable: true,
+          telegraph: 0.45,
+          active: 0.28,
+          elapsed: 0.42,
+          resolved: false,
+          damage: 16,
+          canParry: false,
+          canDuck: true,
+          canJump: false,
+          cue: "西洋劍高刺！按【蹲】低身避劍，再按【劍／拳】攻胸口繳械！"
+        };
+        state.enemy.pose = "fencer_thrust";
+        triggerDuck("left");
+      },
+      triggerSwordDisarmHit: function () {
+        triggerPrimaryAttack("right", false);
+      },
+      setStats: function (p, d) {
+        state.stats.perfects = p;
+        state.stats.disarms = d;
+        updateHud();
+      }
+    };
+
+    startStage(false);
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
