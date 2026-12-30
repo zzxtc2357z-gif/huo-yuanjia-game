@@ -402,6 +402,26 @@
 
     .story-btn:hover { filter: brightness(1.08); }
 
+    /* Auto-advance progress bar (thin rice-paper / gold line along caption bottom) */
+    .story-caption { overflow: hidden; }
+
+    .story-auto-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(244, 234, 212, 0.16);
+      pointer-events: none;
+    }
+
+    .story-auto-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(236, 222, 192, 0.85) 0%, #d9ad55 70%, #f0cf86 100%);
+      box-shadow: 0 0 6px rgba(226, 184, 100, 0.55);
+    }
+
     /* Result / Fail Overlay */
     .stage-overlay {
       position: absolute;
@@ -777,7 +797,7 @@
         <div class="hud-fighter">
           <div class="hud-label-row">
             <span class="hud-name" id="eNameLabel">田中安野</span>
-            <span class="hud-hp-num" id="eHpNum">120</span>
+            <span class="hud-hp-num" id="eHpNum">155</span>
           </div>
           <div class="hp-track">
             <div class="hp-fill enemy" id="eHpFill"></div>
@@ -791,6 +811,7 @@
       <div class="story-caption hidden" id="storyCaption">
         <div class="story-speaker" id="storySpeaker">田中安野 × 三田龍一</div>
         <div class="story-text" id="storyText"></div>
+        <div class="story-auto-track" id="storyAutoTrack" aria-hidden="true"><div class="story-auto-fill" id="storyAutoFill"></div></div>
       </div>
 
       <!-- Story Action Buttons -->
@@ -928,6 +949,7 @@
     const storyCaption = document.getElementById("storyCaption");
     const storySpeaker = document.getElementById("storySpeaker");
     const storyText = document.getElementById("storyText");
+    const storyAutoFill = document.getElementById("storyAutoFill");
     const storyControls = document.getElementById("storyControls");
     const btnStoryNext = document.getElementById("btnStoryNext");
     const btnStorySkip = document.getElementById("btnStorySkip");
@@ -1164,6 +1186,7 @@
         speaker: "前導第一幕｜後台對峙・田中安野怒斥三田龍一",
         html: "<p>田中安野：「四人車輪戰對付一人，這根本有違武道精神——這不是比武，這是謀殺！」</p>",
         nextLabel: "下一幕",
+        duration: 4.2,
         coach: "前導第一幕：田中安野憤怒斥責三田龍一安排的車輪戰有違武道精神……"
       },
       {
@@ -1171,6 +1194,7 @@
         speaker: "前導第二幕｜品茶論武・霍元甲與田中安野",
         html: "<p>田中：「難道你當真不懂茶？」</p><p>霍元甲：「不是我不懂，是我不願懂，我不想將茶分出高低，是茶就好。什麼是高？什麼是低？它們本身都是生長於自然之中，並沒有高低之分。茶品的上下高低並不是由茶來對我們說，倒是由人來決定的。喝茶是一種心情，如果你的心情中了，茶的高低還有這麼重要嗎？」</p><p>霍元甲：「我以為，世上的武術確實沒有高低之分，只有習武的人才有強弱之別。通過競技我們可以發現和認識一個真正的自己，因為我們真正的對手，可能就是我們自己。」</p>",
         nextLabel: "登台迎戰",
+        duration: 8.5,
         coach: "前導第二幕：田中回想起與霍元甲品茶論武——真正的對手，可能就是我們自己。"
       }
     ];
@@ -1181,6 +1205,7 @@
         speaker: "終章第一幕｜精武體操會・三育理念",
         html: "<p>「精武體操會，崇尚三育：育體、育智、育德。武術乃育體修身之方，無分門派，以交流互進為其精髓；體格健壯，智德兼備，國民方能振興自強！」</p>",
         nextLabel: "下一幕",
+        duration: 6.2,
         coach: "全劇終：精武體操會崇尚育體、育智、育德，令國民自立自強……"
       },
       {
@@ -1188,6 +1213,7 @@
         speaker: "終章第二幕｜山水無言・獨自演武",
         html: "<p>「山水無言，雲霧自流。霍元甲獨自於清朗山水間演武——太極之柔、少林之剛、迷蹤之靈，各家門派招式皆信手拈來、行雲流水。武無高低，止戈為武。」</p>",
         nextLabel: "完成通關",
+        duration: 5.8,
         coach: "霍元甲獨自於清朗山水間演武，各家門派招式皆信手拈來、行雲流水。"
       }
     ];
@@ -1195,11 +1221,11 @@
     /* =====================================================================
        GAME STATE
        Phases:
-         "p1a" : Staff3 vs Katana (120 -> 66 HP)
-         "p1b" : Katana vs Awkward Staff3 (weapon swap, 2-3 hits or <= 44 HP)
-         "p1c" : Returned weapons — Staff3 vs Katana (finish Phase 1 to 0 HP)
-         "p2a" : Poisoned bare-handed vs Tanaka (120 -> 60 HP, drain -1.25/s, hold-jump locked)
-         "p2b" : Heavy poison bare-handed vs Tanaka (60 -> 0 HP, drain -2.25/s, <= 22 HP open finisher!)
+         "p1a" : Staff3 vs Katana (155 -> 88 HP)
+         "p1b" : Katana vs Awkward Staff3 (weapon swap, 3 hits or <= 62 HP)
+         "p1c" : Returned weapons — Staff3 vs Katana (+15% cadence, finish Phase 1 to 0 HP)
+         "p2a" : Poisoned bare-handed vs Tanaka (165 -> 82 HP, drain -1.65/s, hold-jump locked)
+         "p2b" : Heavy poison bare-handed vs Tanaka (82 -> 0 HP, drain -2.85/s, <= 26 HP open finisher!)
     ===================================================================== */
     const state = {
       mode: "prologue", // prologue | countdown | fight | cutscene | finisher_pause | epilogue | clear | fail
@@ -1207,6 +1233,7 @@
       epilogueIdx: 0,
       cutsceneKey: "", // return_katana | poison_tea | black_blood
       cutsceneTimer: 0,
+      storyAuto: { elapsed: 0, duration: 0 },
       countdownTimer: 0,
       phase: "p1a",
       p1bHits: 0,
@@ -1239,15 +1266,16 @@
       },
 
       enemy: {
-        hp: 120,
-        maxHp: 120,
+        hp: 155,
+        maxHp: 155,
         pose: "tanaka_katana_idle",
         xOffset: 0,
         attack: null,
         cooldown: 1.0,
         stunTimer: 0,
         hitFlash: 0,
-        openFinisher: false
+        openFinisher: false,
+        openingTimer: 0
       },
 
       stats: {
@@ -1397,6 +1425,47 @@
     function hideStoryBox() {
       storyCaption.classList.add("hidden");
       storyControls.classList.add("hidden");
+      state.storyAuto.duration = 0;
+      state.storyAuto.elapsed = 0;
+      if (storyAutoFill) storyAutoFill.style.width = "0%";
+    }
+
+    function armStoryAuto(duration) {
+      state.storyAuto.elapsed = 0;
+      state.storyAuto.duration = duration || 0;
+      if (storyAutoFill) storyAutoFill.style.width = "0%";
+    }
+
+    // Same advance logic as clicking 【下一幕】 — used by the auto-play timer and the button.
+    function advanceStoryStep() {
+      if (state.mode === "prologue") {
+        if (state.prologueIdx + 1 < PROLOGUE_ACTS.length) {
+          showPrologueAct(state.prologueIdx + 1);
+        } else {
+          startCountdown();
+        }
+      } else if (state.mode === "cutscene") {
+        advanceCutscene();
+      } else if (state.mode === "epilogue") {
+        if (state.epilogueIdx + 1 < EPILOGUE_BEATS.length) {
+          showEpilogueBeat(state.epilogueIdx + 1);
+        } else {
+          showFinalClearOverlay();
+        }
+      }
+    }
+
+    function updateStoryAuto(dt) {
+      const sa = state.storyAuto;
+      if (!(sa.duration > 0)) return;
+      if (state.mode !== "prologue" && state.mode !== "cutscene" && state.mode !== "epilogue") return;
+      sa.elapsed += dt;
+      const pct = Math.min(100, (sa.elapsed / sa.duration) * 100);
+      if (storyAutoFill) storyAutoFill.style.width = pct.toFixed(2) + "%";
+      if (sa.elapsed >= sa.duration) {
+        sa.duration = 0;
+        advanceStoryStep();
+      }
     }
 
     function showPrologueAct(idx) {
@@ -1406,6 +1475,7 @@
       stageOverlay.classList.remove("show");
       const act = PROLOGUE_ACTS[idx];
       showStoryBox(act.speaker, act.html, act.nextLabel, true);
+      armStoryAuto(act.duration);
       setCoach(act.coach);
     }
 
@@ -1425,6 +1495,7 @@
       state.enemy.attack = null;
       state.enemy.stunTimer = 0;
       state.enemy.openFinisher = false;
+      state.enemy.openingTimer = 0;
       state.enemy.cooldown = 0.9;
       state.player.holdAtk = null;
       state.player.holdJump = null;
@@ -1432,8 +1503,8 @@
       state.player.actionTimer = 0;
 
       if (ph === "p1a") {
-        state.enemy.maxHp = 120;
-        state.enemy.hp = 120;
+        state.enemy.maxHp = 155;
+        state.enemy.hp = 155;
         state.enemy.pose = "tanaka_katana_idle";
         state.p1bHits = 0;
         setJudge("三節棍", "");
@@ -1451,9 +1522,10 @@
         setJudge("君子之爭", "good");
         setCoach("雙方歸還兵刃！以三節棍正面擊敗持刀田中！", "");
       } else if (ph === "p2a") {
-        state.player.hp = Math.max(state.player.hp, 85);
-        state.enemy.maxHp = 120;
-        state.enemy.hp = 120;
+        // Modest breather only (+15, floor 55, cap 100) — Phase 1 damage carries into the poisoned duel
+        state.player.hp = Math.min(100, Math.max(55, state.player.hp + 15));
+        state.enemy.maxHp = 165;
+        state.enemy.hp = 165;
         state.enemy.pose = "tanaka_bare_idle";
         state.blackBloodTriggered = false;
         state.player.cuffTimer = 1.1;
@@ -1484,6 +1556,7 @@
           "繼續對決",
           false
         );
+        armStoryAuto(4.2);
         setCoach("霍元甲歸還武士刀，讓田中持最擅長之兵器公平續戰。", "gold");
       } else if (key === "poison_tea") {
         showStoryBox(
@@ -1492,6 +1565,7 @@
           "登台續戰",
           false
         );
+        armStoryAuto(4.2);
         setCoach("三田龍一暗中下毒！霍元甲飲茶登台，進入赤手空拳最終決戰……", "poison");
       } else if (key === "black_blood") {
         showStoryBox(
@@ -1500,6 +1574,7 @@
           "繼續最後一戰",
           false
         );
+        armStoryAuto(4.8);
         setCoach("農勁蓀含淚勸阻、全場高呼「自強不息」——霍元甲抹去黑血重起迎戰！", "alert");
       }
     }
@@ -1532,6 +1607,7 @@
       state.epiloguePan = 0;
       const b = EPILOGUE_BEATS[idx];
       showStoryBox(b.speaker, b.html, b.nextLabel, false);
+      armStoryAuto(b.duration);
       setCoach(b.coach, "gold");
     }
 
@@ -1581,21 +1657,8 @@
 
     btnStoryNext.addEventListener("click", function () {
       s9Audio.ensureCtx();
-      if (state.mode === "prologue") {
-        if (state.prologueIdx + 1 < PROLOGUE_ACTS.length) {
-          showPrologueAct(state.prologueIdx + 1);
-        } else {
-          startCountdown();
-        }
-      } else if (state.mode === "cutscene") {
-        advanceCutscene();
-      } else if (state.mode === "epilogue") {
-        if (state.epilogueIdx + 1 < EPILOGUE_BEATS.length) {
-          showEpilogueBeat(state.epilogueIdx + 1);
-        } else {
-          showFinalClearOverlay();
-        }
-      }
+      state.storyAuto.duration = 0;
+      advanceStoryStep();
     });
 
     btnStorySkip.addEventListener("click", function () {
@@ -1633,89 +1696,244 @@
     /* =====================================================================
        COMBAT LOGIC
     ===================================================================== */
+    function idlePoseForPhase() {
+      const ph = state.phase;
+      if (ph === "p1a" || ph === "p1c") return "tanaka_katana_idle";
+      if (ph === "p1b") return "tanaka_staff3_awkward";
+      return "tanaka_bare_idle";
+    }
+
+    function weaponWord() {
+      if (state.phase === "p1a" || state.phase === "p1c") return "棍";
+      if (state.phase === "p1b") return "刀";
+      return "拳";
+    }
+
+    function sideWord(side) {
+      return (side === "left" ? "左" : "右") + weaponWord();
+    }
+
+    function otherSide(side) {
+      return side === "left" ? "right" : "left";
+    }
+
+    // Load combo step idx into the live attack object
+    function applyComboStep(atk, idx) {
+      const st = atk.steps[idx];
+      atk.stepIdx = idx;
+      atk.side = st.side;
+      atk.pose = st.pose;
+      atk.telegraph = st.telegraph;
+      atk.active = st.active;
+      atk.damage = st.damage;
+      atk.canParry = st.canParry;
+      atk.canDuck = st.canDuck;
+      atk.hitName = st.hitName || atk.name;
+      atk.elapsed = 0;
+      atk.resolved = false;
+      atk.gap = 0;
+      state.enemy.pose = st.pose;
+      if (st.cue) setCoach(st.cue, st.canParry ? "" : "alert");
+    }
+
+    function makeCombo(name, steps, cue, cooldown) {
+      const atk = {
+        name: name,
+        steps: steps,
+        stepIdx: 0,
+        cue: cue,
+        cooldownAfter: cooldown,
+        elapsed: 0,
+        resolved: false,
+        gap: 0
+      };
+      const st = steps[0];
+      atk.side = st.side;
+      atk.pose = st.pose;
+      atk.telegraph = st.telegraph;
+      atk.active = st.active;
+      atk.damage = st.damage;
+      atk.canParry = st.canParry;
+      atk.canDuck = st.canDuck;
+      atk.hitName = st.hitName || name;
+      return atk;
+    }
+
+    function singleStep(o) {
+      return [o];
+    }
+
     function pickNextEnemyAttack() {
       const ph = state.phase;
       const r = Math.random();
       if (ph === "p1a" || ph === "p1c") {
-        if (r < 0.62) {
+        const fast = ph === "p1c" ? 1 / 1.15 : 1; // 歸還武士刀後田中全神貫注，節奏加快 15%
+        const cd = (0.2 + Math.random() * 0.16) * fast;
+        if (r < 0.36) {
           const side = Math.random() < 0.5 ? "left" : "right";
-          return {
-            name: "武士刀斜斬",
+          return makeCombo("武士刀斜斬", singleStep({
             side: side,
             pose: "tanaka_katana_slash",
-            telegraph: ph === "p1c" ? 0.62 : 0.72,
-            active: 0.24,
-            elapsed: 0,
-            resolved: false,
-            damage: ph === "p1c" ? 13 : 11,
+            telegraph: 0.6 * fast,
+            active: 0.2,
+            damage: 14,
             canParry: true,
-            canDuck: true,
-            cue: "武士刀斜斬！按【" + (side === "left" ? "左棍" : "右棍") + "】架擋反擊！"
-          };
+            canDuck: true
+          }), "武士刀斜斬！按【" + sideWord(side) + "】架擋反擊！", cd);
         }
-        return {
-          name: "雙手居合重劈",
+        if (r < 0.72) {
+          const first = Math.random() < 0.5 ? "left" : "right";
+          const second = otherSide(first);
+          return makeCombo("居合二連斬", [
+            {
+              side: first,
+              pose: "tanaka_katana_slash",
+              telegraph: 0.58 * fast,
+              active: 0.16,
+              damage: 13,
+              canParry: true,
+              canDuck: true,
+              cue: "居合二連斬！先按【" + sideWord(first) + "】架擋第一斬！"
+            },
+            {
+              side: second,
+              pose: "tanaka_katana_slash",
+              telegraph: 0.52 * fast,
+              active: 0.18,
+              damage: 14,
+              canParry: true,
+              canDuck: true,
+              cue: "居合二連斬・第二斬！換按【" + sideWord(second) + "】架擋！"
+            }
+          ], "居合二連斬！先按【" + sideWord(first) + "】架擋第一斬！", cd);
+        }
+        return makeCombo("神速袈裟重斬", singleStep({
           side: "center",
           pose: "tanaka_katana_heavy",
-          telegraph: 0.8,
-          active: 0.26,
-          elapsed: 0,
-          resolved: false,
-          damage: 16,
+          telegraph: 0.66 * fast,
+          active: 0.22,
+          damage: 20,
           canParry: false,
-          canDuck: true,
-          cue: "武士刀重劈！按【左蹲／右蹲】低身閃開！"
-        };
+          canDuck: true
+        }), "神速袈裟重斬・無法硬擋！連點【蹲】滾閃或低蹲避開！", cd);
       }
       if (ph === "p1b") {
         const side = Math.random() < 0.5 ? "left" : "right";
-        return {
-          name: "生疏三節棍揮擊",
+        return makeCombo("生疏三節棍揮擊", singleStep({
           side: side,
           pose: "tanaka_staff3_awkward",
-          telegraph: 0.92,
-          active: 0.26,
-          elapsed: 0,
-          resolved: false,
-          damage: 8,
+          telegraph: 0.84,
+          active: 0.24,
+          damage: 9,
           canParry: true,
-          canDuck: true,
-          cue: "田中持三節棍頗為生疏！按【左刀／右刀】格擋並反擊！"
-        };
+          canDuck: true
+        }), "田中持三節棍頗為生疏！按【" + sideWord(side) + "】格擋並反擊！", 0.62);
       }
       // Phase 2A / 2B bare-handed
       if (state.enemy.openFinisher) {
         return null; // Staggered open for player's final charged strike
       }
-      if (r < 0.6) {
+      const rage = ph === "p2b";
+      const fast = rage ? 1 / 1.22 : 1; // 劇毒加速段田中攻速 +22%
+      const cd = (0.22 + Math.random() * 0.16) * fast;
+      if (rage && r < 0.34) {
+        return makeCombo("武道三連殺", [
+          {
+            side: "left",
+            pose: "tanaka_bare_strike",
+            telegraph: 0.54 * fast,
+            active: 0.15,
+            damage: 12,
+            canParry: true,
+            canDuck: true,
+            cue: "武道三連殺！按【左拳】格擋第一記手刀！"
+          },
+          {
+            side: "right",
+            pose: "tanaka_bare_strike",
+            telegraph: 0.5 * fast,
+            active: 0.15,
+            damage: 13,
+            canParry: true,
+            canDuck: true,
+            cue: "武道三連殺・第二擊！換按【右拳】格擋！"
+          },
+          {
+            side: "center",
+            pose: "tanaka_bare_heavy",
+            telegraph: 0.6 * fast,
+            active: 0.2,
+            damage: 19,
+            canParry: false,
+            canDuck: true,
+            hitName: "武道三連殺・迴旋重踢",
+            cue: "武道三連殺・迴旋重踢無法硬擋！連點【蹲】滾閃或低蹲！"
+          }
+        ], "武道三連殺！按【左拳】格擋第一記手刀！", cd);
+      }
+      if (r < (rage ? 0.68 : 0.4)) {
+        const first = Math.random() < 0.5 ? "left" : "right";
+        const second = otherSide(first);
+        return makeCombo("疾風手刀二連擊", [
+          {
+            side: first,
+            pose: "tanaka_bare_strike",
+            telegraph: 0.58 * fast,
+            active: 0.15,
+            damage: rage ? 13 : 11,
+            canParry: true,
+            canDuck: true,
+            cue: "疾風手刀二連擊！按【" + sideWord(first) + "】格擋第一擊！"
+          },
+          {
+            side: second,
+            pose: "tanaka_bare_strike",
+            telegraph: 0.52 * fast,
+            active: 0.17,
+            damage: rage ? 14 : 12,
+            canParry: true,
+            canDuck: true,
+            cue: "疾風手刀二連擊・第二擊！換按【" + sideWord(second) + "】格擋！"
+          }
+        ], "疾風手刀二連擊！按【" + sideWord(first) + "】格擋第一擊！", cd);
+      }
+      if (r < (rage ? 0.84 : 0.74)) {
         const side = Math.random() < 0.5 ? "left" : "right";
-        return {
-          name: "空手道直拳手刀",
+        return makeCombo("空手道直拳手刀", singleStep({
           side: side,
           pose: "tanaka_bare_strike",
-          telegraph: ph === "p2b" ? 0.56 : 0.68,
-          active: 0.24,
-          elapsed: 0,
-          resolved: false,
-          damage: ph === "p2b" ? 13 : 10,
+          telegraph: 0.62 * fast,
+          active: 0.2,
+          damage: rage ? 15 : 13,
           canParry: true,
-          canDuck: true,
-          cue: "田中空手道快拳！按【" + (side === "left" ? "左拳" : "右拳") + "】格擋化勁！"
-        };
+          canDuck: true
+        }), "田中空手道快拳！按【" + sideWord(side) + "】格擋化勁！", cd);
       }
-      return {
-        name: "凌空迴旋高踢",
+      return makeCombo("凌空迴旋高踢", singleStep({
         side: "center",
         pose: "tanaka_bare_heavy",
-        telegraph: ph === "p2b" ? 0.68 : 0.78,
-        active: 0.26,
-        elapsed: 0,
-        resolved: false,
-        damage: ph === "p2b" ? 16 : 13,
+        telegraph: 0.68 * fast,
+        active: 0.22,
+        damage: rage ? 19 : 16,
         canParry: false,
-        canDuck: true,
-        cue: "田中高位迴旋踢！按【左蹲／右蹲】低身避開反打！"
-      };
+        canDuck: true
+      }), "田中高位迴旋踢！按【左蹲／右蹲】低身避開反打！", cd);
+    }
+
+    function makeCounterChop() {
+      const side = Math.random() < 0.5 ? "left" : "right";
+      const fast = state.phase === "p2b" ? 1 / 1.22 : 1;
+      const atk = makeCombo("反手手刀", singleStep({
+        side: side,
+        pose: "tanaka_bare_strike",
+        telegraph: 0.5 * fast,
+        active: 0.2,
+        damage: state.phase === "p2b" ? 15 : 13,
+        canParry: true,
+        canDuck: true
+      }), "田中化勁格擋！小心反手手刀！按【" + sideWord(side) + "】格擋或低蹲！", 0.3 * fast);
+      atk.isCounter = true;
+      return atk;
     }
 
     function damagePlayer(dmg, label) {
@@ -1757,19 +1975,19 @@
       spawnSparks(W * 0.5, H * 0.44, isChargedPunch ? "#ffe078" : "#f4e6c8", isChargedPunch ? 20 : 10);
       spawnFloat(label || ("-" + dmg), W * 0.52, H * 0.36, isChargedPunch ? "#ffe89e" : "#fff9ec");
 
-      // Phase 1A -> 1B Weapon Swap at <= 66 HP
-      if (state.phase === "p1a" && e.hp <= 66 && e.hp > 0) {
-        e.hp = Math.max(58, e.hp);
+      // Phase 1A -> 1B Weapon Swap at <= 88 HP
+      if (state.phase === "p1a" && e.hp <= 88 && e.hp > 0) {
+        e.hp = Math.max(80, e.hp);
         s9Audio.playClash();
         initPhase("p1b");
         return;
       }
 
-      // Phase 1B -> 1C Gentlemanly Return Cutscene after 3 hits or <= 44 HP
+      // Phase 1B -> 1C Gentlemanly Return Cutscene after 3 hits or <= 62 HP
       if (state.phase === "p1b") {
         state.p1bHits++;
-        if (state.p1bHits >= 3 || e.hp <= 44) {
-          e.hp = Math.max(38, e.hp);
+        if (state.p1bHits >= 3 || e.hp <= 62) {
+          e.hp = Math.max(56, e.hp);
           enterCutscene("return_katana");
           return;
         }
@@ -1781,16 +1999,16 @@
         return;
       }
 
-      // Phase 2A -> Black Blood Cutscene at <= 60 HP
-      if (state.phase === "p2a" && !state.blackBloodTriggered && e.hp <= 60) {
+      // Phase 2A -> Black Blood Cutscene at <= 82 HP
+      if (state.phase === "p2a" && !state.blackBloodTriggered && e.hp <= 82) {
         state.blackBloodTriggered = true;
-        e.hp = Math.max(55, e.hp);
+        e.hp = Math.max(76, e.hp);
         enterCutscene("black_blood");
         return;
       }
 
-      // Phase 2B -> Open Finisher Stagger at <= 22 HP (before KO)
-      if (state.phase === "p2b" && !e.openFinisher && e.hp > 0 && e.hp <= 22) {
+      // Phase 2B -> Open Finisher Stagger at <= 26 HP (before KO)
+      if (state.phase === "p2b" && !e.openFinisher && e.hp > 0 && e.hp <= 26) {
         e.openFinisher = true;
         e.attack = null;
         e.pose = "tanaka_bare_open";
@@ -1827,9 +2045,11 @@
 
       // Brief stun visual
       if (!e.openFinisher) {
-        e.pose = (state.phase === "p1a" || state.phase === "p1c")
-          ? "tanaka_katana_hit"
-          : (state.phase === "p1b" ? "tanaka_staff3_awkward" : "tanaka_bare_idle");
+        if (!(e.attack && e.attack.steps && e.attack.stepIdx + 1 < e.attack.steps.length)) {
+          e.pose = (state.phase === "p1a" || state.phase === "p1c")
+            ? "tanaka_katana_hit"
+            : (state.phase === "p1b" ? "tanaka_staff3_awkward" : "tanaka_bare_idle");
+        }
         e.stunTimer = Math.max(e.stunTimer, 0.3);
       }
       updateHud();
@@ -1845,12 +2065,28 @@
       p.actionTimer = isCharged ? 0.34 : 0.22;
 
       // Check parry window first
+      // Directional parry: a sided slash/chop must be met with the matching 左／右 guard; wrong side = 擋錯邊
+      const wrongSide = !!(e.attack && !e.attack.resolved && e.attack.canParry && !(e.attack.gap > 0) &&
+        (e.attack.side === "left" || e.attack.side === "right") && e.attack.side !== side &&
+        (e.attack.telegraph - e.attack.elapsed) <= 0.34 && (e.attack.telegraph - e.attack.elapsed) >= -0.14);
+      if (wrongSide) {
+        e.attack.wrongSide = true;
+        setJudge("擋錯邊", "warn");
+        spawnFloat("擋錯邊！", W * 0.5, H * 0.33, "#ffb08a");
+        return;
+      }
       if (e.attack && !e.attack.resolved && e.attack.canParry) {
         const rem = e.attack.telegraph - e.attack.elapsed;
         if (rem <= 0.34 && rem >= -0.14) {
           e.attack.resolved = true;
-          e.attack = null;
-          e.stunTimer = 0.85;
+          const comboContinues = !!(e.attack.steps && e.attack.stepIdx + 1 < e.attack.steps.length);
+          if (comboContinues) {
+            e.attack.gap = 0.1;
+            e.comboParryPending = true;
+          } else {
+            e.attack = null;
+            e.stunTimer = 0.85;
+          }
           state.stats.perfects++;
           s9Audio.playClash();
           spawnSparks(W * 0.5, H * 0.45, "#ffe48f", 18);
@@ -1858,8 +2094,45 @@
           setJudge(parryWord, "good");
           spawnFloat(parryWord, W * 0.5, H * 0.34, "#9ef0c0");
           damageEnemy(isCharged ? 18 : 11, parryWord, isCharged);
+          e.openingTimer = comboContinues ? 0 : 0.95;
+          if (comboContinues && e.attack && state.mode === "fight") {
+            // keep the combo flowing: the brief hit-stun must not freeze the next slash/chop
+            e.stunTimer = 0;
+          }
           return;
         }
+      }
+
+      // Un-blockable heavy strikes (神速袈裟重斬 / 迴旋重踢): trying to hard-block shatters guard -> heavy damage
+      if (e.attack && !e.attack.resolved && !e.attack.canParry && !(e.attack.gap > 0)) {
+        e.attack.hardBlocked = true;
+        spawnFloat("硬擋不住！快蹲閃！", W * 0.5, H * 0.32, "#ffb08a");
+        setJudge("無法硬擋", "warn");
+        return;
+      }
+
+      // Phase 2 Tanaka Master Guard & Counter-Strike:
+      // outside an open stagger / earned opening, light punches are often deflected (~52%)
+      // and answered with a swift 反手手刀. Long-press charged strikes break the guard.
+      if ((state.phase === "p2a" || state.phase === "p2b") && !e.openFinisher && !isCharged &&
+          !(e.openingTimer > 0) && !(e.attack && e.attack.isCounter)) {
+        if (Math.random() < 0.52) {
+          s9Audio.playClash();
+          spawnSparks(W * 0.5, H * 0.45, "#cfe0f2", 12);
+          spawnFloat("田中化勁格擋！", W * 0.52, H * 0.36, "#cfe0f2");
+          setJudge("被格擋", "warn");
+          e.attack = makeCounterChop();
+          e.stunTimer = 0;
+          setCoach(e.attack.cue, "alert");
+          updateHud();
+          return;
+        }
+      }
+      if ((state.phase === "p2a" || state.phase === "p2b") && isCharged && !e.openFinisher) {
+        e.attack = null;
+        e.stunTimer = Math.max(e.stunTimer, 0.7);
+        e.openingTimer = 0.9;
+        spawnFloat("蓄力破防！", W * 0.46, H * 0.3, "#ffe08a");
       }
 
       // Normal or charged hit
@@ -1907,9 +2180,14 @@
         const rem = e.attack.telegraph - e.attack.elapsed;
         if (rem <= 0.38 && rem >= -0.12) {
           e.attack.resolved = true;
-          e.attack = null;
-          e.stunTimer = 0.85;
+          if (e.attack.steps && e.attack.stepIdx + 1 < e.attack.steps.length) {
+            e.attack.gap = 0.1;
+          } else {
+            e.attack = null;
+            e.stunTimer = 0.85;
+          }
           state.stats.perfects++;
+          e.openingTimer = (e.attack && e.attack.steps && e.attack.stepIdx + 1 < e.attack.steps.length) ? 0 : 0.95;
           setJudge(isRoll ? "滾閃破招" : "低蹲閃避", "good");
           spawnFloat("閃過重招！", W * 0.48, H * 0.38, "#9ef0c0");
           updateHud();
@@ -2071,6 +2349,12 @@
 
       if (state.mode === "epilogue") {
         state.epiloguePan = Math.min(1, state.epiloguePan + dt * 0.14);
+        updateStoryAuto(dt);
+        return;
+      }
+
+      if (state.mode === "prologue" || state.mode === "cutscene") {
+        updateStoryAuto(dt);
         return;
       }
 
@@ -2098,9 +2382,9 @@
         }
       }
 
-      // Automatic Poison HP Drain in Phase 2A (-1.25/s) & Phase 2B (-2.25/s)
+      // Automatic Poison HP Drain in Phase 2A (-1.65/s) & Phase 2B (-2.85/s); paused outside fight mode
       if (state.phase === "p2a" || state.phase === "p2b") {
-        const drainRate = state.phase === "p2b" ? 2.25 : 1.25;
+        const drainRate = state.phase === "p2b" ? 2.85 : 1.65;
         p.hp = Math.max(0, p.hp - drainRate * dt);
         updateHud();
         if (p.hp <= 0) {
@@ -2123,6 +2407,7 @@
       if (p.cuffTimer > 0) p.cuffTimer = Math.max(0, p.cuffTimer - dt);
 
       if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+      if (e.openingTimer > 0) e.openingTimer = Math.max(0, e.openingTimer - dt);
 
       // Enemy AI
       if (e.openFinisher) {
@@ -2133,32 +2418,47 @@
       if (e.stunTimer > 0) {
         e.stunTimer -= dt;
         if (e.stunTimer <= 0) {
-          e.pose = (state.phase === "p1a" || state.phase === "p1c")
-            ? "tanaka_katana_idle"
-            : (state.phase === "p1b" ? "tanaka_staff3_awkward" : "tanaka_bare_idle");
+          e.pose = idlePoseForPhase();
         }
         return;
       }
 
       if (e.attack) {
-        e.attack.elapsed += dt;
-        if (!e.attack.resolved && e.attack.elapsed >= e.attack.telegraph) {
-          e.attack.resolved = true;
-          const ducked = (p.action === "duck" || p.action === "roll") && e.attack.canDuck;
-          if (!ducked) {
-            damagePlayer(e.attack.damage, e.attack.name + " -" + e.attack.damage);
-          } else {
-            state.stats.perfects++;
-            setJudge("閃避成功", "good");
-            spawnFloat("閃開！", W * 0.48, H * 0.4, "#9ef0c0");
+        const atk = e.attack;
+        if (atk.gap > 0) {
+          // brief pause between combo hits, then start the next step
+          atk.gap -= dt;
+          if (atk.gap <= 0 && e.attack === atk && state.mode === "fight") {
+            applyComboStep(atk, atk.stepIdx + 1);
           }
-        }
-        if (e.attack && e.attack.elapsed >= e.attack.telegraph + e.attack.active) {
-          e.attack = null;
-          e.pose = (state.phase === "p1a" || state.phase === "p1c")
-            ? "tanaka_katana_idle"
-            : (state.phase === "p1b" ? "tanaka_staff3_awkward" : "tanaka_bare_idle");
-          e.cooldown = state.phase === "p2b" ? 0.68 : 0.92;
+        } else {
+          atk.elapsed += dt;
+          if (!atk.resolved && atk.elapsed >= atk.telegraph) {
+            atk.resolved = true;
+            const ducked = (p.action === "duck" || p.action === "roll") && atk.canDuck;
+            // 神速袈裟重斬 / heavy strikes shatter a hard block
+            const hardBlock = !!atk.hardBlocked && !atk.canParry;
+            if (!ducked) {
+              const blockedWrong = hardBlock || !!atk.wrongSide;
+              const dmg = blockedWrong ? Math.round(atk.damage * 1.15) : atk.damage;
+              damagePlayer(dmg, (atk.hitName || atk.name) + (blockedWrong ? "・破防 " : " -") + dmg);
+            } else {
+              state.stats.perfects++;
+              setJudge("閃避成功", "good");
+              if (!(atk.steps && atk.stepIdx + 1 < atk.steps.length)) e.openingTimer = 0.95;
+              spawnFloat("閃開！", W * 0.48, H * 0.4, "#9ef0c0");
+            }
+          }
+          if (e.attack === atk && atk.elapsed >= atk.telegraph + atk.active) {
+            if (atk.steps && atk.stepIdx + 1 < atk.steps.length && state.mode === "fight") {
+              applyComboStep(atk, atk.stepIdx + 1);
+            } else {
+              const cd = typeof atk.cooldownAfter === "number" ? atk.cooldownAfter : 0.9;
+              e.attack = null;
+              e.pose = idlePoseForPhase();
+              e.cooldown = cd;
+            }
+          }
         }
       } else {
         e.cooldown -= dt;
@@ -2502,6 +2802,11 @@
           phase: state.phase,
           playerHp: state.player.hp,
           enemyHp: state.enemy.hp,
+          enemyMaxHp: state.enemy.maxHp,
+          attackName: state.enemy.attack ? state.enemy.attack.name : "",
+          attackStep: state.enemy.attack ? state.enemy.attack.stepIdx : -1,
+          storyAutoElapsed: state.storyAuto.elapsed,
+          storyAutoDuration: state.storyAuto.duration,
           openFinisher: state.enemy.openFinisher,
           usedChargedFinisher: state.usedChargedFinisher,
           finalRank: state.finalRank,
@@ -2523,7 +2828,7 @@
         initPhase(ph);
         if (typeof eHp === "number") state.enemy.hp = eHp;
         if (typeof pHp === "number") state.player.hp = pHp;
-        if (ph === "p2b" && state.enemy.hp <= 22) {
+        if (ph === "p2b" && state.enemy.hp <= 26) {
           state.enemy.openFinisher = true;
           state.enemy.pose = "tanaka_bare_open";
         }
