@@ -875,6 +875,7 @@
   </div>
 
   <script src="common.js"></script>
+  <script src="enemy-anim.js"></script>
   <script>
   (function () {
     "use strict";
@@ -1052,6 +1053,22 @@
       im.src = SPRITE_URLS[key];
       imgs[key] = im;
     });
+
+    // ----- 敵人出招三格動畫＋受擊反應（只影響畫面，不改判定）-----
+    const enemyAnim = (window.HYJ && window.HYJ.enemyAttackAnim) ? window.HYJ.enemyAttackAnim.create({
+      base: "assets/stage02/",
+      sweetLead: 0.36,
+      moves: {
+        clawL:      { frames: { windup: "zhaojian_claw_left_windup.webp",  strike: "zhaojian_claw_left.webp",  lunge: "zhaojian_claw_left_lunge.webp"  }, side: "left",   level: "mid",  seal: "左" },
+        clawR:      { frames: { windup: "zhaojian_claw_right_windup.webp", strike: "zhaojian_claw_right.webp", lunge: "zhaojian_claw_right_lunge.webp" }, side: "right",  level: "mid",  seal: "右" },
+        sweep:      { frames: { windup: "zhaojian_sweep_windup.webp",      strike: "zhaojian_low_sweep.webp",   lunge: "zhaojian_sweep_lunge.webp"      }, side: "center", level: "low",  seal: "下盤" },
+        doubleClaw: { frames: { windup: "zhaojian_double_windup.webp",     strike: "zhaojian_claw_right.webp",  lunge: "zhaojian_double_lunge.webp"     }, side: "center", level: "high", seal: "上段" },
+        heavy:      { frames: { windup: "zhaojian_heavy_windup.webp",      strike: "zhaojian_heavy_punch.webp", lunge: "zhaojian_heavy_lunge.webp"      }, side: "center", level: "mid",  seal: "重", heavy: true }
+      }
+    }) : null;
+    const hitReact = (window.HYJ && window.HYJ.hitReaction) ? window.HYJ.hitReaction.create() : null;
+    function animOutcome(atk, outcome) { if (enemyAnim) enemyAnim.noteOutcome(atk, outcome); }
+    function hitFx(kind) { if (hitReact) hitReact.trigger(kind); }
 
     // ----- Constants -----
     const DOUBLE_TAP_MS = 165;
@@ -1544,17 +1561,21 @@
 
       if (atk.type === "sweep") {
         if (isAirborne) {
+          animOutcome(atk, "dodge");
           setJudge("凌空避掃！", "good");
           exposeEnemy(1.1, "趙健掃空露出破綻");
           if (window.hyjAudio && window.hyjAudio.jump) window.hyjAudio.jump();
           return;
         }
+        animOutcome(atk, "hit");
+        hitFx("low");
         damagePlayer(atk.dmg, atk.push, "中低掃腿！");
         return;
       }
 
       if (atk.type === "doubleClaw") {
         if (isCrouching || isRolling) {
+          animOutcome(atk, "dodge");
           state.counters += 1;
           setJudge("下盤破綻！", "good");
           addCallout("蹲閃雙爪・下盤破綻！", "#a87523");
@@ -1562,12 +1583,15 @@
           if (window.hyjAudio && window.hyjAudio.perfect) window.hyjAudio.perfect();
           return;
         }
+        animOutcome(atk, "hit");
+        hitFx("high");
         damagePlayer(atk.dmg, atk.push, "中橫掃雙爪！");
         return;
       }
 
       if (atk.type === "heavy") {
         if (isRolling || (isAirborne && state.airDir !== 0)) {
+          animOutcome(atk, "dodge");
           state.perfects += 1;
           setJudge("滾閃破重拳！", "good");
           addCallout("滾閃避開狂虎重拳！", "#a87523");
@@ -1575,16 +1599,21 @@
           if (window.hyjAudio && window.hyjAudio.perfect) window.hyjAudio.perfect();
           return;
         }
+        animOutcome(atk, "hit");
+        hitFx("heavy");
         damagePlayer(atk.dmg, atk.push, "重拳正面命中！");
         return;
       }
 
       // clawL / clawR
       if (isRolling) {
+        animOutcome(atk, "dodge");
         setJudge("滾閃避爪", "good");
         exposeEnemy(0.85, "閃過虎爪");
         return;
       }
+      animOutcome(atk, "hit");
+      hitFx(atk.type === "clawL" ? "left" : "right");
       damagePlayer(atk.dmg, atk.push, "中虎爪！");
     }
 
@@ -1597,6 +1626,8 @@
       if (atk.type === "heavy") {
         atk.resolved = true;
         updateParryPrompt();
+        animOutcome(atk, "hit");
+        hitFx("heavy");
         triggerFP("guard", side, "block", 0.34, 0);
         setJudge("震飛！", "");
         addCallout("重拳硬擋被震飛！", "#a82921");
@@ -1610,6 +1641,7 @@
         atk.resolved = true;
         updateParryPrompt();
         const inSweet = atk.t >= atk.telegraph - 0.36 && atk.t <= atk.telegraph + 0.14;
+        animOutcome(atk, inSweet ? "parry" : "block");
         triggerFP(viaKick ? "kick" : "guard", side, inSweet ? "parry" : "block", 0.34, 0);
         const sx = side === "left" ? viewW * 0.34 : viewW * 0.66;
         spawnSparks(sx, viewH * 0.48, inSweet ? "#d93829" : "#2b2621", inSweet ? 22 : 12);
@@ -2022,6 +2054,7 @@
       const simDt = state.slowMo > 0 ? dt * 0.34 : dt;
       if (state.slowMo > 0) state.slowMo = Math.max(0, state.slowMo - dt);
       if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 36);
+      if (hitReact) hitReact.update(dt);
       if (state.flash) {
         state.flash.a -= dt * 2.8;
         if (state.flash.a <= 0) state.flash = null;
@@ -2143,6 +2176,7 @@
       }
 
       // Enemy AI attack timer
+      if (enemyAnim) enemyAnim.sync(state.atk, simDt);
       if (state.atk) {
         state.atk.t += simDt;
         if (!state.atk.resolved && state.atk.t >= state.atk.telegraph) {
@@ -2207,7 +2241,8 @@
 
       ctx.save();
       ctx.translate(W * 0.5 + shakeX + state.camOffsetX * 0.5, H * 0.5 + shakeY);
-      if (state.camRollAngle) ctx.rotate(state.camRollAngle);
+      const hitTilt = hitReact ? hitReact.tilt() : 0;
+      if (state.camRollAngle || hitTilt) ctx.rotate(state.camRollAngle + hitTilt);
       ctx.scale(bgScale, bgScale);
       drawCoverImage(imgs.bg, -W * 0.5, -H * 0.5 + jumpShiftBg + crouchShiftBg, W, H);
       ctx.restore();
@@ -2232,7 +2267,9 @@
       });
 
       // ----- Enemy Sprite (Zhao Jian) -----
-      const poseImg = imgs[state.enemyPose] || imgs.idle;
+      let poseImg = imgs[state.enemyPose] || imgs.idle;
+      const animF = (enemyAnim && state.atk && state.mode === "fight") ? enemyAnim.frame(state.atk, state.enemyPose) : null;
+      if (animF && animF.img) poseImg = animF.img;
       if (poseImg && poseImg.complete && poseImg.naturalWidth) {
         const baseH = Math.min(H * 0.72, W * 0.68);
         const ratio = poseImg.naturalWidth / poseImg.naturalHeight;
@@ -2253,15 +2290,15 @@
         const jumpScale = 1 - state.airZ * 0.0018;
         const crouchScale = 1 + state.crouchAmount * 0.18;
         const recoilScale = 1 - state.enemyRecoil * 0.003;
-        const finalH = baseH * atkZoom * jumpScale * crouchScale * recoilScale;
+        const finalH = baseH * atkZoom * jumpScale * crouchScale * recoilScale * (animF ? animF.scale : 1);
         const finalW = finalH * ratio;
 
         const breath = Math.sin(state.t * 3.2) * 3;
         const hudSafeTop = W <= 640 ? 78 : 64;
         const groundY = Math.max(hudSafeTop + finalH * 0.88, H * 0.90);
 
-        let ex = W * 0.5 + atkShiftX + state.camOffsetX + shakeX * 0.7;
-        let ey = groundY + state.airZ * 0.72 - state.crouchAmount * 26 - state.enemyRecoil * 0.55 + breath + shakeY * 0.7;
+        let ex = W * 0.5 + atkShiftX + state.camOffsetX + shakeX * 0.7 + (animF ? animF.dx * W : 0);
+        let ey = groundY + state.airZ * 0.72 - state.crouchAmount * 26 - state.enemyRecoil * 0.55 + breath + shakeY * 0.7 + (animF ? animF.dy * H : 0);
         let eRot = 0;
 
         if (state.fallAnim && state.fallAnim.who === "enemy") {
@@ -2280,16 +2317,26 @@
         ctx.restore();
 
         ctx.save();
-        ctx.translate(ex, ey - finalH * 0.5);
+        // 以腳底為中心縮放，撲近時腳不離地
+        ctx.translate(ex, ey);
+        if (animF && animF.rot) ctx.rotate(animF.rot);
+        ctx.translate(0, -finalH * 0.5);
         if (eRot) ctx.rotate(eRot);
+        if (animF) ctx.globalAlpha = animF.alpha;
+        if (animF && enemyAnim) enemyAnim.drawGlow(ctx, poseImg, finalW, finalH, animF);
         if (state.enemyHitTimer > 0) {
           ctx.filter = "contrast(1.18) brightness(1.06)";
         }
         ctx.drawImage(poseImg, -finalW * 0.5, -finalH * 0.5, finalW, finalH);
         ctx.restore();
 
-        // Telegraph QTE Ring on enemy attack
-        if (state.atk && !state.atk.resolved) {
+        // 小型時機光環＋小印章（貼在出招的趙健身旁）
+        if (enemyAnim && state.atk && !state.atk.resolved && state.mode === "fight") {
+          state.animInfo = enemyAnim.drawMarks(ctx, state.atk, { x: ex - finalW * 0.5, y: ey - finalH, w: finalW, h: finalH }, { W: W, H: H });
+          state.animFrame = animF ? { frame: animF.frame, phase: animF.phase, scale: animF.scale } : null;
+        }
+        // Telegraph QTE Ring on enemy attack (kept only if enemy-anim.js is unavailable)
+        if (state.atk && !state.atk.resolved && !enemyAnim) {
           const p = clamp(state.atk.t / state.atk.telegraph, 0, 1);
           const rx = state.atk.type === "clawL" ? W * 0.34
             : (state.atk.type === "clawR" ? W * 0.66 : W * 0.5);
@@ -2488,6 +2535,9 @@
         ctx.restore();
       }
 
+      // ----- 玩家受擊反應（依來招方向的暗角）-----
+      if (hitReact) hitReact.draw(ctx, W, H, canvas);
+
       // ----- Pre-Fight Calligraphy Countdown Stamp -----
       if (state.mode === "countdown") {
         const stepIdx = state.cdTimer < COUNTDOWN_STEP ? 0
@@ -2536,6 +2586,10 @@
 
     // Expose clean test hook for automated verification
     window.__HYJ_STAGE02 = {
+      anim: function () {
+        const i = state.animInfo;
+        return { info: i ? { ringRadius: i.ringRadius, ringTarget: i.ringTarget, ringClosed: i.ringClosed, frame: i.frame, splits: i.splits, p: i.p } : null, frame: state.animFrame || null, hit: hitReact ? hitReact.info() : null };
+      },
       getState: function () {
         return {
           mode: state.mode,
